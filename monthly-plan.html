@@ -339,10 +339,16 @@
             <span data-i18n="sec2Suffix">重点練習メニュー設計表（討議・決定シート）</span>
           </h2>
         </div>
-        <span class="text-[10px] text-[#475569] flex items-center gap-1.5">
-          <span class="inline-block w-2.5 h-2.5 bg-[#FFFBEB] border border-dashed border-[#D4AF37]"></span>
-          <span data-i18n="editHint">破線枠（要決定）をクリックして直接入力</span>
-        </span>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-[10px] text-[#475569] flex items-center gap-1.5">
+            <span class="inline-block w-2.5 h-2.5 bg-[#FFFBEB] border border-dashed border-[#D4AF37]"></span>
+            <span data-i18n="editHint">破線枠（要決定）をクリックして直接入力</span>
+          </span>
+          <button id="btnAddRow" type="button"
+            class="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#B08D57] bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#0F2537] text-[11px] font-bold transition cursor-pointer">
+            <span data-i18n="btnAddRow">＋ 行を追加</span>
+          </button>
+        </div>
       </div>
 
       <div class="overflow-x-auto border border-[#CBD5E1]">
@@ -368,7 +374,7 @@
               </th>
             </tr>
           </thead>
-          <tbody class="text-[11px] align-top">
+          <tbody id="sec2TableBody" class="text-[11px] align-top">
             <!-- 01 -->
             <tr class="bg-white border-b border-[#CBD5E1]">
               <td class="px-3 py-2 border-r border-[#CBD5E1]">
@@ -642,6 +648,11 @@
           sec2Prefix: '第2章：',
           sec2Suffix: '重点練習メニュー設計表（討議・決定シート）',
           editHint: '破線枠（要決定）をクリックして直接入力',
+          btnAddRow: '＋ 行を追加',
+          btnDeleteRow: '行を削除',
+          phCustomTheme: '例：⑥ 牽制・守備連携',
+          phCustomSub: '補足（任意）',
+          toastRowAdded: '行を追加しました',
           thTheme: '重点テーマ',
           thDrill: '具体メニュー',
           thEffect: '期待できる効果',
@@ -732,6 +743,11 @@
           sec2Prefix: '2.',
           sec2Suffix: 'Practice Menu Design Table (Alignment Sheet)',
           editHint: 'Click dashed ivory fields (TBD) to edit directly',
+          btnAddRow: '+ Add Row',
+          btnDeleteRow: 'Delete row',
+          phCustomTheme: 'e.g., ⑥ Pickoffs & Relay',
+          phCustomSub: 'Note (optional)',
+          toastRowAdded: 'Row added',
           thTheme: 'Focus Area',
           thDrill: 'Drills / Menu',
           thEffect: 'Expected Effect',
@@ -1037,6 +1053,7 @@
           }
         });
 
+        renderCustomRows();
         fields.forEach(autoResize);
 
         try {
@@ -1054,12 +1071,96 @@
         return `${STORAGE_PREFIX}${month}_v1`;
       }
 
+      const sec2TableBody = document.getElementById('sec2TableBody');
+      let customRows = [];
+
+      function createCustomRowObj(init = {}) {
+        return {
+          id: init.id || ('r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6)),
+          theme: init.theme || '',
+          sub: init.sub || '',
+          menu: init.menu || '',
+          effect: init.effect || '',
+          time: init.time || '',
+          coach: init.coach || ''
+        };
+      }
+
+      function escapeAttr(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function renderCustomRows() {
+        if (!sec2TableBody) return;
+        sec2TableBody.querySelectorAll('tr[data-custom-row="true"]').forEach((tr) => tr.remove());
+
+        const d = I18N[currentLang];
+        customRows.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          tr.setAttribute('data-custom-row', 'true');
+          tr.className = (idx % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFC]') + (idx < customRows.length - 1 ? ' border-b border-[#CBD5E1]' : '');
+          tr.innerHTML = `
+            <td class="px-2.5 py-1.5 border-r border-[#CBD5E1]">
+              <div class="flex items-start gap-1">
+                <div class="flex-1 space-y-1">
+                  <input type="text" data-custom-id="${escapeAttr(row.id)}" data-custom-field="theme"
+                    value="${escapeAttr(row.theme)}" placeholder="${escapeAttr(d.phCustomTheme)}"
+                    class="editable-field w-full px-1.5 py-1 rounded-sm text-[11px] font-bold" />
+                  <input type="text" data-custom-id="${escapeAttr(row.id)}" data-custom-field="sub"
+                    value="${escapeAttr(row.sub)}" placeholder="${escapeAttr(d.phCustomSub)}"
+                    class="editable-field w-full px-1.5 py-0.5 rounded-sm text-[10px]" />
+                </div>
+                <button type="button" data-remove-row="${escapeAttr(row.id)}" title="${escapeAttr(d.btnDeleteRow)}"
+                  class="no-print shrink-0 px-1.5 py-0.5 rounded border border-slate-300 hover:border-red-400 hover:text-red-600 text-slate-500 text-[10px] font-bold cursor-pointer">✕</button>
+              </div>
+            </td>
+            <td class="p-1.5 border-r border-[#CBD5E1]">
+              <textarea rows="2" data-custom-id="${escapeAttr(row.id)}" data-custom-field="menu"
+                placeholder="${escapeAttr(d.phM1Menu)}"
+                class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug">${escapeAttr(row.menu)}</textarea>
+            </td>
+            <td class="p-1.5 border-r border-[#CBD5E1]">
+              <textarea rows="2" data-custom-id="${escapeAttr(row.id)}" data-custom-field="effect"
+                placeholder="${escapeAttr(d.phM1Effect)}"
+                class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug">${escapeAttr(row.effect)}</textarea>
+            </td>
+            <td class="p-1.5 border-r border-[#CBD5E1]">
+              <input type="text" data-custom-id="${escapeAttr(row.id)}" data-custom-field="time"
+                value="${escapeAttr(row.time)}" placeholder="${escapeAttr(d.phM1Time)}"
+                class="editable-field w-full p-1.5 rounded-sm text-[11px]" />
+            </td>
+            <td class="p-1.5">
+              <input type="text" data-custom-id="${escapeAttr(row.id)}" data-custom-field="coach"
+                value="${escapeAttr(row.coach)}" placeholder="${escapeAttr(d.phCoach)}"
+                class="editable-field w-full p-1.5 rounded-sm text-[11px]" />
+            </td>
+          `;
+          sec2TableBody.appendChild(tr);
+        });
+
+        // 既存5行の最終行の下線調整
+        const baseRows = sec2TableBody.querySelectorAll('tr:not([data-custom-row="true"])');
+        baseRows.forEach((r, i) => {
+          if (i === baseRows.length - 1) {
+            if (customRows.length > 0) r.classList.add('border-b', 'border-[#CBD5E1]');
+            else r.classList.remove('border-b', 'border-[#CBD5E1]');
+          }
+        });
+
+        sec2TableBody.querySelectorAll('tr[data-custom-row="true"] textarea').forEach(autoResize);
+      }
+
       function saveMonthData(month) {
         try {
           const data = {};
           fields.forEach((el) => {
             data[el.dataset.save] = el.value;
           });
+          data.customRows = customRows;
           localStorage.setItem(getStorageKey(month), JSON.stringify(data));
         } catch (e) {
           console.warn('Save failed:', e);
@@ -1071,6 +1172,7 @@
         fields.forEach((el) => {
           el.value = defaults[el.dataset.save] || '';
         });
+        customRows = [];
 
         try {
           const raw = localStorage.getItem(getStorageKey(month));
@@ -1082,11 +1184,15 @@
                 el.value = data[key];
               }
             });
+            if (Array.isArray(data.customRows)) {
+              customRows = data.customRows.map((r) => createCustomRowObj(r));
+            }
           }
         } catch (e) {
           console.warn('Load failed:', e);
         }
 
+        renderCustomRows();
         fields.forEach(autoResize);
       }
 
@@ -1148,6 +1254,17 @@
               `   Effect: ${val('m5Effect')}`,
               `   Time: ${val('m5Time')} / Lead: ${val('m5Coach')}`,
               '',
+              ...customRows.flatMap((r) => {
+                const title = (r.theme || '').trim() || d.undecided;
+                const sub = (r.sub || '').trim() ? ` (${r.sub.trim()})` : '';
+                return [
+                  `${title}${sub}`,
+                  `   Drills: ${(r.menu || '').trim() || d.undecided}`,
+                  `   Effect: ${(r.effect || '').trim() || d.undecided}`,
+                  `   Time: ${(r.time || '').trim() || d.undecided} / Lead: ${(r.coach || '').trim() || d.undecided}`
+                ];
+              }),
+              '',
               `■ ${sec3Title}`,
               `- ${d.gov1Label}: ${val('gov1')}`,
               `- ${d.gov2Label}: ${val('gov2')}`,
@@ -1185,6 +1302,17 @@
               `   メニュー：${val('m5Menu')}`,
               `   効果：${val('m5Effect')}`,
               `   時間：${val('m5Time')} ／ 担当：${val('m5Coach')}`,
+              '',
+              ...customRows.flatMap((r) => {
+                const title = (r.theme || '').trim() || d.undecided;
+                const sub = (r.sub || '').trim() ? `（${r.sub.trim()}）` : '';
+                return [
+                  `${title}${sub}`,
+                  `   メニュー：${(r.menu || '').trim() || d.undecided}`,
+                  `   効果：${(r.effect || '').trim() || d.undecided}`,
+                  `   時間：${(r.time || '').trim() || d.undecided} ／ 担当：${(r.coach || '').trim() || d.undecided}`
+                ];
+              }),
               '',
               `■ ${sec3Title}`,
               `・${d.gov1Label}：${val('gov1')}`,
@@ -1289,6 +1417,8 @@
             el.value = defaults[el.dataset.save] || '';
             autoResize(el);
           });
+          customRows = [];
+          renderCustomRows();
           try {
             localStorage.removeItem(getStorageKey(currentMonth));
           } catch (e) {}
@@ -1297,6 +1427,42 @@
           showToast(formatTemplate(I18N[currentLang].toastReset, currentMonth));
         });
       }
+
+      const btnAddRow = document.getElementById('btnAddRow');
+      if (btnAddRow) {
+        btnAddRow.addEventListener('click', () => {
+          customRows.push(createCustomRowObj());
+          renderCustomRows();
+          saveMonthData(currentMonth);
+          showToast(I18N[currentLang].toastRowAdded);
+          const lastInput = sec2TableBody && sec2TableBody.querySelector('tr[data-custom-row="true"]:last-child input[data-custom-field="theme"]');
+          if (lastInput) lastInput.focus();
+        });
+      }
+
+      if (sec2TableBody) {
+        sec2TableBody.addEventListener('input', (e) => {
+          const target = e.target;
+          const rowId = target && target.getAttribute('data-custom-id');
+          const field = target && target.getAttribute('data-custom-field');
+          if (!rowId || !field) return;
+          const row = customRows.find((r) => r.id === rowId);
+          if (!row) return;
+          row[field] = target.value;
+          if (target.tagName.toLowerCase() === 'textarea') autoResize(target);
+          saveMonthData(currentMonth);
+        });
+
+        sec2TableBody.addEventListener('click', (e) => {
+          const btn = e.target && e.target.closest('[data-remove-row]');
+          if (!btn) return;
+          const rowId = btn.getAttribute('data-remove-row');
+          customRows = customRows.filter((r) => r.id !== rowId);
+          renderCustomRows();
+          saveMonthData(currentMonth);
+        });
+      }
+
     })();
   </script>
 </body>
