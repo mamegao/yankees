@@ -42,7 +42,9 @@ body {
 /* ポータルへ戻るボタン */
 .portal-back-bar {
   display: flex;
-  justify-content: flex-start;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 10px;
 }
 
@@ -105,15 +107,13 @@ h1 {
   gap: 6px;
   font-weight: 700;
   font-size: 0.9rem;
-  min-width: 0; /* Grid内での要素飛び出しを抑止 */
+  min-width: 0;
 }
 
-/* 2. input, select が親幅を超えないように設定 */
-input, select {
+input, select, textarea {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  height: 44px;
   padding: 8px 12px;
   border: 2px solid #cbd5e1;
   border-radius: 8px;
@@ -124,13 +124,16 @@ input, select {
   transition: border-color 0.2s;
 }
 
-/* スマホにおける日付入力欄のブラウザ独自スタイル崩れ防止 */
+input, select {
+  height: 44px;
+}
+
 input[type="date"] {
   appearance: none;
   -webkit-appearance: none;
 }
 
-input:focus, select:focus {
+input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--accent);
 }
@@ -171,7 +174,8 @@ button:active {
 .btn-save { background: #16a34a; }
 .btn-copy { background: #d97706; }
 .btn-reset { background: #64748b; }
-.btn-clear { background: #dc2626; grid-column: span 2; }
+.btn-manage { background: #7c3aed; }
+.btn-clear { background: #dc2626; }
 
 details {
   background: white;
@@ -189,7 +193,6 @@ summary {
   user-select: none;
 }
 
-/* 表が画面幅を飛び出さないためのスクロール対応 */
 .table-container {
   width: 100%;
   overflow-x: auto;
@@ -321,13 +324,199 @@ td {
   background: #f1f5f9;
 }
 
+/* メニュー管理モーダル */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 1000;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 2px solid var(--primary);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 6px 6px 0px var(--primary);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--primary);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  gap: 8px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.btn-close-modal {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  background: #f1f5f9;
+  color: var(--primary);
+  box-shadow: 2px 2px 0px var(--primary);
+  flex-shrink: 0;
+}
+
+.modal-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tab-btn {
+  height: 38px;
+  font-size: 0.88rem;
+  background: #f1f5f9;
+  color: var(--primary);
+  box-shadow: 2px 2px 0px var(--primary);
+}
+
+.tab-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.modal-body-scroll {
+  overflow-y: auto;
+  flex: 1;
+  padding-right: 4px;
+  margin-bottom: 12px;
+}
+
+.add-menu-box {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px;
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+}
+
+.btn-add-item, .btn-add-cat {
+  width: auto;
+  height: 44px;
+  padding: 0 12px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.btn-add-item { background: #16a34a; }
+.btn-add-cat { background: #334155; }
+
+.menu-manage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menu-manage-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 6px;
+  align-items: center;
+  padding: 6px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.menu-manage-row.is-category {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.menu-manage-row input {
+  height: 36px;
+  font-size: 0.88rem;
+  padding: 4px 8px;
+}
+
+.menu-manage-row.is-category input {
+  color: #1e3a8a;
+  font-weight: 900;
+}
+
+.btn-mini {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 0.85rem;
+  background: #f1f5f9;
+  color: var(--primary);
+  box-shadow: none;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.btn-mini:hover {
+  background: #e2e8f0;
+}
+
+.btn-mini.btn-del {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+.btn-mini.btn-del:hover {
+  background: #fecaca;
+}
+
+.bulk-textarea {
+  min-height: 280px;
+  line-height: 1.6;
+  font-size: 0.9rem;
+  resize: vertical;
+}
+
+.helper-note {
+  font-size: 0.8rem;
+  color: #475569;
+  margin: 0 0 8px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+
+.modal-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 2px solid #e2e8f0;
+}
+
 @media print {
   @page {
     size: auto;
     margin: 10mm;
   }
   
-  .portal-back-bar, .card, .history, button, details, h1 {
+  .portal-back-bar, .card, .history, button, details, h1, .modal-backdrop {
     display: none !important;
   }
   
@@ -409,6 +598,14 @@ td {
   .coach-time {
     width: 100%;
   }
+
+  .add-menu-box {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .add-menu-box input {
+    grid-column: span 2;
+  }
 }
 </style>
 </head>
@@ -440,6 +637,7 @@ td {
       <button class="btn-save" onclick="savePractice()">💾 予定を保存</button>
       <button class="btn-copy" onclick="copyLatest()">⧉ 前回を複製</button>
       <button class="btn-reset" onclick="clearMenus()">🧹 枠のクリア</button>
+      <button class="btn-manage" onclick="openMenuManager()">⚙ メニュー管理</button>
       <button class="btn-clear" onclick="clearHistory()">🗑 履歴消去</button>
     </div>
   </div>
@@ -489,9 +687,51 @@ td {
   </div>
 </div>
 
+<!-- 練習メニュー管理モーダル -->
+<div class="modal-backdrop" id="menuManagerModal" role="dialog" aria-modal="true" aria-labelledby="menuManagerTitle">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h2 id="menuManagerTitle">⚙ 練習メニューのメンテナンス</h2>
+      <button type="button" class="btn-close-modal" onclick="closeMenuManager()" aria-label="閉じる">✕</button>
+    </div>
+
+    <div class="modal-tabs">
+      <button type="button" class="tab-btn active" id="tabListBtn" onclick="switchManagerTab('list')">リストで編集</button>
+      <button type="button" class="tab-btn" id="tabBulkBtn" onclick="switchManagerTab('bulk')">テキスト一括編集</button>
+    </div>
+
+    <!-- リスト編集パネル -->
+    <div class="modal-body-scroll" id="managerListPane">
+      <p class="helper-note">
+        ※ 追加・編集・並び替え・削除の内容は、この端末のブラウザに自動保存されます。
+      </p>
+      <div class="add-menu-box">
+        <input type="text" id="newMenuInput" placeholder="追加するメニュー名（またはカテゴリ名）">
+        <button type="button" class="btn-add-item" onclick="addMenuItem(false)">＋ メニュー追加</button>
+        <button type="button" class="btn-add-cat" onclick="addMenuItem(true)">＋ 見出し追加</button>
+      </div>
+      <div class="menu-manage-list" id="menuManageList"></div>
+    </div>
+
+    <!-- 一括テキスト編集パネル -->
+    <div class="modal-body-scroll" id="managerBulkPane" style="display:none;">
+      <p class="helper-note">
+        1行に1つずつ入力してください。カテゴリ見出しは <strong>■■ 見出し名 ■■</strong> の形式で書くと、選択できない見出し行として反映されます。
+      </p>
+      <textarea id="bulkMenuTextarea" class="bulk-textarea"></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-save" onclick="saveManagedMenus()">💾 保存して反映</button>
+      <button type="button" class="btn-reset" onclick="resetManagedMenus()">↺ デフォルトに戻す</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const menuList = [
-  '',
+const STORAGE_KEY_MENUS = 'yankeesPracticeMenuList_v1';
+
+const DEFAULT_MENU_LIST = [
   '■■ アップ ■■', 'グラウンド整備', 'ダッシュ', '体操 ストレッチ', 'キャッチボール', 'ラダー',
   '■■ 内野 ■■', 'グラブの出し方（内野）', 'コーン（内野）', 'ゴロ（内野）', 'タッチ（内野）', 'ノック（内野）', 'フライの取り方（内野）', '左右取り方（内野）', '投げ方（内野）', '捕球姿勢（内野）', '連続捕球（内野）',
   '■■ 外野 ■■', 'コーン（外野）', 'ゴロ（外野）', 'ノック（外野）', 'フライの取り方（外野）', '投げ方（外野）', '捕球姿勢（外野）',
@@ -504,15 +744,65 @@ const menuList = [
   '■■ その他 ■■', 'ミーティング', '休憩', '軽食', '移動', '片付け', 'お楽しみ会'
 ];
 
+let menuList = [];
+let editingMenus = [];
+let currentManagerTab = 'list';
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function loadMenuList() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY_MENUS);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        menuList = parsed.map(x => String(x).trim()).filter(x => x !== '');
+        return;
+      }
+    }
+  } catch (err) {
+    console.error('Failed to load menu list:', err);
+  }
+  menuList = [...DEFAULT_MENU_LIST];
+}
+
+function buildOptionHtml() {
+  const emptyOpt = '<option value=""></option>';
+  const itemsHtml = menuList.map(x => {
+    const safe = escapeHtml(x);
+    return x.startsWith('■■')
+      ? `<option disabled>${safe}</option>`
+      : `<option value="${safe}">${safe}</option>`;
+  }).join('');
+  return emptyOpt + itemsHtml;
+}
+
+function refreshAllSelectOptions() {
+  const optionHtml = buildOptionHtml();
+  document.querySelectorAll('select.menu').forEach(sel => {
+    const currentVal = sel.value;
+    sel.innerHTML = optionHtml;
+    if (currentVal && Array.from(sel.options).some(opt => !opt.disabled && opt.value === currentVal)) {
+      sel.value = currentVal;
+    } else {
+      sel.value = '';
+    }
+  });
+}
+
 function createTable() {
   const amBody = document.querySelector('#amTable tbody');
   const pmBody = document.querySelector('#pmTable tbody');
+  const optionHtml = buildOptionHtml();
 
   let h = 7, m = 0;
-
-  const optionHtml = menuList.map(x => 
-    x.startsWith('■■') ? `<option disabled>${x}</option>` : `<option value="${x}">${x}</option>`
-  ).join('');
 
   while (h < 20) {
     const timeStr = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
@@ -539,6 +829,142 @@ function createTable() {
   }
 }
 
+/* ====== メニュー管理モーダル関連 ====== */
+function openMenuManager() {
+  editingMenus = [...menuList];
+  switchManagerTab('list');
+  renderManagerList();
+  document.getElementById('bulkMenuTextarea').value = editingMenus.join('\n');
+  document.getElementById('menuManagerModal').classList.add('open');
+}
+
+function closeMenuManager() {
+  document.getElementById('menuManagerModal').classList.remove('open');
+}
+
+function switchManagerTab(tab) {
+  if (currentManagerTab === 'bulk' && tab === 'list') {
+    editingMenus = parseBulkTextarea();
+    renderManagerList();
+  } else if (currentManagerTab === 'list' && tab === 'bulk') {
+    document.getElementById('bulkMenuTextarea').value = editingMenus.join('\n');
+  }
+  currentManagerTab = tab;
+
+  const isList = tab === 'list';
+  document.getElementById('managerListPane').style.display = isList ? 'block' : 'none';
+  document.getElementById('managerBulkPane').style.display = isList ? 'none' : 'block';
+  document.getElementById('tabListBtn').classList.toggle('active', isList);
+  document.getElementById('tabBulkBtn').classList.toggle('active', !isList);
+}
+
+function parseBulkTextarea() {
+  return document.getElementById('bulkMenuTextarea').value
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => line !== '');
+}
+
+function renderManagerList() {
+  const container = document.getElementById('menuManageList');
+  if (editingMenus.length === 0) {
+    container.innerHTML = '<p style="text-align:center; color:#64748b; font-weight:700; padding:12px;">メニューがありません。上の欄から追加してください。</p>';
+    return;
+  }
+
+  container.innerHTML = editingMenus.map((item, idx) => {
+    const isCat = item.startsWith('■■');
+    return `
+      <div class="menu-manage-row ${isCat ? 'is-category' : ''}">
+        <input type="text" value="${escapeHtml(item)}" oninput="updateEditingItem(${idx}, this.value)" aria-label="メニュー項目 ${idx + 1}">
+        <button type="button" class="btn-mini" onclick="moveEditingItem(${idx}, -1)" title="上へ" ${idx === 0 ? 'disabled style="opacity:0.4;"' : ''}>↑</button>
+        <button type="button" class="btn-mini" onclick="moveEditingItem(${idx}, 1)" title="下へ" ${idx === editingMenus.length - 1 ? 'disabled style="opacity:0.4;"' : ''}>↓</button>
+        <button type="button" class="btn-mini btn-del" onclick="deleteEditingItem(${idx})" title="削除">🗑</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateEditingItem(idx, value) {
+  editingMenus[idx] = value;
+}
+
+function moveEditingItem(idx, dir) {
+  const target = idx + dir;
+  if (target < 0 || target >= editingMenus.length) return;
+  const temp = editingMenus[idx];
+  editingMenus[idx] = editingMenus[target];
+  editingMenus[target] = temp;
+  renderManagerList();
+}
+
+function deleteEditingItem(idx) {
+  editingMenus.splice(idx, 1);
+  renderManagerList();
+}
+
+function addMenuItem(isCategory) {
+  const input = document.getElementById('newMenuInput');
+  let val = input.value.trim();
+  if (!val) {
+    alert('追加する名前を入力してください。');
+    input.focus();
+    return;
+  }
+  if (isCategory && !val.startsWith('■■')) {
+    val = `■■ ${val.replace(/^■+\s*|\s*■+$/g, '')} ■■`;
+  }
+  editingMenus.push(val);
+  input.value = '';
+  renderManagerList();
+
+  const pane = document.getElementById('managerListPane');
+  pane.scrollTop = pane.scrollHeight;
+}
+
+function saveManagedMenus() {
+  const finalList = (currentManagerTab === 'bulk' ? parseBulkTextarea() : editingMenus)
+    .map(x => String(x).trim())
+    .filter(x => x !== '');
+
+  if (finalList.length === 0) {
+    alert('メニューを1件以上残してください。');
+    return;
+  }
+
+  menuList = finalList;
+  try {
+    localStorage.setItem(STORAGE_KEY_MENUS, JSON.stringify(menuList));
+  } catch (err) {
+    console.error('Failed to save menu list:', err);
+  }
+  refreshAllSelectOptions();
+  closeMenuManager();
+  alert('練習メニューの選択肢を更新しました！');
+}
+
+function resetManagedMenus() {
+  if (!confirm('練習メニューの選択肢をデフォルト（初期状態）に戻しますか？')) return;
+  try {
+    localStorage.removeItem(STORAGE_KEY_MENUS);
+  } catch (err) {
+    console.error('Failed to reset menu list:', err);
+  }
+  editingMenus = [...DEFAULT_MENU_LIST];
+  menuList = [...DEFAULT_MENU_LIST];
+  renderManagerList();
+  document.getElementById('bulkMenuTextarea').value = editingMenus.join('\n');
+  refreshAllSelectOptions();
+  alert('デフォルトのメニューに戻しました。');
+}
+
+document.getElementById('menuManagerModal').addEventListener('click', (e) => {
+  if (e.target.id === 'menuManagerModal') {
+    closeMenuManager();
+  }
+});
+
+/* ====== 既存機能 ====== */
 function copyToNextRow(btn) {
   const currentRow = btn.closest('tr');
   const nextRow = currentRow.nextElementSibling || getNextTableFirstRow(currentRow);
@@ -641,7 +1067,7 @@ function showCoachView() {
 
   let html = `
     <div class="coach-header">
-      ⚾ 練習日程｜📅 ${dateVal}${dayStr ? `（${dayStr}）` : ''}｜📍 ${placeVal}
+      ⚾ 練習日程｜📅 ${escapeHtml(dateVal)}${dayStr ? `（${dayStr}）` : ''}｜📍 ${escapeHtml(placeVal)}
     </div>
   `;
 
@@ -651,9 +1077,9 @@ function showCoachView() {
     grouped.forEach(item => {
       html += `
         <div class="coach-row">
-          <div class="coach-time">${item.start} ～ ${item.end}</div>
-          <div class="coach-menu">${item.menu}</div>
-          <div class="coach-name">${item.coach || 'ー'}</div>
+          <div class="coach-time">${escapeHtml(item.start)} ～ ${escapeHtml(item.end)}</div>
+          <div class="coach-menu">${escapeHtml(item.menu)}</div>
+          <div class="coach-name">${escapeHtml(item.coach || 'ー')}</div>
         </div>
       `;
     });
@@ -745,7 +1171,7 @@ function loadHistory() {
     const e = document.createElement('div');
     e.className = 'history-item';
     const dayStr = getDayOfWeekStr(x.date);
-    e.innerHTML = `<span>⚾ ${x.date} ${dayStr ? `(${dayStr})` : ''}</span><span>${x.place}</span>`;
+    e.innerHTML = `<span>⚾ ${escapeHtml(x.date)} ${dayStr ? `(${dayStr})` : ''}</span><span>${escapeHtml(x.place)}</span>`;
     e.onclick = () => loadPractice(x);
     historyList.appendChild(e);
   });
@@ -758,7 +1184,8 @@ function loadPractice(x) {
 
   x.schedule.forEach((s, i) => {
     if (!rows[i]) return;
-    rows[i].querySelector('.menu').value = s.menu;
+    const sel = rows[i].querySelector('.menu');
+    sel.value = s.menu;
     rows[i].querySelector('.coach').value = s.coach;
   });
 }
@@ -795,6 +1222,7 @@ function printCoachView() {
   setTimeout(() => window.print(), 300);
 }
 
+loadMenuList();
 createTable();
 document.getElementById('practiceDate').value = new Date().toISOString().split('T')[0];
 loadHistory();
