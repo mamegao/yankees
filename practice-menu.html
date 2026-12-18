@@ -39,6 +39,38 @@ body {
   margin: 0 auto;
 }
 
+/* ポータルへ戻るボタン */
+.portal-back-bar {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 10px;
+}
+
+.btn-back-portal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: #ffffff;
+  color: var(--primary);
+  border: 2px solid var(--primary);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 2px 2px 0px var(--primary);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+}
+
+.btn-back-portal:hover {
+  background: #f1f5f9;
+}
+
+.btn-back-portal:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--primary);
+}
+
 h1 {
   text-align: center;
   color: var(--primary);
@@ -295,7 +327,7 @@ td {
     margin: 10mm;
   }
   
-  .card, .history, button, details, h1 {
+  .portal-back-bar, .card, .history, button, details, h1 {
     display: none !important;
   }
   
@@ -383,6 +415,10 @@ td {
 <body>
 
 <div class="container">
+  <div class="portal-back-bar">
+    <a href="./index.html" class="btn-back-portal">← ポータルに戻る</a>
+  </div>
+
   <h1>⚾ YANKEES 練習計画 ⚾</h1>
 
   <div class="card">
