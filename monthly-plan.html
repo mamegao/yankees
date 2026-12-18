@@ -4,223 +4,66 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>新Bチーム 1月練習メニュー 設計書 / New B-Team January Practice Plan</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Noto Serif JP & Noto Sans JP -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet" />
-
   <style>
-    :root {
-      --navy-deep: #0F2537;
-      --navy-mid: #1E3A5F;
-      --gold-accent: #B08D57;
-      --gold-border: #D4AF37;
-      --slate-muted: #475569;
-      --bg-page: #F8FAFC;
-    }
-
-    body {
-      font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
-      background-color: var(--bg-page);
-      color: #0F172A;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .font-serif-jp {
-      font-family: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
-    }
-
-    /* 要決定（編集可能）フィールド */
-    .editable-field {
-      background-color: #FFFBEB;
-      border: 1px dashed var(--gold-border);
-      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-      color: #0F172A;
-    }
-    .editable-field:hover {
-      background-color: #FEF3C7;
-      border-color: var(--gold-accent);
-    }
-    .editable-field:focus {
-      outline: none;
-      background-color: #FFFFFF;
-      border: 1px solid var(--navy-deep);
-      box-shadow: 0 0 0 2px rgba(15, 37, 55, 0.12);
-    }
-    .editable-field::placeholder {
-      color: #94A3B8;
-      font-weight: 400;
-    }
-
-    textarea {
-      resize: none;
-      overflow: hidden;
-    }
-
-    /* シート内インラインプルダウン（印刷時は文字表示に切替） */
-    .inline-select {
-      appearance: none;
-      -webkit-appearance: none;
-      background-color: #FFFBEB;
-      border: 1px dashed var(--gold-border);
-      border-radius: 3px;
-      padding: 0 14px 0 4px;
-      font-family: inherit;
-      font-size: inherit;
-      font-weight: inherit;
-      color: #0F2537;
-      line-height: 1.25;
-      cursor: pointer;
-      background-image: linear-gradient(45deg, transparent 50%, #B08D57 50%), linear-gradient(135deg, #B08D57 50%, transparent 50%);
-      background-position: calc(100% - 7px) 52%, calc(100% - 3px) 52%;
-      background-size: 4px 4px, 4px 4px;
-      background-repeat: no-repeat;
-    }
-    .inline-select:hover {
-      background-color: #FEF3C7;
-      border-color: var(--gold-accent);
-    }
-    .inline-select:focus {
-      outline: none;
-      border-style: solid;
-      border-color: var(--navy-deep);
-      background-color: #FFFFFF;
-    }
-    .print-only-text {
-      display: none;
-    }
-
-    /* A4横・1枚絵 印刷最適化 */
-    @page {
-      size: A4 landscape;
-      margin: 10mm;
-    }
+    :root { --navy-deep: #0F2537; --navy-mid: #1E3A5F; --gold-accent: #B08D57; --gold-border: #D4AF37; --slate-muted: #475569; --bg-page: #F8FAFC; }
+    body { font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; background-color: var(--bg-page); color: #0F172A; -webkit-font-smoothing: antialiased; }
+    .font-serif-jp { font-family: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif; }
+    .editable-field { background-color: #FFFBEB; border: 1px dashed var(--gold-border); transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; color: #0F172A; }
+    .editable-field:hover { background-color: #FEF3C7; border-color: var(--gold-accent); }
+    .editable-field:focus { outline: none; background-color: #FFFFFF; border: 1px solid var(--navy-deep); box-shadow: 0 0 0 2px rgba(15, 37, 55, 0.12); }
+    .editable-field::placeholder { color: #94A3B8; font-weight: 400; }
+    textarea { resize: none; overflow: hidden; }
+    .inline-select { appearance: none; -webkit-appearance: none; background-color: #FFFBEB; border: 1px dashed var(--gold-border); border-radius: 3px; padding: 0 14px 0 4px; font-family: inherit; font-size: inherit; font-weight: inherit; color: #0F2537; line-height: 1.25; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, #B08D57 50%), linear-gradient(135deg, #B08D57 50%, transparent 50%); background-position: calc(100% - 7px) 52%, calc(100% - 3px) 52%; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat; }
+    .inline-select:hover { background-color: #FEF3C7; border-color: var(--gold-accent); }
+    .inline-select:focus { outline: none; border-style: solid; border-color: var(--navy-deep); background-color: #FFFFFF; }
+    .print-only-text { display: none; }
+    @page { size: A4 landscape; margin: 10mm; }
     @media print {
-      * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      body {
-        background-color: #FFFFFF !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      .no-print,
-      .inline-select {
-        display: none !important;
-      }
-      .print-only-text {
-        display: inline !important;
-      }
-      .document-sheet {
-        max-width: 100% !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-        border: none !important;
-      }
-      .editable-field {
-        background-color: #FFFBEB !important;
-        border: 1px solid #CBD5E1 !important;
-      }
-      .editable-field::placeholder {
-        color: transparent !important;
-      }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background-color: #FFFFFF !important; margin: 0 !important; padding: 0 !important; }
+      .no-print, .inline-select { display: none !important; }
+      .print-only-text { display: inline !important; }
+      .document-sheet { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
+      .editable-field { background-color: #FFFBEB !important; border: 1px solid #CBD5E1 !important; }
+      .editable-field::placeholder { color: transparent !important; }
     }
-
-    @keyframes toastIn {
-      from { transform: translate(-50%, 12px); opacity: 0; }
-      to { transform: translate(-50%, 0); opacity: 1; }
-    }
-    .toast-active {
-      animation: toastIn 0.2s ease-out forwards;
-    }
+    @keyframes toastIn { from { transform: translate(-50%, 12px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    .toast-active { animation: toastIn 0.2s ease-out forwards; }
   </style>
 </head>
 <body class="min-h-screen pb-8">
-
-  <!-- 操作ツールバー（印刷時は非表示） -->
   <div class="no-print sticky top-0 z-30 bg-[#0F2537] text-white border-b-2 border-[#B08D57] shadow-md">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
       <div class="flex items-center gap-2.5">
-        <a href="./index.html"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-500 hover:border-[#B08D57] text-slate-200 hover:text-white text-xs font-bold transition shrink-0">
-          ← <span data-i18n="btnPortal">ポータル</span>
-        </a>
+        <a href="./index.html" class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-500 hover:border-[#B08D57] text-slate-200 hover:text-white text-xs font-bold transition shrink-0">← <span data-i18n="btnPortal">ポータル</span></a>
         <span class="inline-block w-2 h-2 rounded-full bg-[#B08D57]"></span>
-        <span class="text-xs sm:text-sm font-medium tracking-wide text-slate-100" data-i18n="toolbarTitle">
-          新Bチーム 強化計画・練習メニュー設計書（討議用ワークシート）
-        </span>
+        <span class="text-xs sm:text-sm font-medium tracking-wide text-slate-100" data-i18n="toolbarTitle">新Bチーム 強化計画・練習メニュー設計書（討議用ワークシート）</span>
       </div>
-
       <div class="flex flex-wrap items-center gap-2">
-        <!-- 対象月セレクター（ポータル・URLクエリと連動） -->
         <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#B08D57] bg-[#0F2537] text-xs font-bold text-[#E2C275]">
           <span data-i18n="monthLabel">対象月</span>
-          <select id="monthSelector" aria-label="対象月選択"
-            class="bg-[#1E3A5F] text-white border border-slate-500 rounded px-2 py-0.5 text-xs font-bold cursor-pointer focus:outline-none">
-            <option value="1">1月</option>
-            <option value="2">2月</option>
-            <option value="3">3月</option>
-            <option value="4">4月</option>
-            <option value="5">5月</option>
-            <option value="6">6月</option>
-            <option value="7">7月</option>
-            <option value="8">8月</option>
-            <option value="9">9月</option>
-            <option value="10">10月</option>
-            <option value="11">11月</option>
-            <option value="12">12月</option>
+          <select id="monthSelector" aria-label="対象月選択" class="bg-[#1E3A5F] text-white border border-slate-500 rounded px-2 py-0.5 text-xs font-bold cursor-pointer focus:outline-none">
+            <option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option>
           </select>
         </label>
-
-        <!-- 言語切替ボタン -->
-        <button id="btnLang" type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-[#B08D57] bg-[#1E3A5F] hover:bg-[#274B7A] text-white text-xs font-bold transition cursor-pointer shadow-sm">
-          <svg class="w-3.5 h-3.5 text-[#E2C275]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
-          </svg>
-          <span id="langToggleLabel">English</span>
-        </button>
-
-        <button id="btnPrint" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-white hover:bg-slate-100 text-[#0F2537] text-xs font-bold transition cursor-pointer shadow-sm">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-          </svg>
-          <span data-i18n="btnPrint">印刷 / PDF出力 (A4横)</span>
-        </button>
-
-        <button id="btnCopy" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#B08D57] hover:bg-[#9A7A49] text-white text-xs font-bold transition cursor-pointer shadow-sm">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-          <span data-i18n="btnCopy">共有テキストコピー (LINE/メール用)</span>
-        </button>
-
-        <button id="btnReset" type="button"
-          class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-slate-500 hover:border-red-400 hover:text-red-200 text-slate-300 text-xs font-medium transition cursor-pointer">
-          <span data-i18n="btnReset">入力内容をリセット</span>
-        </button>
+        <button id="btnLang" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-[#B08D57] bg-[#1E3A5F] hover:bg-[#274B7A] text-white text-xs font-bold transition cursor-pointer shadow-sm"><span id="langToggleLabel">English</span></button>
+        <button id="btnPrint" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-white hover:bg-slate-100 text-[#0F2537] text-xs font-bold transition cursor-pointer shadow-sm"><span data-i18n="btnPrint">印刷 / PDF出力 (A4横)</span></button>
+        <button id="btnCopy" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#B08D57] hover:bg-[#9A7A49] text-white text-xs font-bold transition cursor-pointer shadow-sm"><span data-i18n="btnCopy">共有テキストコピー (LINE/メール用)</span></button>
+        <button id="btnReset" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-slate-500 hover:border-red-400 hover:text-red-200 text-slate-300 text-xs font-medium transition cursor-pointer"><span data-i18n="btnReset">入力内容をリセット</span></button>
       </div>
     </div>
   </div>
 
-  <!-- メインドキュメントシート（A4横・1枚構成） -->
   <main class="document-sheet max-w-[1320px] mx-auto mt-4 sm:mt-6 bg-white border border-[#CBD5E1] shadow-lg px-5 sm:px-8 py-5 sm:py-6">
-
-    <!-- ドキュメントヘッダー -->
     <header class="border-b-2 border-[#0F2537] pb-3.5 mb-4">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div>
           <div class="flex items-center gap-2 mb-1.5">
-            <span class="px-2 py-0.5 bg-[#0F2537] text-white text-[10px] font-bold tracking-widest uppercase" data-i18n="docBadge">
-              新Bチーム 運営計画資料 / 関係者限
-            </span>
+            <span class="px-2 py-0.5 bg-[#0F2537] text-white text-[10px] font-bold tracking-widest uppercase" data-i18n="docBadge">新Bチーム 運営計画資料 / 関係者限</span>
             <span class="h-[1px] w-8 bg-[#B08D57]"></span>
           </div>
           <h1 class="font-serif-jp text-xl sm:text-2xl font-bold text-[#0F2537] tracking-tight flex flex-wrap items-center gap-1">
@@ -229,28 +72,14 @@
             <span class="print-only-text" data-print-month="title"></span>
             <span data-i18n="docTitleSuffix">練習メニュー 設計書</span>
           </h1>
-          <p class="text-[11px] sm:text-xs text-[#475569] mt-1" data-i18n="docSubtitle">
-            8月新人戦 優勝に向けた逆算ロードマップおよび1月度重点施策の合意形成シート
-          </p>
+          <p class="text-[11px] sm:text-xs text-[#475569] mt-1" data-i18n="docSubtitle">8月新人戦 優勝に向けた逆算ロードマップおよび1月度重点施策の合意形成シート</p>
         </div>
-
-        <!-- 右寄せメタデータブロック -->
         <div class="border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2 text-[11px] text-[#0F2537] shrink-0">
           <div class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 leading-snug items-center">
             <span class="font-bold text-[#475569]" data-i18n="metaDateLabel">策定日</span>
-            <span class="font-medium inline-flex items-center gap-1">
-              <select id="inlineDraftYear" aria-label="策定年" class="inline-select"></select>
-              <span class="print-only-text" data-print-meta="draftYear"></span>
-              <select id="inlineDraftMonth" aria-label="策定月" class="inline-select"></select>
-              <span class="print-only-text" data-print-meta="draftMonth"></span>
-            </span>
+            <span class="font-medium inline-flex items-center gap-1"><select id="inlineDraftYear" class="inline-select"></select><span class="print-only-text" data-print-meta="draftYear"></span><select id="inlineDraftMonth" class="inline-select"></select><span class="print-only-text" data-print-meta="draftMonth"></span></span>
             <span class="font-bold text-[#475569]" data-i18n="metaPeriodLabel">対象期間</span>
-            <span class="font-medium inline-flex items-center gap-1">
-              <select id="inlinePeriodYear" aria-label="対象年" class="inline-select"></select>
-              <span class="print-only-text" data-print-meta="periodYear"></span>
-              <select id="inlinePeriodMonth" aria-label="対象月" class="inline-select"></select>
-              <span class="print-only-text" data-print-meta="periodMonth"></span>
-            </span>
+            <span class="font-medium inline-flex items-center gap-1"><select id="inlinePeriodYear" class="inline-select"></select><span class="print-only-text" data-print-meta="periodYear"></span><select id="inlinePeriodMonth" class="inline-select"></select><span class="print-only-text" data-print-meta="periodMonth"></span></span>
             <span class="font-bold text-[#475569]" data-i18n="metaLocLabel">活動拠点</span>
             <span class="font-medium" data-i18n="metaLocVal">中原小・ヤングラ</span>
           </div>
@@ -258,340 +87,144 @@
       </div>
     </header>
 
-    <!-- 第1章：基本方針および目標体系 -->
     <section class="mb-4">
       <div class="flex items-center gap-2 border-l-4 border-[#0F2537] pl-2.5 mb-2.5">
-        <h2 class="text-xs sm:text-sm font-bold text-[#0F2537] tracking-wide" data-i18n="sec1Title">
-          第1章：基本方針および目標体系（8月新人戦からの逆算ロードマップ）
-        </h2>
+        <h2 class="text-xs sm:text-sm font-bold text-[#0F2537] tracking-wide" data-i18n="sec1Title">第1章：基本方針および目標体系（8月新人戦からの逆算ロードマップ）</h2>
       </div>
-
       <div class="grid grid-cols-1 lg:grid-cols-[1fr_24px_1fr_24px_1.15fr] gap-2 items-stretch">
-        <!-- 大目標 -->
         <div class="border border-[#CBD5E1] bg-[#F8FAFC] p-3 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between border-b border-[#CBD5E1] pb-1 mb-1.5">
-              <span class="text-[11px] font-bold text-[#0F2537]" data-i18n="goalMajorLabel">大目標（8月）</span>
-              <span class="px-1.5 py-0.5 bg-[#0F2537] text-white text-[9px] font-bold tracking-wider" data-i18n="badgeConfirmed">確定</span>
-            </div>
+            <div class="flex items-center justify-between border-b border-[#CBD5E1] pb-1 mb-1.5"><span class="text-[11px] font-bold text-[#0F2537]" data-i18n="goalMajorLabel">大目標（8月）</span><span class="px-1.5 py-0.5 bg-[#0F2537] text-white text-[9px] font-bold tracking-wider" data-i18n="badgeConfirmed">確定</span></div>
             <p class="text-xs font-bold text-[#0F2537] mb-1" data-i18n="goalMajorTitle">新人戦 優勝</p>
-            <p class="text-[11px] text-[#475569] leading-relaxed" data-i18n="goalMajorDesc">
-              守備を固めミスの少ない「守りのチーム」づくり・一人ひとりが成長を実感し楽しく取り組む
-            </p>
+            <p class="text-[11px] text-[#475569] leading-relaxed" data-i18n="goalMajorDesc">守備を固めミスの少ない「守りのチーム」づくり・一人ひとりが成長を実感し楽しく取り組む</p>
           </div>
         </div>
-
-        <!-- 逆算矢印 -->
-        <div class="hidden lg:flex items-center justify-center text-[#B08D57] text-base font-bold">
-          ◀
-        </div>
-
-        <!-- 中目標 -->
+        <div class="hidden lg:flex items-center justify-center text-[#B08D57] text-base font-bold">◀</div>
         <div class="border border-[#CBD5E1] bg-[#F8FAFC] p-3 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between border-b border-[#CBD5E1] pb-1 mb-1.5">
-              <span class="text-[11px] font-bold text-[#0F2537] inline-flex items-center gap-1 flex-wrap">
-                <span data-i18n="goalMidPrefix">中目標（</span>
-                <select id="inlinePairSelect" aria-label="中目標期間" class="inline-select"></select>
-                <span class="print-only-text" data-print-month="pair"></span>
-                <span data-i18n="goalMidSuffix">）</span>
-              </span>
+              <span class="text-[11px] font-bold text-[#0F2537] inline-flex items-center gap-1 flex-wrap"><span data-i18n="goalMidPrefix">中目標（</span><select id="inlinePairSelect" class="inline-select"></select><span class="print-only-text" data-print-month="pair"></span><span data-i18n="goalMidSuffix">）</span></span>
               <span class="px-1.5 py-0.5 bg-[#1E3A5F] text-white text-[9px] font-bold tracking-wider" data-i18n="badgeConfirmed">確定</span>
             </div>
             <p class="text-xs font-bold text-[#0F2537] mb-1" data-i18n="goalMidTitle">基礎の定着</p>
-            <p class="text-[11px] text-[#475569] leading-relaxed" data-i18n="goalMidDesc">
-              キャッチボール・ゴロ捕球・フライ捕球
-            </p>
+            <p class="text-[11px] text-[#475569] leading-relaxed" data-i18n="goalMidDesc">キャッチボール・ゴロ捕球・フライ捕球</p>
           </div>
         </div>
-
-        <!-- 逆算矢印 -->
-        <div class="hidden lg:flex items-center justify-center text-[#B08D57] text-base font-bold">
-          ◀
-        </div>
-
-        <!-- 1月の達成イメージ -->
+        <div class="hidden lg:flex items-center justify-center text-[#B08D57] text-base font-bold">◀</div>
         <div class="border border-[#B08D57] bg-white p-3 flex flex-col">
           <div class="flex items-center justify-between border-b border-[#CBD5E1] pb-1 mb-1.5">
-            <span class="text-[11px] font-bold text-[#0F2537] inline-flex items-center gap-1">
-              <select id="inlineKgiMonth" aria-label="達成イメージ対象月" class="inline-select"></select>
-              <span class="print-only-text" data-print-month="kgi"></span>
-              <span data-i18n="goalJanSuffix">の達成イメージ</span>
-            </span>
+            <span class="text-[11px] font-bold text-[#0F2537] inline-flex items-center gap-1"><select id="inlineKgiMonth" class="inline-select"></select><span class="print-only-text" data-print-month="kgi"></span><span data-i18n="goalJanSuffix">の達成イメージ</span></span>
             <span class="px-1.5 py-0.5 bg-[#B08D57] text-white text-[9px] font-bold tracking-wider" data-i18n="badgeTbd">要決定</span>
           </div>
-          <textarea id="janKgi" data-save="janKgi" rows="2"
-            data-i18n-placeholder="phJanKgi"
-            placeholder="例：全員が正しい捕球姿勢を理解し、エラー要因を区別できる状態"
-            class="editable-field rounded-sm p-2 text-[11px] leading-relaxed w-full flex-1"></textarea>
+          <textarea id="janKgi" data-save="janKgi" rows="2" data-i18n-placeholder="phJanKgi" placeholder="例：全員が正しい捕球姿勢を理解し、エラー要因を区別できる状態" class="editable-field rounded-sm p-2 text-[11px] leading-relaxed w-full flex-1"></textarea>
         </div>
       </div>
     </section>
 
-    <!-- 第2章：1月度 重点練習メニュー設計表 -->
     <section class="mb-4">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div class="flex items-center gap-2 border-l-4 border-[#0F2537] pl-2.5">
-          <h2 class="text-xs sm:text-sm font-bold text-[#0F2537] tracking-wide inline-flex items-center gap-1 flex-wrap">
-            <span data-i18n="sec2Prefix">第2章：</span>
-            <select id="inlineSec2Month" aria-label="第2章対象月" class="inline-select"></select>
-            <span class="print-only-text" data-print-month="sec2"></span>
-            <span data-i18n="sec2Suffix">重点練習メニュー設計表（討議・決定シート）</span>
-          </h2>
+          <h2 class="text-xs sm:text-sm font-bold text-[#0F2537] tracking-wide inline-flex items-center gap-1 flex-wrap"><span data-i18n="sec2Prefix">第2章：</span><select id="inlineSec2Month" class="inline-select"></select><span class="print-only-text" data-print-month="sec2"></span><span data-i18n="sec2Suffix">重点練習メニュー設計表（討議・決定シート）</span></h2>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
-          <span class="text-[10px] text-[#475569] flex items-center gap-1.5">
-            <span class="inline-block w-2.5 h-2.5 bg-[#FFFBEB] border border-dashed border-[#D4AF37]"></span>
-            <span data-i18n="editHint">破線枠（要決定）をクリックして直接入力</span>
-          </span>
-          <button id="btnAddRow" type="button"
-            class="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#B08D57] bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#0F2537] text-[11px] font-bold transition cursor-pointer">
-            <span data-i18n="btnAddRow">＋ 行を追加</span>
-          </button>
+          <span class="text-[10px] text-[#475569] flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 bg-[#FFFBEB] border border-dashed border-[#D4AF37]"></span><span data-i18n="editHint">破線枠（要決定）をクリックして直接入力</span></span>
+          <button id="btnAddRow" type="button" class="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#B08D57] bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#0F2537] text-[11px] font-bold transition cursor-pointer"><span data-i18n="btnAddRow">＋ 行を追加</span></button>
         </div>
       </div>
-
       <div class="overflow-x-auto border border-[#CBD5E1]">
         <table class="w-full min-w-[780px] border-collapse text-left">
           <thead>
             <tr class="bg-[#0F2537] text-white text-[11px] font-bold tracking-wide">
               <th class="px-3 py-2 border-r border-slate-600 w-[18%]" data-i18n="thTheme">重点テーマ</th>
-              <th class="px-3 py-2 border-r border-slate-600 w-[30%]">
-                <span data-i18n="thDrill">具体メニュー</span>
-                <span class="text-[#E2C275] font-medium ml-1" data-i18n="thTbdTag">[要決定]</span>
-              </th>
-              <th class="px-3 py-2 border-r border-slate-600 w-[26%]">
-                <span data-i18n="thEffect">期待できる効果</span>
-                <span class="text-[#E2C275] font-medium ml-1" data-i18n="thTbdTag">[要決定]</span>
-              </th>
-              <th class="px-3 py-2 border-r border-slate-600 w-[11%]">
-                <span data-i18n="thTime">時間目安</span>
-                <span class="text-[#E2C275] font-medium ml-1" data-i18n="thTbdTag">[要決定]</span>
-              </th>
-              <th class="px-3 py-2 w-[15%]">
-                <span data-i18n="thCoach">練習担当</span>
-                <span class="text-[#E2C275] font-medium ml-1" data-i18n="thTbdTag">[要決定]</span>
-              </th>
+              <th class="px-3 py-2 border-r border-slate-600 w-[30%]"><span data-i18n="thDrill">具体メニュー</span><span class="text-[#E2C275] font-medium ml-1" data-i18n="thTbdTag">[要決定]</span></th>
+              <th class="px-3 py-2 border-r border-slate-600 w-[26%]"><span data-i18n="thEffect">期待できる効果</span><span class="text-[#E2C275] font-medium ml-1" data-i18n="thTbdTag">[要決定]</span></th>
+              <th class="px-3 py-2 border-r border-slate-600 w-[11%]"><span data-i18n="thTime">時間目安</span><span class="text-[#E2C275] font-medium ml-1" data-i18n="thTbdTag">[要決定]</span></th>
+              <th class="px-3 py-2 w-[15%]"><span data-i18n="thCoach">練習担当</span><span class="text-[#E2C275] font-medium ml-1" data-i18n="thTbdTag">[要決定]</span></th>
             </tr>
           </thead>
           <tbody id="sec2TableBody" class="text-[11px] align-top">
-            <!-- 01 -->
             <tr class="bg-white border-b border-[#CBD5E1]">
-              <td class="px-3 py-2 border-r border-[#CBD5E1]">
-                <div class="font-bold text-[#0F2537]" data-i18n="m1Title">① キャッチボール</div>
-                <div class="text-[10px] text-[#475569]" data-i18n="m1Sub">すべての基礎</div>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <textarea id="m1Menu" data-save="m1Menu" rows="2" data-i18n-placeholder="phM1Menu"
-                  placeholder="例：基礎3メニュー、スナップスロー等"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <textarea id="m1Effect" data-save="m1Effect" rows="2" data-i18n-placeholder="phM1Effect"
-                  placeholder="例：暴投ミス削減、相手が捕りやすい送球"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <input id="m1Time" data-save="m1Time" type="text" data-i18n-placeholder="phM1Time"
-                  placeholder="例：20〜30分"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px]" />
-              </td>
-              <td class="p-1.5">
-                <input id="m1Coach" data-save="m1Coach" type="text" data-i18n-placeholder="phCoach"
-                  placeholder="例：担当コーチ名"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px]" />
-              </td>
+              <td class="px-3 py-2 border-r border-[#CBD5E1]"><div class="font-bold text-[#0F2537]" data-i18n="m1Title">① キャッチボール</div><div class="text-[10px] text-[#475569]" data-i18n="m1Sub">すべての基礎</div></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><textarea id="m1Menu" data-save="m1Menu" rows="2" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><textarea id="m1Effect" data-save="m1Effect" rows="2" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><input id="m1Time" data-save="m1Time" type="text" class="editable-field w-full p-1.5 rounded-sm text-[11px]" /></td>
+              <td class="p-1.5"><input id="m1Coach" data-save="m1Coach" type="text" class="editable-field w-full p-1.5 rounded-sm text-[11px]" /></td>
             </tr>
-
-            <!-- 02 -->
             <tr class="bg-[#F8FAFC] border-b border-[#CBD5E1]">
-              <td class="px-3 py-2 border-r border-[#CBD5E1]">
-                <div class="font-bold text-[#0F2537]" data-i18n="m2Title">② ゴロ捕球</div>
-                <div class="text-[10px] text-[#475569]" data-i18n="m2Sub">守備の要</div>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <textarea id="m2Menu" data-save="m2Menu" rows="2" data-i18n-placeholder="phM2Menu"
-                  placeholder="例：ショートバウンド捕球、左右ステップ"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <textarea id="m2Effect" data-save="m2Effect" rows="2" data-i18n-placeholder="phM2Effect"
-                  placeholder="例：打球への恐怖心解消、握り替えリズム"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <input id="m2Time" data-save="m2Time" type="text" data-i18n-placeholder="phM2Time"
-                  placeholder="例：30〜40分"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px]" />
-              </td>
-              <td class="p-1.5">
-                <input id="m2Coach" data-save="m2Coach" type="text" data-i18n-placeholder="phCoach"
-                  placeholder="例：担当コーチ名"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px]" />
-              </td>
+              <td class="px-3 py-2 border-r border-[#CBD5E1]"><div class="font-bold text-[#0F2537]" data-i18n="m2Title">② ゴロ捕球</div><div class="text-[10px] text-[#475569]" data-i18n="m2Sub">守備の要</div></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><textarea id="m2Menu" data-save="m2Menu" rows="2" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><textarea id="m2Effect" data-save="m2Effect" rows="2" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><input id="m2Time" data-save="m2Time" type="text" class="editable-field w-full p-1.5 rounded-sm text-[11px]" /></td>
+              <td class="p-1.5"><input id="m2Coach" data-save="m2Coach" type="text" class="editable-field w-full p-1.5 rounded-sm text-[11px]" /></td>
             </tr>
-
-            <!-- 03 -->
             <tr class="bg-white border-b border-[#CBD5E1]">
-              <td class="px-3 py-2 border-r border-[#CBD5E1]">
-                <div class="font-bold text-[#0F2537]" data-i18n="m3Title">③ フライ捕球</div>
-                <div class="text-[10px] text-[#475569]" data-i18n="m3Sub">失点防止</div>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <textarea id="m3Menu" data-save="m3Menu" rows="2" data-i18n-placeholder="phM3Menu"
-                  placeholder="例：落下地点フットワーク、声掛け徹底"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <textarea id="m3Effect" data-save="m3Effect" rows="2" data-i18n-placeholder="phM3Effect"
-                  placeholder="例：お見合い・落球防止、連携の習慣化"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <input id="m3Time" data-save="m3Time" type="text" data-i18n-placeholder="phM3Time"
-                  placeholder="例：20〜30分"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px]" />
-              </td>
-              <td class="p-1.5">
-                <input id="m3Coach" data-save="m3Coach" type="text" data-i18n-placeholder="phCoach"
-                  placeholder="例：担当コーチ名"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px]" />
-              </td>
+              <td class="px-3 py-2 border-r border-[#CBD5E1]"><div class="font-bold text-[#0F2537]" data-i18n="m3Title">③ フライ捕球</div><div class="text-[10px] text-[#475569]" data-i18n="m3Sub">失点防止</div></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><textarea id="m3Menu" data-save="m3Menu" rows="2" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><textarea id="m3Effect" data-save="m3Effect" rows="2" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><input id="m3Time" data-save="m3Time" type="text" class="editable-field w-full p-1.5 rounded-sm text-[11px]" /></td>
+              <td class="p-1.5"><input id="m3Coach" data-save="m3Coach" type="text" class="editable-field w-full p-1.5 rounded-sm text-[11px]" /></td>
             </tr>
-
-            <!-- 04 -->
             <tr class="bg-[#F8FAFC] border-b border-[#CBD5E1]">
-              <td class="px-3 py-2 border-r border-[#CBD5E1]">
-                <div class="font-bold text-[#0F2537]" data-i18n="m4Title">④ 走塁・打撃・実戦（＋α）</div>
-                <div class="text-[10px] text-[#475569]" data-i18n="m4Sub">応用・総合</div>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <textarea id="m4Menu" data-save="m4Menu" rows="2" data-i18n-placeholder="phM4Menu"
-                  placeholder="例：基礎走塁、ティー打撃、ケースノック"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <textarea id="m4Effect" data-save="m4Effect" rows="2" data-i18n-placeholder="phM4Effect"
-                  placeholder="例：基礎が実戦で活きる体感と達成感"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <input id="m4Time" data-save="m4Time" type="text" data-i18n-placeholder="phM4Time"
-                  placeholder="例：20〜30分"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px]" />
-              </td>
-              <td class="p-1.5">
-                <input id="m4Coach" data-save="m4Coach" type="text" data-i18n-placeholder="phCoach"
-                  placeholder="例：担当コーチ名"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px]" />
-              </td>
+              <td class="px-3 py-2 border-r border-[#CBD5E1]"><div class="font-bold text-[#0F2537]" data-i18n="m4Title">④ 走塁・打撃・実戦（＋α）</div><div class="text-[10px] text-[#475569]" data-i18n="m4Sub">応用・総合</div></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><textarea id="m4Menu" data-save="m4Menu" rows="2" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><textarea id="m4Effect" data-save="m4Effect" rows="2" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><input id="m4Time" data-save="m4Time" type="text" class="editable-field w-full p-1.5 rounded-sm text-[11px]" /></td>
+              <td class="p-1.5"><input id="m4Coach" data-save="m4Coach" type="text" class="editable-field w-full p-1.5 rounded-sm text-[11px]" /></td>
             </tr>
-
-            <!-- 05 -->
             <tr class="bg-white">
-              <td class="px-3 py-2 border-r border-[#CBD5E1]">
-                <div class="font-bold text-[#0F2537]" data-i18n="m5Title">⑤ 家庭練習との連動</div>
-                <div class="text-[10px] text-[#475569]" data-i18n="m5Sub">日常反復</div>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <textarea id="m5Menu" data-save="m5Menu" rows="2" data-i18n-placeholder="phM5Menu"
-                  placeholder="例：キャッチボール＋基礎3種・壁当て・素振り"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug">キャッチボール＋基礎3種・壁当て・素振り</textarea>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <textarea id="m5Effect" data-save="m5Effect" rows="2" data-i18n-placeholder="phM5Effect"
-                  placeholder="例：週末だけでなく日常的に基礎を反復"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea>
-              </td>
-              <td class="p-1.5 border-r border-[#CBD5E1]">
-                <input id="m5Time" data-save="m5Time" type="text" data-i18n-placeholder="phM5Time" value="毎日数分"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px]" />
-              </td>
-              <td class="p-1.5">
-                <input id="m5Coach" data-save="m5Coach" type="text" data-i18n-placeholder="phM5Coach"
-                  placeholder="例：保護者連携"
-                  class="editable-field w-full p-1.5 rounded-sm text-[11px]" />
-              </td>
+              <td class="px-3 py-2 border-r border-[#CBD5E1]"><div class="font-bold text-[#0F2537]" data-i18n="m5Title">⑤ 家庭練習との連動</div><div class="text-[10px] text-[#475569]" data-i18n="m5Sub">日常反復</div></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><textarea id="m5Menu" data-save="m5Menu" rows="2" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug">キャッチボール＋基礎3種・壁当て・素振り</textarea></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><textarea id="m5Effect" data-save="m5Effect" rows="2" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug"></textarea></td>
+              <td class="p-1.5 border-r border-[#CBD5E1]"><input id="m5Time" data-save="m5Time" type="text" value="毎日数分" class="editable-field w-full p-1.5 rounded-sm text-[11px]" /></td>
+              <td class="p-1.5"><input id="m5Coach" data-save="m5Coach" type="text" class="editable-field w-full p-1.5 rounded-sm text-[11px]" /></td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- 第3章：打ち合わせ確認事項（アジェンダ・役割分担） -->
     <section class="mb-3">
-      <div class="flex items-center gap-2 border-l-4 border-[#0F2537] pl-2.5 mb-2">
-        <h2 class="text-xs sm:text-sm font-bold text-[#0F2537] tracking-wide" data-i18n="sec3Title">
-          第3章：打ち合わせ確認事項（アジェンダ・役割分担）
-        </h2>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 border-l-4 border-[#0F2537] pl-2.5">
+          <h2 class="text-xs sm:text-sm font-bold text-[#0F2537] tracking-wide" data-i18n="sec3Title">第3章：打ち合わせ確認事項（アジェンダ・役割分担）</h2>
+        </div>
+        <button id="btnAddGov" type="button" class="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#B08D57] bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#0F2537] text-[11px] font-bold transition cursor-pointer"><span data-i18n="btnAddGov">＋ 項目を追加</span></button>
       </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+      <div id="sec3Grid" class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
         <div class="border border-[#CBD5E1] bg-[#F8FAFC] p-2.5 flex flex-col">
-          <div class="flex items-center justify-between mb-1.5 gap-2">
-            <label for="gov1" class="text-[11px] font-bold text-[#0F2537]" data-i18n="gov1Label">1) メニュー・時間配分の確定</label>
-            <span class="text-[9px] font-bold text-[#B08D57] shrink-0" data-i18n="thTbdTag">[要決定]</span>
-          </div>
-          <textarea id="gov1" data-save="gov1" rows="2" data-i18n-placeholder="phGov1"
-            placeholder="各メニューの優先順位・1回の練習時間配分など"
-            class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug flex-1"></textarea>
+          <div class="flex items-center justify-between mb-1.5 gap-2"><label for="gov1" class="text-[11px] font-bold text-[#0F2537]" data-i18n="gov1Label">1) メニュー・時間配分の確定</label><span class="text-[9px] font-bold text-[#B08D57] shrink-0" data-i18n="thTbdTag">[要決定]</span></div>
+          <textarea id="gov1" data-save="gov1" rows="2" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug flex-1"></textarea>
         </div>
-
         <div class="border border-[#CBD5E1] bg-[#F8FAFC] p-2.5 flex flex-col">
-          <div class="flex items-center justify-between mb-1.5 gap-2">
-            <label for="gov2" class="text-[11px] font-bold text-[#0F2537]" data-i18n="gov2Label">2) コーチ陣の担当・事前共有ルール</label>
-            <span class="text-[9px] font-bold text-[#B08D57] shrink-0" data-i18n="thTbdTag">[要決定]</span>
-          </div>
-          <textarea id="gov2" data-save="gov2" rows="2" data-i18n-placeholder="phGov2"
-            placeholder="ノッカー・進行分担、木/金曜目安の事前共有方法"
-            class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug flex-1"></textarea>
+          <div class="flex items-center justify-between mb-1.5 gap-2"><label for="gov2" class="text-[11px] font-bold text-[#0F2537]" data-i18n="gov2Label">2) コーチ陣の担当・事前共有ルール</label><span class="text-[9px] font-bold text-[#B08D57] shrink-0" data-i18n="thTbdTag">[要決定]</span></div>
+          <textarea id="gov2" data-save="gov2" rows="2" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug flex-1"></textarea>
         </div>
-
         <div class="border border-[#CBD5E1] bg-[#F8FAFC] p-2.5 flex flex-col">
-          <div class="flex items-center justify-between mb-1.5 gap-2">
-            <label for="gov3" class="text-[11px] font-bold text-[#0F2537]" data-i18n="gov3Label">3) 11人単独体制の実務分担（審判・スコア・車出し・欠員連携）</label>
-            <span class="text-[9px] font-bold text-[#B08D57] shrink-0" data-i18n="thTbdTag">[要決定]</span>
-          </div>
-          <textarea id="gov3" data-save="gov3" rows="2" data-i18n-placeholder="phGov3"
-            placeholder="審判2名割当、スコア勉強会、配車、Cチーム応援連携"
-            class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug flex-1"></textarea>
+          <div class="flex items-center justify-between mb-1.5 gap-2"><label for="gov3" class="text-[11px] font-bold text-[#0F2537]" data-i18n="gov3Label">3) 11人単独体制の実務分担（審判・スコア・車出し・欠員連携）</label><span class="text-[9px] font-bold text-[#B08D57] shrink-0" data-i18n="thTbdTag">[要決定]</span></div>
+          <textarea id="gov3" data-save="gov3" rows="2" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug flex-1"></textarea>
         </div>
       </div>
     </section>
 
-    <!-- フッター -->
     <footer class="border-t border-[#CBD5E1] pt-2 mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] text-[#475569]">
       <span data-i18n="footerNote">※本資料の入力内容および言語設定は月別にブラウザへ自動保存されます。</span>
       <span class="font-medium text-[#0F2537]" data-i18n="footerOrg">ヤンキース 新Bチーム コーチングスタッフ</span>
     </footer>
   </main>
 
-  <!-- リセット確認モーダル -->
   <div id="resetModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
     <div class="bg-white border border-[#CBD5E1] shadow-xl max-w-sm w-full p-5 text-center">
       <h3 class="text-sm font-bold text-[#0F2537] mb-2" data-i18n="modalTitle">入力内容をリセットしますか？</h3>
-      <p class="text-xs text-[#475569] mb-5 leading-relaxed" data-i18n="modalDesc">
-        保存されているすべての入力項目を初期状態に戻します。この操作は取り消せません。
-      </p>
+      <p class="text-xs text-[#475569] mb-5 leading-relaxed" data-i18n="modalDesc">保存されているすべての入力項目を初期状態に戻します。この操作は取り消せません。</p>
       <div class="flex items-center justify-center gap-2.5">
-        <button id="btnCancelReset" type="button"
-          class="px-4 py-1.5 rounded border border-[#CBD5E1] bg-white hover:bg-slate-50 text-[#475569] text-xs font-bold cursor-pointer"
-          data-i18n="btnCancel">
-          キャンセル
-        </button>
-        <button id="btnConfirmReset" type="button"
-          class="px-4 py-1.5 rounded bg-[#0F2537] hover:bg-red-700 text-white text-xs font-bold cursor-pointer transition"
-          data-i18n="btnConfirmReset">
-          リセットする
-        </button>
+        <button id="btnCancelReset" type="button" class="px-4 py-1.5 rounded border border-[#CBD5E1] bg-white hover:bg-slate-50 text-[#475569] text-xs font-bold cursor-pointer" data-i18n="btnCancel">キャンセル</button>
+        <button id="btnConfirmReset" type="button" class="px-4 py-1.5 rounded bg-[#0F2537] hover:bg-red-700 text-white text-xs font-bold cursor-pointer transition" data-i18n="btnConfirmReset">リセットする</button>
       </div>
     </div>
   </div>
 
-  <!-- トースト通知 -->
   <div id="toast" class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded bg-[#0F2537] border border-[#B08D57] text-white text-xs font-medium shadow-lg flex items-center gap-2">
-    <span class="text-[#E2C275]">✔</span>
-    <span id="toastMsg">コピーしました</span>
+    <span class="text-[#E2C275]">✔</span><span id="toastMsg">コピーしました</span>
   </div>
 
   <script>
@@ -599,235 +232,176 @@
       const STORAGE_PREFIX = 'yankees_newB_exec_plan_m';
       const LANG_KEY = 'yankees_newB_exec_plan_lang_v1';
       const PORTAL_MONTH_KEY = 'yankees_portal_selected_month';
+      const EN_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const EN_MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-      const EN_MONTHS = [
-        'January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December'
-      ];
-      const EN_MONTHS_SHORT = [
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-      ];
-
-      // 多言語辞書（JP / EN）
       const I18N = {
         ja: {
-          pageTitle: '新Bチーム {m}月練習メニュー 設計書',
-          langToggle: 'English',
-          btnPortal: 'ポータル',
-          monthLabel: '対象月',
-          monthOption: '{m}月',
-          toolbarTitle: '新Bチーム 強化計画・練習メニュー設計書（討議用ワークシート）',
-          btnPrint: '印刷 / PDF出力 (A4横)',
-          btnCopy: '共有テキストコピー (LINE/メール用)',
-          btnReset: '入力内容をリセット',
-          docBadge: '新Bチーム 運営計画資料 / 関係者限',
-          docTitle: '新Bチーム {m}月練習メニュー 設計書',
-          docTitlePrefix: '新Bチーム',
-          docTitleSuffix: '練習メニュー 設計書',
-          docSubtitle: '8月新人戦 優勝に向けた逆算ロードマップおよび{m}月度重点施策の合意形成シート',
-          metaDateLabel: '策定日',
-          metaPeriodLabel: '対象期間',
-          metaLocLabel: '活動拠点',
-          metaLocVal: '中原小・ヤングラ',
-          sec1Title: '第1章：基本方針および目標体系（8月新人戦からの逆算ロードマップ）',
-          goalMajorLabel: '大目標（8月）',
-          badgeConfirmed: '確定',
-          goalMajorTitle: '新人戦 優勝',
-          goalMajorDesc: '守備を固めミスの少ない「守りのチーム」づくり・一人ひとりが成長を実感し楽しく取り組む',
-          goalMidLabel: '中目標（{pair}月）',
-          goalMidPrefix: '中目標（',
-          goalMidSuffix: '）',
-          goalMidTitle: '基礎の定着',
-          goalMidDesc: 'キャッチボール・ゴロ捕球・フライ捕球',
-          goalJanLabel: '{m}月の達成イメージ',
-          goalJanSuffix: 'の達成イメージ',
-          badgeTbd: '要決定',
-          phJanKgi: '例：全員が正しい捕球姿勢を理解し、エラー要因を区別できる状態',
-          sec2Title: '第2章：{m}月度 重点練習メニュー設計表（討議・決定シート）',
-          sec2Prefix: '第2章：',
-          sec2Suffix: '重点練習メニュー設計表（討議・決定シート）',
-          editHint: '破線枠（要決定）をクリックして直接入力',
-          btnAddRow: '＋ 行を追加',
-          btnDeleteRow: '行を削除',
-          phCustomTheme: '例：⑥ 牽制・守備連携',
-          phCustomSub: '補足（任意）',
-          toastRowAdded: '行を追加しました',
-          thTheme: '重点テーマ',
-          thDrill: '具体メニュー',
-          thEffect: '期待できる効果',
-          thTime: '時間目安',
-          thCoach: '練習担当',
-          thTbdTag: '[要決定]',
-          m1Title: '① キャッチボール',
-          m1Sub: 'すべての基礎',
-          phM1Menu: '例：基礎3メニュー、スナップスロー等',
-          phM1Effect: '例：暴投ミス削減、相手が捕りやすい送球',
-          phM1Time: '例：20〜30分',
-          m2Title: '② ゴロ捕球',
-          m2Sub: '守備の要',
-          phM2Menu: '例：ショートバウンド捕球、左右ステップ',
-          phM2Effect: '例：打球への恐怖心解消、握り替えリズム',
-          phM2Time: '例：30〜40分',
-          m3Title: '③ フライ捕球',
-          m3Sub: '失点防止',
-          phM3Menu: '例：落下地点フットワーク、声掛け徹底',
-          phM3Effect: '例：お見合い・落球防止、連携の習慣化',
-          phM3Time: '例：20〜30分',
-          m4Title: '④ 走塁・打撃・実戦（＋α）',
-          m4Sub: '応用・総合',
-          phM4Menu: '例：基礎走塁、ティー打撃、ケースノック',
-          phM4Effect: '例：基礎が実戦で活きる体感と達成感',
-          phM4Time: '例：20〜30分',
-          m5Title: '⑤ 家庭練習との連動',
-          m5Sub: '日常反復',
-          phM5Menu: '例：キャッチボール＋基礎3種・壁当て・素振り',
-          phM5Effect: '例：週末だけでなく日常的に基礎を反復',
-          phM5Time: '例：毎日数分',
-          phM5Coach: '例：保護者連携',
-          phCoach: '例：担当コーチ名',
-          sec3Title: '第3章：打ち合わせ確認事項（アジェンダ・役割分担）',
-          gov1Label: '1) メニュー・時間配分の確定',
-          phGov1: '各メニューの優先順位・1回の練習時間配分など',
-          gov2Label: '2) コーチ陣の担当・事前共有ルール',
-          phGov2: 'ノッカー・進行分担、木/金曜目安の事前共有方法',
-          gov3Label: '3) 11人単独体制の実務分担（審判・スコア・車出し・欠員連携）',
-          phGov3: '審判2名割当、スコア勉強会、配車、Cチーム応援連携',
-          footerNote: '※本資料の入力内容および言語設定は月別にブラウザへ自動保存されます。',
-          footerOrg: 'ヤンキース 新Bチーム コーチングスタッフ',
-          modalTitle: '{m}月の入力内容をリセットしますか？',
-          modalDesc: '{m}月に保存されている入力項目を初期状態に戻します。この操作は取り消せません。',
-          btnCancel: 'キャンセル',
-          btnConfirmReset: 'リセットする',
-          toastCopied: '共有テキスト（日本語）をコピーしました',
-          toastCopyFail: 'コピーに失敗しました',
-          toastReset: '{m}月の入力内容をリセットしました',
-          toastLang: '日本語に切り替えました',
-          toastMonth: '{m}月に切り替えました',
-          undecided: '（未決定）'
+          pageTitle: '新Bチーム {m}月練習メニュー 設計書', langToggle: 'English', btnPortal: 'ポータル', monthLabel: '対象月', monthOption: '{m}月',
+          toolbarTitle: '新Bチーム 強化計画・練習メニュー設計書（討議用ワークシート）', btnPrint: '印刷 / PDF出力 (A4横)', btnCopy: '共有テキストコピー (LINE/メール用)', btnReset: '入力内容をリセット',
+          docBadge: '新Bチーム 運営計画資料 / 関係者限', docTitle: '新Bチーム {m}月練習メニュー 設計書', docTitlePrefix: '新Bチーム', docTitleSuffix: '練習メニュー 設計書',
+          docSubtitle: '8月新人戦 優勝に向けた逆算ロードマップおよび{m}月度重点施策の合意形成シート', metaDateLabel: '策定日', metaPeriodLabel: '対象期間', metaLocLabel: '活動拠点', metaLocVal: '中原小・ヤングラ',
+          sec1Title: '第1章：基本方針および目標体系（8月新人戦からの逆算ロードマップ）', goalMajorLabel: '大目標（8月）', badgeConfirmed: '確定', goalMajorTitle: '新人戦 優勝',
+          goalMajorDesc: '守備を固めミスの少ない「守りのチーム」づくり・一人ひとりが成長を実感し楽しく取り組む', goalMidLabel: '中目標（{pair}月）', goalMidPrefix: '中目標（', goalMidSuffix: '）',
+          goalMidTitle: '基礎の定着', goalMidDesc: 'キャッチボール・ゴロ捕球・フライ捕球', goalJanLabel: '{m}月の達成イメージ', goalJanSuffix: 'の達成イメージ', badgeTbd: '要決定',
+          sec2Title: '第2章：{m}月度 重点練習メニュー設計表（討議・決定シート）', sec2Prefix: '第2章：', sec2Suffix: '重点練習メニュー設計表（討議・決定シート）',
+          editHint: '破線枠（要決定）をクリックして直接入力', btnAddRow: '＋ 行を追加', btnDeleteRow: '行を削除', phCustomTheme: '例：⑥ 牽制・守備連携', phCustomSub: '補足（任意）', toastRowAdded: '追加しました',
+          thTheme: '重点テーマ', thDrill: '具体メニュー', thEffect: '期待できる効果', thTime: '時間目安', thCoach: '練習担当', thTbdTag: '[要決定]',
+          m1Title: '① キャッチボール', m1Sub: 'すべての基礎', m2Title: '② ゴロ捕球', m2Sub: '守備の要', m3Title: '③ フライ捕球', m3Sub: '失点防止', m4Title: '④ 走塁・打撃・実戦（＋α）', m4Sub: '応用・総合', m5Title: '⑤ 家庭練習との連動', m5Sub: '日常反復',
+          phM1Menu: '例：基礎3メニュー、スナップスロー等', phM1Effect: '例：暴投ミス削減、相手が捕りやすい送球', phM1Time: '例：20〜30分', phCoach: '例：担当コーチ名',
+          sec3Title: '第3章：打ち合わせ確認事項（アジェンダ・役割分担）', btnAddGov: '＋ 項目を追加', btnDeleteGov: '項目を削除', phGovLabel: '例：4) 試合前アップ・雨天時判断', phGovBody: '確認事項・担当者・期限など',
+          gov1Label: '1) メニュー・時間配分の確定', gov2Label: '2) コーチ陣の担当・事前共有ルール', gov3Label: '3) 11人単独体制の実務分担（審判・スコア・車出し・欠員連携）',
+          footerNote: '※本資料の入力内容および言語設定は月別にブラウザへ自動保存されます。', footerOrg: 'ヤンキース 新Bチーム コーチングスタッフ',
+          modalTitle: '{m}月の入力内容をリセットしますか？', modalDesc: '{m}月に保存されている入力項目を初期状態に戻します。この操作は取り消せません。', btnCancel: 'キャンセル', btnConfirmReset: 'リセットする',
+          toastCopied: '共有テキスト（日本語）をコピーしました', toastCopyFail: 'コピーに失敗しました', toastReset: '{m}月の入力内容をリセットしました', toastLang: '日本語に切り替えました', toastMonth: '{m}月に切り替えました', undecided: '（未決定）'
         },
         en: {
-          pageTitle: 'New B-Team {enMonth} Practice Plan',
-          langToggle: '日本語',
-          btnPortal: 'Portal',
-          monthLabel: 'Month',
-          monthOption: '{enMonth}',
-          toolbarTitle: 'New B-Team Practice Plan & Agenda Worksheet',
-          btnPrint: 'Print / Save PDF (A4 Landscape)',
-          btnCopy: 'Copy Summary (LINE / Email)',
-          btnReset: 'Reset Entries',
-          docBadge: 'New B-Team Operations / Internal Use',
-          docTitle: 'New B-Team {enMonth} Practice Plan',
-          docTitlePrefix: 'New B-Team',
-          docTitleSuffix: 'Practice Plan',
-          docSubtitle: 'Backward-planned roadmap toward the August Rookie Tournament & {enMonth} alignment sheet',
-          metaDateLabel: 'Date',
-          metaPeriodLabel: 'Period',
-          metaLocLabel: 'Grounds',
-          metaLocVal: 'Nakahara ES / Yangura',
-          sec1Title: '1. Policy & Goal Hierarchy (Backward Plan from August)',
-          goalMajorLabel: 'Major Goal (August)',
-          badgeConfirmed: 'Fixed',
-          goalMajorTitle: 'Win the August Rookie Tournament',
-          goalMajorDesc: 'Build a solid defensive team with few errors; ensure every player feels growth and enjoys baseball.',
-          goalMidLabel: 'Mid-Term Goal ({enPair})',
-          goalMidPrefix: 'Mid-Term Goal (',
-          goalMidSuffix: ')',
-          goalMidTitle: 'Master Fundamentals',
-          goalMidDesc: 'Catch ball, ground balls, fly balls.',
-          goalJanLabel: '{enMonth} Target Image',
-          goalJanSuffix: 'Target Image',
-          badgeTbd: 'TBD',
-          phJanKgi: 'e.g., Every player understands proper fielding posture and can identify error causes.',
-          sec2Title: '2. {enMonth} Practice Menu Design Table (Alignment Sheet)',
-          sec2Prefix: '2.',
-          sec2Suffix: 'Practice Menu Design Table (Alignment Sheet)',
-          editHint: 'Click dashed ivory fields (TBD) to edit directly',
-          btnAddRow: '+ Add Row',
-          btnDeleteRow: 'Delete row',
-          phCustomTheme: 'e.g., ⑥ Pickoffs & Relay',
-          phCustomSub: 'Note (optional)',
-          toastRowAdded: 'Row added',
-          thTheme: 'Focus Area',
-          thDrill: 'Drills / Menu',
-          thEffect: 'Expected Effect',
-          thTime: 'Time',
-          thCoach: 'Lead Coach',
-          thTbdTag: '[TBD]',
-          m1Title: '① Catch Ball',
-          m1Sub: 'Core Foundation',
-          phM1Menu: 'e.g., 3 basic drills, snap throws, etc.',
-          phM1Effect: 'e.g., Fewer wild throws, accurate catchable throws',
-          phM1Time: 'e.g., 20–30 min',
-          m2Title: '② Ground Ball Fielding',
-          m2Sub: 'Key to Defense',
-          phM2Menu: 'e.g., Short hops, lateral footwork',
-          phM2Effect: 'e.g., Build confidence, quick transfer rhythm',
-          phM2Time: 'e.g., 30–40 min',
-          m3Title: '③ Fly Ball Fielding',
-          m3Sub: 'Prevent Runs',
-          phM3Menu: 'e.g., Drop-step footwork, calling the ball',
-          phM3Effect: 'e.g., Prevent collisions/drops, communication habit',
-          phM3Time: 'e.g., 20–30 min',
-          m4Title: '④ Base Running, Batting & Situational Play',
-          m4Sub: 'Applied Skills',
-          phM4Menu: 'e.g., Basic running, tee batting, situational fungo',
-          phM4Effect: 'e.g., Apply fundamentals in game-like situations',
-          phM4Time: 'e.g., 20–30 min',
-          m5Title: '⑤ Home Practice Integration',
-          m5Sub: 'Daily Repetition',
-          phM5Menu: 'e.g., Catch ball + 3 drills, wall toss, dry swings',
-          phM5Effect: 'e.g., Reinforce fundamentals daily between weekends',
-          phM5Time: 'e.g., Few min/day',
-          phM5Coach: 'e.g., Parent Liaison',
-          phCoach: 'e.g., Coach Name',
-          sec3Title: '3. Meeting Agenda & Operational Roles',
-          gov1Label: '1) Finalize drills & time allocation',
-          phGov1: 'Priorities and time allocation per practice session',
-          gov2Label: '2) Coach assignments & advance sharing',
-          phGov2: 'Fungo/lead rotation, Thu/Fri advance sharing',
-          gov3Label: '3) Operational roles for 11-player roster (umpires, scorekeeper, carpool, backup support)',
-          phGov3: '2 umpires, scorekeeping study, carpool, C-team backup',
-          footerNote: '* Entries are auto-saved per month in your browser.',
-          footerOrg: 'Yankees New B-Team Coaching Staff',
-          modalTitle: 'Reset {enMonth} entries?',
-          modalDesc: 'This will clear saved inputs for {enMonth} and restore default values. This action cannot be undone.',
-          btnCancel: 'Cancel',
-          btnConfirmReset: 'Reset',
-          toastCopied: 'Summary text (English) copied to clipboard',
-          toastCopyFail: 'Failed to copy text',
-          toastReset: '{enMonth} entries have been reset',
-          toastLang: 'Switched to English',
-          toastMonth: 'Switched to {enMonth}',
-          undecided: '(TBD)'
+          pageTitle: 'New B-Team {enMonth} Practice Plan', langToggle: '日本語', btnPortal: 'Portal', monthLabel: 'Month', monthOption: '{enMonth}',
+          toolbarTitle: 'New B-Team Practice Plan & Agenda Worksheet', btnPrint: 'Print / Save PDF (A4 Landscape)', btnCopy: 'Copy Summary (LINE / Email)', btnReset: 'Reset Entries',
+          docBadge: 'New B-Team Operations / Internal Use', docTitle: 'New B-Team {enMonth} Practice Plan', docTitlePrefix: 'New B-Team', docTitleSuffix: 'Practice Plan',
+          docSubtitle: 'Backward-planned roadmap toward the August Rookie Tournament & {enMonth} alignment sheet', metaDateLabel: 'Date', metaPeriodLabel: 'Period', metaLocLabel: 'Grounds', metaLocVal: 'Nakahara ES / Yangura',
+          sec1Title: '1. Policy & Goal Hierarchy (Backward Plan from August)', goalMajorLabel: 'Major Goal (August)', badgeConfirmed: 'Fixed', goalMajorTitle: 'Win the August Rookie Tournament',
+          goalMajorDesc: 'Build a solid defensive team with few errors; ensure every player feels growth and enjoys baseball.', goalMidLabel: 'Mid-Term Goal ({enPair})', goalMidPrefix: 'Mid-Term Goal (', goalMidSuffix: ')',
+          goalMidTitle: 'Master Fundamentals', goalMidDesc: 'Catch ball, ground balls, fly balls.', goalJanLabel: '{enMonth} Target Image', goalJanSuffix: 'Target Image', badgeTbd: 'TBD',
+          sec2Title: '2. {enMonth} Practice Menu Design Table (Alignment Sheet)', sec2Prefix: '2.', sec2Suffix: 'Practice Menu Design Table (Alignment Sheet)',
+          editHint: 'Click dashed ivory fields (TBD) to edit directly', btnAddRow: '+ Add Row', btnDeleteRow: 'Delete row', phCustomTheme: 'e.g., ⑥ Pickoffs & Relay', phCustomSub: 'Note (optional)', toastRowAdded: 'Added',
+          thTheme: 'Focus Area', thDrill: 'Drills / Menu', thEffect: 'Expected Effect', thTime: 'Time', thCoach: 'Lead Coach', thTbdTag: '[TBD]',
+          m1Title: '① Catch Ball', m1Sub: 'Core Foundation', m2Title: '② Ground Ball Fielding', m2Sub: 'Key to Defense', m3Title: '③ Fly Ball Fielding', m3Sub: 'Prevent Runs', m4Title: '④ Base Running, Batting & Situational Play', m4Sub: 'Applied Skills', m5Title: '⑤ Home Practice Integration', m5Sub: 'Daily Repetition',
+          phM1Menu: 'e.g., 3 basic drills, snap throws, etc.', phM1Effect: 'e.g., Fewer wild throws, accurate catchable throws', phM1Time: 'e.g., 20–30 min', phCoach: 'e.g., Coach Name',
+          sec3Title: '3. Meeting Agenda & Operational Roles', btnAddGov: '+ Add Item', btnDeleteGov: 'Delete item', phGovLabel: 'e.g., 4) Pre-game warm-up & rain policy', phGovBody: 'Action items, owners, deadlines, etc.',
+          gov1Label: '1) Finalize drills & time allocation', gov2Label: '2) Coach assignments & advance sharing', gov3Label: '3) Operational roles for 11-player roster (umpires, scorekeeper, carpool, backup support)',
+          footerNote: '* Entries are auto-saved per month in your browser.', footerOrg: 'Yankees New B-Team Coaching Staff',
+          modalTitle: 'Reset {enMonth} entries?', modalDesc: 'This will clear saved inputs for {enMonth} and restore default values. This action cannot be undone.', btnCancel: 'Cancel', btnConfirmReset: 'Reset',
+          toastCopied: 'Summary text (English) copied to clipboard', toastCopyFail: 'Failed to copy text', toastReset: '{enMonth} entries have been reset', toastLang: 'Switched to English', toastMonth: 'Switched to {enMonth}', undecided: '(TBD)'
         }
       };
 
-      function clampMonth(val) {
-        const num = parseInt(val, 10);
-        if (!Number.isNaN(num) && num >= 1 && num <= 12) return num;
-        return null;
-      }
-
+      function clampMonth(v) { const n = parseInt(v, 10); return (!Number.isNaN(n) && n >= 1 && n <= 12) ? n : null; }
       function resolveInitialMonth() {
-        try {
-          const params = new URLSearchParams(window.location.search);
-          const qMonth = clampMonth(params.get('month'));
-          if (qMonth) return qMonth;
-        } catch (e) {}
-
-        try {
-          const sMonth = clampMonth(localStorage.getItem(PORTAL_MONTH_KEY));
-          if (sMonth) return sMonth;
-        } catch (e) {}
-
+        try { const q = clampMonth(new URLSearchParams(window.location.search).get('month')); if (q) return q; } catch (e) {}
+        try { const s = clampMonth(localStorage.getItem(PORTAL_MONTH_KEY)); if (s) return s; } catch (e) {}
         return 1;
       }
 
       let currentLang = 'ja';
       let currentMonth = resolveInitialMonth();
-
       const fields = document.querySelectorAll('[data-save]');
+      const defaults = {}; fields.forEach((el) => { defaults[el.dataset.save] = el.value; });
+      const sec2TableBody = document.getElementById('sec2TableBody');
+      const sec3Grid = document.getElementById('sec3Grid');
+      let customRows = [];
+      let customGovItems = [];
+
+      function escapeAttr(str) {
+        return String(str || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      }
+      function createCustomRowObj(init = {}) {
+        return { id: init.id || ('r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,6)), theme: init.theme||'', sub: init.sub||'', menu: init.menu||'', effect: init.effect||'', time: init.time||'', coach: init.coach||'' };
+      }
+      function createCustomGovObj(init = {}) {
+        return { id: init.id || ('g_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,6)), label: init.label||'', body: init.body||'' };
+      }
+      function autoResize(el) {
+        if (!el || el.tagName.toLowerCase() !== 'textarea') return;
+        el.style.height = 'auto';
+        el.style.height = Math.max(el.scrollHeight, 44) + 'px';
+      }
+
+      function renderCustomRows() {
+        if (!sec2TableBody) return;
+        sec2TableBody.querySelectorAll('tr[data-custom-row="true"]').forEach((tr) => tr.remove());
+        const d = I18N[currentLang];
+        customRows.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          tr.setAttribute('data-custom-row', 'true');
+          tr.className = (idx % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFC]') + (idx < customRows.length - 1 ? ' border-b border-[#CBD5E1]' : '');
+          tr.innerHTML = `
+            <td class="px-2.5 py-1.5 border-r border-[#CBD5E1]">
+              <div class="flex items-start gap-1">
+                <div class="flex-1 space-y-1">
+                  <input type="text" data-custom-id="${escapeAttr(row.id)}" data-custom-field="theme" value="${escapeAttr(row.theme)}" placeholder="${escapeAttr(d.phCustomTheme)}" class="editable-field w-full px-1.5 py-1 rounded-sm text-[11px] font-bold" />
+                  <input type="text" data-custom-id="${escapeAttr(row.id)}" data-custom-field="sub" value="${escapeAttr(row.sub)}" placeholder="${escapeAttr(d.phCustomSub)}" class="editable-field w-full px-1.5 py-0.5 rounded-sm text-[10px]" />
+                </div>
+                <button type="button" data-remove-row="${escapeAttr(row.id)}" title="${escapeAttr(d.btnDeleteRow)}" class="no-print shrink-0 px-1.5 py-0.5 rounded border border-slate-300 hover:border-red-400 hover:text-red-600 text-slate-500 text-[10px] font-bold cursor-pointer">✕</button>
+              </div>
+            </td>
+            <td class="p-1.5 border-r border-[#CBD5E1]"><textarea rows="2" data-custom-id="${escapeAttr(row.id)}" data-custom-field="menu" placeholder="${escapeAttr(d.phM1Menu)}" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug">${escapeAttr(row.menu)}</textarea></td>
+            <td class="p-1.5 border-r border-[#CBD5E1]"><textarea rows="2" data-custom-id="${escapeAttr(row.id)}" data-custom-field="effect" placeholder="${escapeAttr(d.phM1Effect)}" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug">${escapeAttr(row.effect)}</textarea></td>
+            <td class="p-1.5 border-r border-[#CBD5E1]"><input type="text" data-custom-id="${escapeAttr(row.id)}" data-custom-field="time" value="${escapeAttr(row.time)}" placeholder="${escapeAttr(d.phM1Time)}" class="editable-field w-full p-1.5 rounded-sm text-[11px]" /></td>
+            <td class="p-1.5"><input type="text" data-custom-id="${escapeAttr(row.id)}" data-custom-field="coach" value="${escapeAttr(row.coach)}" placeholder="${escapeAttr(d.phCoach)}" class="editable-field w-full p-1.5 rounded-sm text-[11px]" /></td>
+          `;
+          sec2TableBody.appendChild(tr);
+        });
+        const baseRows = sec2TableBody.querySelectorAll('tr:not([data-custom-row="true"])');
+        baseRows.forEach((r, i) => {
+          if (i === baseRows.length - 1) {
+            if (customRows.length > 0) r.classList.add('border-b', 'border-[#CBD5E1]');
+            else r.classList.remove('border-b', 'border-[#CBD5E1]');
+          }
+        });
+        sec2TableBody.querySelectorAll('tr[data-custom-row="true"] textarea').forEach(autoResize);
+      }
+
+      function renderCustomGovItems() {
+        if (!sec3Grid) return;
+        sec3Grid.querySelectorAll('[data-custom-gov="true"]').forEach((el) => el.remove());
+        const d = I18N[currentLang];
+        customGovItems.forEach((item) => {
+          const card = document.createElement('div');
+          card.setAttribute('data-custom-gov', 'true');
+          card.className = 'border border-[#CBD5E1] bg-[#F8FAFC] p-2.5 flex flex-col';
+          card.innerHTML = `
+            <div class="flex items-center justify-between mb-1.5 gap-1.5">
+              <input type="text" data-gov-id="${escapeAttr(item.id)}" data-gov-field="label" value="${escapeAttr(item.label)}" placeholder="${escapeAttr(d.phGovLabel)}" class="editable-field flex-1 min-w-0 px-1.5 py-0.5 rounded-sm text-[11px] font-bold" />
+              <span class="text-[9px] font-bold text-[#B08D57] shrink-0">${escapeAttr(d.thTbdTag)}</span>
+              <button type="button" data-remove-gov="${escapeAttr(item.id)}" title="${escapeAttr(d.btnDeleteGov)}" class="no-print shrink-0 px-1.5 py-0.5 rounded border border-slate-300 hover:border-red-400 hover:text-red-600 text-slate-500 text-[10px] font-bold cursor-pointer">✕</button>
+            </div>
+            <textarea rows="2" data-gov-id="${escapeAttr(item.id)}" data-gov-field="body" placeholder="${escapeAttr(d.phGovBody)}" class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug flex-1">${escapeAttr(item.body)}</textarea>
+          `;
+          sec3Grid.appendChild(card);
+        });
+        sec3Grid.querySelectorAll('[data-custom-gov="true"] textarea').forEach(autoResize);
+      }
+
+      function getStorageKey(m) { return `${STORAGE_PREFIX}${m}_v1`; }
+      function saveMonthData(m) {
+        try {
+          const data = {};
+          fields.forEach((el) => { data[el.dataset.save] = el.value; });
+          data.customRows = customRows;
+          data.customGovItems = customGovItems;
+          localStorage.setItem(getStorageKey(m), JSON.stringify(data));
+        } catch (e) {}
+      }
+      function loadMonthData(m) {
+        fields.forEach((el) => { el.value = defaults[el.dataset.save] || ''; });
+        customRows = []; customGovItems = [];
+        try {
+          const raw = localStorage.getItem(getStorageKey(m));
+          if (raw) {
+            const data = JSON.parse(raw);
+            fields.forEach((el) => { if (Object.prototype.hasOwnProperty.call(data, el.dataset.save)) el.value = data[el.dataset.save]; });
+            if (Array.isArray(data.customRows)) customRows = data.customRows.map(createCustomRowObj);
+            if (Array.isArray(data.customGovItems)) customGovItems = data.customGovItems.map(createCustomGovObj);
+          }
+        } catch (e) {}
+        renderCustomRows(); renderCustomGovItems();
+        fields.forEach(autoResize);
+      }
+
+      function getMonthMeta(month) {
+        const prevMonth = month === 1 ? 12 : month - 1;
+        const periodYear = month <= 8 ? 2027 : 2026;
+        const draftYear = month === 1 ? periodYear - 1 : periodYear;
+        const pairStart = Math.floor((month - 1) / 2) * 2 + 1;
+        const pairEnd = pairStart + 1;
+        return { m: String(month), enMonth: EN_MONTHS[month-1], enMonthShort: EN_MONTHS_SHORT[month-1], prevMonth, pair: `${pairStart}・${pairEnd}`, enPair: `${EN_MONTHS_SHORT[pairStart-1]}–${EN_MONTHS_SHORT[pairEnd-1]}`, metaDate: `${draftYear}年${prevMonth}月`, metaPeriod: `${periodYear}年${month}月度`, metaDateEn: `${EN_MONTHS_SHORT[prevMonth-1]} ${draftYear}`, metaPeriodEn: `${EN_MONTHS_SHORT[month-1]} ${periodYear}` };
+      }
+      function formatTemplate(str, month) {
+        const meta = getMonthMeta(month);
+        return String(str).replace(/\{m\}/g, meta.m).replace(/\{enMonth\}/g, meta.enMonth).replace(/\{enMonthShort\}/g, meta.enMonthShort).replace(/\{pair\}/g, meta.pair).replace(/\{enPair\}/g, meta.enPair).replace(/\{metaDate\}/g, meta.metaDate).replace(/\{metaPeriod\}/g, meta.metaPeriod).replace(/\{metaDateEn\}/g, meta.metaDateEn).replace(/\{metaPeriodEn\}/g, meta.metaPeriodEn);
+      }
+
       const monthSelector = document.getElementById('monthSelector');
       const inlineTitleMonth = document.getElementById('inlineTitleMonth');
       const inlineDraftYear = document.getElementById('inlineDraftYear');
@@ -842,627 +416,132 @@
       const resetModal = document.getElementById('resetModal');
       let toastTimer = null;
 
-      function populateInlineDropdowns() {
-        const years = [2025, 2026, 2027, 2028];
-        if (inlineDraftYear) {
-          inlineDraftYear.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
-        }
-        if (inlinePeriodYear) {
-          inlinePeriodYear.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
-        }
-
-        const monthSelects = [inlineTitleMonth, inlineDraftMonth, inlinePeriodMonth, inlineKgiMonth, inlineSec2Month];
-        monthSelects.forEach((sel) => {
-          if (!sel) return;
-          sel.innerHTML = Array.from({ length: 12 }, (_, i) => {
-            const m = i + 1;
-            return `<option value="${m}">${m}月</option>`;
-          }).join('');
-        });
-
-        if (inlinePairSelect) {
-          const pairs = [
-            { value: '1', ja: '1・2月', en: 'Jan–Feb' },
-            { value: '3', ja: '3・4月', en: 'Mar–Apr' },
-            { value: '5', ja: '5・6月', en: 'May–Jun' },
-            { value: '7', ja: '7・8月', en: 'Jul–Aug' },
-            { value: '9', ja: '9・10月', en: 'Sep–Oct' },
-            { value: '11', ja: '11・12月', en: 'Nov–Dec' }
-          ];
-          inlinePairSelect.innerHTML = pairs.map(p =>
-            `<option value="${p.value}" data-ja="${p.ja}" data-en="${p.en}">${p.ja}</option>`
-          ).join('');
-        }
-      }
-
-      // 初期値保持用
-      const defaults = {};
-      fields.forEach((el) => {
-        defaults[el.dataset.save] = el.value;
-      });
-
-      function getMonthMeta(month) {
-        const prevMonth = month === 1 ? 12 : month - 1;
-        const periodYear = month <= 8 ? 2027 : 2026;
-        const draftYear = month === 1 ? periodYear - 1 : periodYear;
-        const pairStart = Math.floor((month - 1) / 2) * 2 + 1;
-        const pairEnd = pairStart + 1;
-
-        return {
-          m: String(month),
-          enMonth: EN_MONTHS[month - 1],
-          enMonthShort: EN_MONTHS_SHORT[month - 1],
-          prevMonth,
-          pair: `${pairStart}・${pairEnd}`,
-          enPair: `${EN_MONTHS_SHORT[pairStart - 1]}–${EN_MONTHS_SHORT[pairEnd - 1]}`,
-          metaDate: `${draftYear}年${prevMonth}月`,
-          metaPeriod: `${periodYear}年${month}月度`,
-          metaDateEn: `${EN_MONTHS_SHORT[prevMonth - 1]} ${draftYear}`,
-          metaPeriodEn: `${EN_MONTHS_SHORT[month - 1]} ${periodYear}`
-        };
-      }
-
-      function formatTemplate(str, month) {
-        const meta = getMonthMeta(month);
-        return String(str)
-          .replace(/\{m\}/g, meta.m)
-          .replace(/\{enMonth\}/g, meta.enMonth)
-          .replace(/\{enMonthShort\}/g, meta.enMonthShort)
-          .replace(/\{pair\}/g, meta.pair)
-          .replace(/\{enPair\}/g, meta.enPair)
-          .replace(/\{metaDate\}/g, meta.metaDate)
-          .replace(/\{metaPeriod\}/g, meta.metaPeriod)
-          .replace(/\{metaDateEn\}/g, meta.metaDateEn)
-          .replace(/\{metaPeriodEn\}/g, meta.metaPeriodEn);
-      }
-
       function showToast(msg) {
         if (!toastEl || !toastMsgEl) return;
-        toastMsgEl.textContent = msg;
-        toastEl.classList.remove('hidden');
-        toastEl.classList.add('toast-active');
+        toastMsgEl.textContent = msg; toastEl.classList.remove('hidden'); toastEl.classList.add('toast-active');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toastEl.classList.add('hidden');
-          toastEl.classList.remove('toast-active');
-        }, 2500);
+        toastTimer = setTimeout(() => { toastEl.classList.add('hidden'); toastEl.classList.remove('toast-active'); }, 2500);
       }
 
-      function autoResize(el) {
-        if (!el || el.tagName.toLowerCase() !== 'textarea') return;
-        el.style.height = 'auto';
-        el.style.height = Math.max(el.scrollHeight, 44) + 'px';
+      function populateInlineDropdowns() {
+        const years = [2025, 2026, 2027, 2028];
+        if (inlineDraftYear) inlineDraftYear.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+        if (inlinePeriodYear) inlinePeriodYear.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+        [inlineTitleMonth, inlineDraftMonth, inlinePeriodMonth, inlineKgiMonth, inlineSec2Month].forEach((sel) => {
+          if (sel) sel.innerHTML = Array.from({length:12}, (_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('');
+        });
+        if (inlinePairSelect) {
+          const pairs = [{v:'1',ja:'1・2月',en:'Jan–Feb'},{v:'3',ja:'3・4月',en:'Mar–Apr'},{v:'5',ja:'5・6月',en:'May–Jun'},{v:'7',ja:'7・8月',en:'Jul–Aug'},{v:'9',ja:'9・10月',en:'Sep–Oct'},{v:'11',ja:'11・12月',en:'Nov–Dec'}];
+          inlinePairSelect.innerHTML = pairs.map(p => `<option value="${p.v}" data-ja="${p.ja}" data-en="${p.en}">${p.ja}</option>`).join('');
+        }
       }
 
-      function syncMonthToPortal(month, updateUrl = true) {
-        try {
-          localStorage.setItem(PORTAL_MONTH_KEY, String(month));
-        } catch (e) {}
-
-        if (updateUrl && window.history && typeof window.history.replaceState === 'function') {
-          try {
-            const url = new URL(window.location.href);
-            url.searchParams.set('month', String(month));
-            window.history.replaceState({}, '', url.toString());
-          } catch (e) {}
+      function syncMonthToPortal(m, updateUrl = true) {
+        try { localStorage.setItem(PORTAL_MONTH_KEY, String(m)); } catch (e) {}
+        if (updateUrl && window.history && window.history.replaceState) {
+          try { const u = new URL(window.location.href); u.searchParams.set('month', String(m)); window.history.replaceState({}, '', u.toString()); } catch (e) {}
         }
       }
 
       function applyView(notifyType = null) {
         const dict = I18N[currentLang];
         const meta = getMonthMeta(currentMonth);
-
         document.documentElement.lang = currentLang;
         document.title = formatTemplate(dict.pageTitle, currentMonth);
-
-        const langToggleLabel = document.getElementById('langToggleLabel');
-        if (langToggleLabel) langToggleLabel.textContent = dict.langToggle;
-
+        const langLbl = document.getElementById('langToggleLabel'); if (langLbl) langLbl.textContent = dict.langToggle;
         if (monthSelector) {
           monthSelector.value = String(currentMonth);
-
-          // セレクターのオプション表記を言語に合わせて更新
-          Array.from(monthSelector.options).forEach((opt) => {
-            const m = parseInt(opt.value, 10);
-            if (!Number.isNaN(m)) {
-              opt.textContent = formatTemplate(dict.monthOption, m);
-            }
-          });
+          Array.from(monthSelector.options).forEach((opt) => { const m = parseInt(opt.value,10); if (!Number.isNaN(m)) opt.textContent = formatTemplate(dict.monthOption, m); });
         }
-
         const periodYear = currentMonth <= 8 ? 2027 : 2026;
         const draftYear = currentMonth === 1 ? periodYear - 1 : periodYear;
         const pairStart = Math.floor((currentMonth - 1) / 2) * 2 + 1;
-        const pairEnd = pairStart + 1;
-
-        if (inlineTitleMonth) {
-          inlineTitleMonth.value = String(currentMonth);
-          Array.from(inlineTitleMonth.options).forEach((opt) => {
-            const m = parseInt(opt.value, 10);
-            opt.textContent = currentLang === 'en' ? EN_MONTHS_SHORT[m - 1] : `${m}月`;
-          });
-        }
-        if (inlineKgiMonth) {
-          inlineKgiMonth.value = String(currentMonth);
-          Array.from(inlineKgiMonth.options).forEach((opt) => {
-            const m = parseInt(opt.value, 10);
-            opt.textContent = currentLang === 'en' ? EN_MONTHS_SHORT[m - 1] : `${m}月`;
-          });
-        }
-        if (inlineSec2Month) {
-          inlineSec2Month.value = String(currentMonth);
-          Array.from(inlineSec2Month.options).forEach((opt) => {
-            const m = parseInt(opt.value, 10);
-            opt.textContent = currentLang === 'en' ? `${EN_MONTHS_SHORT[m - 1]}` : `${m}月度`;
-          });
-        }
+        if (inlineTitleMonth) inlineTitleMonth.value = String(currentMonth);
+        if (inlineKgiMonth) inlineKgiMonth.value = String(currentMonth);
+        if (inlineSec2Month) inlineSec2Month.value = String(currentMonth);
         if (inlineDraftYear) inlineDraftYear.value = String(draftYear);
-        if (inlineDraftMonth) {
-          inlineDraftMonth.value = String(meta.prevMonth);
-          Array.from(inlineDraftMonth.options).forEach((opt) => {
-            const m = parseInt(opt.value, 10);
-            opt.textContent = currentLang === 'en' ? `${EN_MONTHS_SHORT[m - 1]} ` : `${m}月`;
-          });
-        }
+        if (inlineDraftMonth) inlineDraftMonth.value = String(meta.prevMonth);
         if (inlinePeriodYear) inlinePeriodYear.value = String(periodYear);
-        if (inlinePeriodMonth) {
-          inlinePeriodMonth.value = String(currentMonth);
-          Array.from(inlinePeriodMonth.options).forEach((opt) => {
-            const m = parseInt(opt.value, 10);
-            opt.textContent = currentLang === 'en' ? `${EN_MONTHS_SHORT[m - 1]} ` : `${m}月度`;
-          });
-        }
-        if (inlinePairSelect) {
-          inlinePairSelect.value = String(pairStart);
-          Array.from(inlinePairSelect.options).forEach((opt) => {
-            opt.textContent = currentLang === 'en' ? opt.dataset.en : opt.dataset.ja;
-          });
-        }
-
-        // 印刷用テキスト同期
-        const printTitle = document.querySelector('[data-print-month="title"]');
-        if (printTitle) printTitle.textContent = currentLang === 'en' ? meta.enMonth : `${currentMonth}月`;
-        const printKgi = document.querySelector('[data-print-month="kgi"]');
-        if (printKgi) printKgi.textContent = currentLang === 'en' ? meta.enMonth : `${currentMonth}月`;
-        const printSec2 = document.querySelector('[data-print-month="sec2"]');
-        if (printSec2) printSec2.textContent = currentLang === 'en' ? meta.enMonth : `${currentMonth}月度`;
-        const printPair = document.querySelector('[data-print-month="pair"]');
-        if (printPair) printPair.textContent = currentLang === 'en' ? meta.enPair : `${pairStart}・${pairEnd}月`;
-        const printDraftYear = document.querySelector('[data-print-meta="draftYear"]');
-        if (printDraftYear) printDraftYear.textContent = currentLang === 'en' ? '' : `${draftYear}年`;
-        const printDraftMonth = document.querySelector('[data-print-meta="draftMonth"]');
-        if (printDraftMonth) printDraftMonth.textContent = currentLang === 'en' ? meta.metaDateEn : `${meta.prevMonth}月`;
-        const printPeriodYear = document.querySelector('[data-print-meta="periodYear"]');
-        if (printPeriodYear) printPeriodYear.textContent = currentLang === 'en' ? '' : `${periodYear}年`;
-        const printPeriodMonth = document.querySelector('[data-print-meta="periodMonth"]');
-        if (printPeriodMonth) printPeriodMonth.textContent = currentLang === 'en' ? meta.metaPeriodEn : `${currentMonth}月度`;
-
-        // テキスト置換（要素が存在しない場合は安全にスキップ）
-        document.querySelectorAll('[data-i18n]').forEach((el) => {
-          const key = el.getAttribute('data-i18n');
-          if (dict[key] !== undefined) {
-            el.textContent = formatTemplate(dict[key], currentMonth);
-          }
-        });
-
-        // プレースホルダー置換（入力値は保持）
-        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-          const key = el.getAttribute('data-i18n-placeholder');
-          if (dict[key] !== undefined) {
-            el.setAttribute('placeholder', formatTemplate(dict[key], currentMonth));
-          }
-        });
-
-        renderCustomRows();
+        if (inlinePeriodMonth) inlinePeriodMonth.value = String(currentMonth);
+        if (inlinePairSelect) { inlinePairSelect.value = String(pairStart); Array.from(inlinePairSelect.options).forEach(o => o.textContent = currentLang === 'en' ? o.dataset.en : o.dataset.ja); }
+        document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.getAttribute('data-i18n'); if (dict[k] !== undefined) el.textContent = formatTemplate(dict[k], currentMonth); });
+        renderCustomRows(); renderCustomGovItems();
         fields.forEach(autoResize);
-
-        try {
-          localStorage.setItem(LANG_KEY, currentLang);
-        } catch (e) {}
-
-        if (notifyType === 'lang') {
-          showToast(dict.toastLang);
-        } else if (notifyType === 'month') {
-          showToast(formatTemplate(dict.toastMonth, currentMonth));
-        }
+        try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) {}
+        if (notifyType === 'lang') showToast(dict.toastLang);
+        else if (notifyType === 'month') showToast(formatTemplate(dict.toastMonth, currentMonth));
       }
 
-      function getStorageKey(month) {
-        return `${STORAGE_PREFIX}${month}_v1`;
-      }
-
-      const sec2TableBody = document.getElementById('sec2TableBody');
-      let customRows = [];
-
-      function createCustomRowObj(init = {}) {
-        return {
-          id: init.id || ('r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6)),
-          theme: init.theme || '',
-          sub: init.sub || '',
-          menu: init.menu || '',
-          effect: init.effect || '',
-          time: init.time || '',
-          coach: init.coach || ''
-        };
-      }
-
-      function escapeAttr(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/"/g, '&quot;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
-      }
-
-      function renderCustomRows() {
-        if (!sec2TableBody) return;
-        sec2TableBody.querySelectorAll('tr[data-custom-row="true"]').forEach((tr) => tr.remove());
-
-        const d = I18N[currentLang];
-        customRows.forEach((row, idx) => {
-          const tr = document.createElement('tr');
-          tr.setAttribute('data-custom-row', 'true');
-          tr.className = (idx % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFC]') + (idx < customRows.length - 1 ? ' border-b border-[#CBD5E1]' : '');
-          tr.innerHTML = `
-            <td class="px-2.5 py-1.5 border-r border-[#CBD5E1]">
-              <div class="flex items-start gap-1">
-                <div class="flex-1 space-y-1">
-                  <input type="text" data-custom-id="${escapeAttr(row.id)}" data-custom-field="theme"
-                    value="${escapeAttr(row.theme)}" placeholder="${escapeAttr(d.phCustomTheme)}"
-                    class="editable-field w-full px-1.5 py-1 rounded-sm text-[11px] font-bold" />
-                  <input type="text" data-custom-id="${escapeAttr(row.id)}" data-custom-field="sub"
-                    value="${escapeAttr(row.sub)}" placeholder="${escapeAttr(d.phCustomSub)}"
-                    class="editable-field w-full px-1.5 py-0.5 rounded-sm text-[10px]" />
-                </div>
-                <button type="button" data-remove-row="${escapeAttr(row.id)}" title="${escapeAttr(d.btnDeleteRow)}"
-                  class="no-print shrink-0 px-1.5 py-0.5 rounded border border-slate-300 hover:border-red-400 hover:text-red-600 text-slate-500 text-[10px] font-bold cursor-pointer">✕</button>
-              </div>
-            </td>
-            <td class="p-1.5 border-r border-[#CBD5E1]">
-              <textarea rows="2" data-custom-id="${escapeAttr(row.id)}" data-custom-field="menu"
-                placeholder="${escapeAttr(d.phM1Menu)}"
-                class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug">${escapeAttr(row.menu)}</textarea>
-            </td>
-            <td class="p-1.5 border-r border-[#CBD5E1]">
-              <textarea rows="2" data-custom-id="${escapeAttr(row.id)}" data-custom-field="effect"
-                placeholder="${escapeAttr(d.phM1Effect)}"
-                class="editable-field w-full p-1.5 rounded-sm text-[11px] leading-snug">${escapeAttr(row.effect)}</textarea>
-            </td>
-            <td class="p-1.5 border-r border-[#CBD5E1]">
-              <input type="text" data-custom-id="${escapeAttr(row.id)}" data-custom-field="time"
-                value="${escapeAttr(row.time)}" placeholder="${escapeAttr(d.phM1Time)}"
-                class="editable-field w-full p-1.5 rounded-sm text-[11px]" />
-            </td>
-            <td class="p-1.5">
-              <input type="text" data-custom-id="${escapeAttr(row.id)}" data-custom-field="coach"
-                value="${escapeAttr(row.coach)}" placeholder="${escapeAttr(d.phCoach)}"
-                class="editable-field w-full p-1.5 rounded-sm text-[11px]" />
-            </td>
-          `;
-          sec2TableBody.appendChild(tr);
-        });
-
-        // 既存5行の最終行の下線調整
-        const baseRows = sec2TableBody.querySelectorAll('tr:not([data-custom-row="true"])');
-        baseRows.forEach((r, i) => {
-          if (i === baseRows.length - 1) {
-            if (customRows.length > 0) r.classList.add('border-b', 'border-[#CBD5E1]');
-            else r.classList.remove('border-b', 'border-[#CBD5E1]');
-          }
-        });
-
-        sec2TableBody.querySelectorAll('tr[data-custom-row="true"] textarea').forEach(autoResize);
-      }
-
-      function saveMonthData(month) {
-        try {
-          const data = {};
-          fields.forEach((el) => {
-            data[el.dataset.save] = el.value;
-          });
-          data.customRows = customRows;
-          localStorage.setItem(getStorageKey(month), JSON.stringify(data));
-        } catch (e) {
-          console.warn('Save failed:', e);
-        }
-      }
-
-      function loadMonthData(month) {
-        // 一旦デフォルト値へ戻す
-        fields.forEach((el) => {
-          el.value = defaults[el.dataset.save] || '';
-        });
-        customRows = [];
-
-        try {
-          const raw = localStorage.getItem(getStorageKey(month));
-          if (raw) {
-            const data = JSON.parse(raw);
-            fields.forEach((el) => {
-              const key = el.dataset.save;
-              if (Object.prototype.hasOwnProperty.call(data, key)) {
-                el.value = data[key];
-              }
-            });
-            if (Array.isArray(data.customRows)) {
-              customRows = data.customRows.map((r) => createCustomRowObj(r));
-            }
-          }
-        } catch (e) {
-          console.warn('Load failed:', e);
-        }
-
-        renderCustomRows();
-        fields.forEach(autoResize);
-      }
-
-      function loadLangPreference() {
-        try {
-          const savedLang = localStorage.getItem(LANG_KEY);
-          if (savedLang === 'en' || savedLang === 'ja') {
-            currentLang = savedLang;
-          }
-        } catch (e) {}
-      }
-
-      function val(id) {
-        const el = document.getElementById(id);
-        const v = el ? el.value.trim() : '';
-        return v || I18N[currentLang].undecided;
-      }
-
+      function val(id) { const el = document.getElementById(id); return (el && el.value.trim()) || I18N[currentLang].undecided; }
       function copySummary() {
-        const d = I18N[currentLang];
-        const meta = getMonthMeta(currentMonth);
-        const docTitle = formatTemplate(d.docTitle, currentMonth);
-        const sec1Title = formatTemplate(d.sec1Title, currentMonth);
-        const sec2Title = formatTemplate(d.sec2Title, currentMonth);
-        const sec3Title = formatTemplate(d.sec3Title, currentMonth);
-        const goalMajorLabel = formatTemplate(d.goalMajorLabel, currentMonth);
-        const goalMidLabel = formatTemplate(d.goalMidLabel, currentMonth);
-        const goalJanLabel = formatTemplate(d.goalJanLabel, currentMonth);
-
-        const summary = currentLang === 'en'
-          ? [
-              `[${docTitle}]`,
-              `Period: ${meta.metaPeriodEn} / Grounds: ${d.metaLocVal}`,
-              '',
-              `■ ${sec1Title}`,
-              `- ${goalMajorLabel}: ${d.goalMajorTitle} (${d.goalMajorDesc})`,
-              `- ${goalMidLabel}: ${d.goalMidTitle} (${d.goalMidDesc})`,
-              `- ${goalJanLabel}: ${val('janKgi')}`,
-              '',
-              `■ ${sec2Title}`,
-              `${d.m1Title}`,
-              `   Drills: ${val('m1Menu')}`,
-              `   Effect: ${val('m1Effect')}`,
-              `   Time: ${val('m1Time')} / Lead: ${val('m1Coach')}`,
-              `${d.m2Title}`,
-              `   Drills: ${val('m2Menu')}`,
-              `   Effect: ${val('m2Effect')}`,
-              `   Time: ${val('m2Time')} / Lead: ${val('m2Coach')}`,
-              `${d.m3Title}`,
-              `   Drills: ${val('m3Menu')}`,
-              `   Effect: ${val('m3Effect')}`,
-              `   Time: ${val('m3Time')} / Lead: ${val('m3Coach')}`,
-              `${d.m4Title}`,
-              `   Drills: ${val('m4Menu')}`,
-              `   Effect: ${val('m4Effect')}`,
-              `   Time: ${val('m4Time')} / Lead: ${val('m4Coach')}`,
-              `${d.m5Title}`,
-              `   Drills: ${val('m5Menu')}`,
-              `   Effect: ${val('m5Effect')}`,
-              `   Time: ${val('m5Time')} / Lead: ${val('m5Coach')}`,
-              '',
-              ...customRows.flatMap((r) => {
-                const title = (r.theme || '').trim() || d.undecided;
-                const sub = (r.sub || '').trim() ? ` (${r.sub.trim()})` : '';
-                return [
-                  `${title}${sub}`,
-                  `   Drills: ${(r.menu || '').trim() || d.undecided}`,
-                  `   Effect: ${(r.effect || '').trim() || d.undecided}`,
-                  `   Time: ${(r.time || '').trim() || d.undecided} / Lead: ${(r.coach || '').trim() || d.undecided}`
-                ];
-              }),
-              '',
-              `■ ${sec3Title}`,
-              `- ${d.gov1Label}: ${val('gov1')}`,
-              `- ${d.gov2Label}: ${val('gov2')}`,
-              `- ${d.gov3Label}: ${val('gov3')}`,
-              '',
-              d.footerOrg
-            ].join('\n')
-          : [
-              `【${docTitle}】`,
-              `対象期間：${meta.metaPeriod} ／ 活動拠点：${d.metaLocVal}`,
-              '',
-              `■ ${sec1Title}`,
-              `・${goalMajorLabel}：${d.goalMajorTitle}（${d.goalMajorDesc}）`,
-              `・${goalMidLabel}：${d.goalMidTitle}（${d.goalMidDesc}）`,
-              `・${goalJanLabel}：${val('janKgi')}`,
-              '',
-              `■ ${sec2Title}`,
-              `${d.m1Title}`,
-              `   メニュー：${val('m1Menu')}`,
-              `   効果：${val('m1Effect')}`,
-              `   時間：${val('m1Time')} ／ 担当：${val('m1Coach')}`,
-              `${d.m2Title}`,
-              `   メニュー：${val('m2Menu')}`,
-              `   効果：${val('m2Effect')}`,
-              `   時間：${val('m2Time')} ／ 担当：${val('m2Coach')}`,
-              `${d.m3Title}`,
-              `   メニュー：${val('m3Menu')}`,
-              `   効果：${val('m3Effect')}`,
-              `   時間：${val('m3Time')} ／ 担当：${val('m3Coach')}`,
-              `${d.m4Title}`,
-              `   メニュー：${val('m4Menu')}`,
-              `   効果：${val('m4Effect')}`,
-              `   時間：${val('m4Time')} ／ 担当：${val('m4Coach')}`,
-              `${d.m5Title}`,
-              `   メニュー：${val('m5Menu')}`,
-              `   効果：${val('m5Effect')}`,
-              `   時間：${val('m5Time')} ／ 担当：${val('m5Coach')}`,
-              '',
-              ...customRows.flatMap((r) => {
-                const title = (r.theme || '').trim() || d.undecided;
-                const sub = (r.sub || '').trim() ? `（${r.sub.trim()}）` : '';
-                return [
-                  `${title}${sub}`,
-                  `   メニュー：${(r.menu || '').trim() || d.undecided}`,
-                  `   効果：${(r.effect || '').trim() || d.undecided}`,
-                  `   時間：${(r.time || '').trim() || d.undecided} ／ 担当：${(r.coach || '').trim() || d.undecided}`
-                ];
-              }),
-              '',
-              `■ ${sec3Title}`,
-              `・${d.gov1Label}：${val('gov1')}`,
-              `・${d.gov2Label}：${val('gov2')}`,
-              `・${d.gov3Label}：${val('gov3')}`,
-              '',
-              d.footerOrg
-            ].join('\n');
-
-        const temp = document.createElement('textarea');
-        temp.value = summary;
-        temp.setAttribute('readonly', '');
-        temp.style.position = 'fixed';
-        temp.style.left = '-9999px';
-        document.body.appendChild(temp);
-        temp.select();
-        try {
-          document.execCommand('copy');
-          showToast(d.toastCopied);
-        } catch (e) {
-          showToast(d.toastCopyFail);
-        }
+        const d = I18N[currentLang]; const meta = getMonthMeta(currentMonth);
+        const lines = currentLang === 'en' ? [
+          `[${formatTemplate(d.docTitle, currentMonth)}]`,
+          `Period: ${meta.metaPeriodEn} / Grounds: ${d.metaLocVal}`,
+          `■ ${formatTemplate(d.sec3Title, currentMonth)}`,
+          `- ${d.gov1Label}: ${val('gov1')}`, `- ${d.gov2Label}: ${val('gov2')}`, `- ${d.gov3Label}: ${val('gov3')}`,
+          ...customGovItems.map(g => `- ${(g.label||'').trim()||d.undecided}: ${(g.body||'').trim()||d.undecided}`)
+        ] : [
+          `【${formatTemplate(d.docTitle, currentMonth)}】`,
+          `対象期間：${meta.metaPeriod} ／ 活動拠点：${d.metaLocVal}`,
+          `■ ${formatTemplate(d.sec3Title, currentMonth)}`,
+          `・${d.gov1Label}：${val('gov1')}`, `・${d.gov2Label}：${val('gov2')}`, `・${d.gov3Label}：${val('gov3')}`,
+          ...customGovItems.map(g => `・${(g.label||'').trim()||d.undecided}：${(g.body||'').trim()||d.undecided}`)
+        ];
+        const temp = document.createElement('textarea'); temp.value = lines.join('\n'); temp.style.position = 'fixed'; temp.style.left = '-9999px';
+        document.body.appendChild(temp); temp.select();
+        try { document.execCommand('copy'); showToast(d.toastCopied); } catch (e) { showToast(d.toastCopyFail); }
         document.body.removeChild(temp);
       }
 
       populateInlineDropdowns();
-      loadLangPreference();
+      try { const s = localStorage.getItem(LANG_KEY); if (s === 'en' || s === 'ja') currentLang = s; } catch (e) {}
       syncMonthToPortal(currentMonth, true);
       loadMonthData(currentMonth);
       applyView(null);
 
-      fields.forEach((el) => {
-        autoResize(el);
-        el.addEventListener('input', () => {
-          autoResize(el);
-          saveMonthData(currentMonth);
-        });
+      fields.forEach((el) => { autoResize(el); el.addEventListener('input', () => { autoResize(el); saveMonthData(currentMonth); }); });
+      function handleMonthChange(raw) { const m = clampMonth(raw); if (!m) return; saveMonthData(currentMonth); currentMonth = m; syncMonthToPortal(currentMonth, true); loadMonthData(currentMonth); applyView('month'); }
+      if (monthSelector) monthSelector.addEventListener('change', (e) => handleMonthChange(e.target.value));
+      document.getElementById('btnLang')?.addEventListener('click', () => { currentLang = currentLang === 'ja' ? 'en' : 'ja'; applyView('lang'); });
+      document.getElementById('btnPrint')?.addEventListener('click', () => window.print());
+      document.getElementById('btnCopy')?.addEventListener('click', copySummary);
+      document.getElementById('btnReset')?.addEventListener('click', () => { resetModal?.classList.remove('hidden'); resetModal?.classList.add('flex'); });
+      document.getElementById('btnCancelReset')?.addEventListener('click', () => { resetModal?.classList.add('hidden'); resetModal?.classList.remove('flex'); });
+      document.getElementById('btnConfirmReset')?.addEventListener('click', () => {
+        fields.forEach((el) => { el.value = defaults[el.dataset.save] || ''; autoResize(el); });
+        customRows = []; customGovItems = [];
+        renderCustomRows(); renderCustomGovItems();
+        try { localStorage.removeItem(getStorageKey(currentMonth)); } catch (e) {}
+        resetModal?.classList.add('hidden'); resetModal?.classList.remove('flex');
+        showToast(formatTemplate(I18N[currentLang].toastReset, currentMonth));
       });
 
-      function handleMonthChange(nextRaw) {
-        const nextMonth = clampMonth(nextRaw);
-        if (!nextMonth) return;
-        saveMonthData(currentMonth);
-        currentMonth = nextMonth;
-        syncMonthToPortal(currentMonth, true);
-        loadMonthData(currentMonth);
-        applyView('month');
-      }
-
-      if (monthSelector) {
-        monthSelector.addEventListener('change', (e) => handleMonthChange(e.target.value));
-      }
-      [inlineTitleMonth, inlinePeriodMonth, inlineKgiMonth, inlineSec2Month, inlinePairSelect].forEach((sel) => {
-        if (sel) {
-          sel.addEventListener('change', (e) => handleMonthChange(e.target.value));
-        }
+      document.getElementById('btnAddRow')?.addEventListener('click', () => {
+        customRows.push(createCustomRowObj()); renderCustomRows(); saveMonthData(currentMonth); showToast(I18N[currentLang].toastRowAdded);
       });
-      if (inlineDraftMonth) {
-        inlineDraftMonth.addEventListener('change', (e) => {
-          const draftM = clampMonth(e.target.value);
-          if (!draftM) return;
-          const nextMonth = draftM === 12 ? 1 : draftM + 1;
-          handleMonthChange(nextMonth);
-        });
-      }
+      sec2TableBody?.addEventListener('input', (e) => {
+        const id = e.target?.getAttribute('data-custom-id'); const f = e.target?.getAttribute('data-custom-field');
+        const r = customRows.find(x => x.id === id); if (!r || !f) return;
+        r[f] = e.target.value; if (e.target.tagName.toLowerCase() === 'textarea') autoResize(e.target); saveMonthData(currentMonth);
+      });
+      sec2TableBody?.addEventListener('click', (e) => {
+        const btn = e.target?.closest('[data-remove-row]'); if (!btn) return;
+        customRows = customRows.filter(x => x.id !== btn.getAttribute('data-remove-row')); renderCustomRows(); saveMonthData(currentMonth);
+      });
 
-      const btnLang = document.getElementById('btnLang');
-      if (btnLang) {
-        btnLang.addEventListener('click', () => {
-          currentLang = currentLang === 'ja' ? 'en' : 'ja';
-          applyView('lang');
-        });
-      }
-
-      const btnPrint = document.getElementById('btnPrint');
-      if (btnPrint) btnPrint.addEventListener('click', () => window.print());
-
-      const btnCopy = document.getElementById('btnCopy');
-      if (btnCopy) btnCopy.addEventListener('click', copySummary);
-
-      const btnReset = document.getElementById('btnReset');
-      const btnCancelReset = document.getElementById('btnCancelReset');
-      const btnConfirmReset = document.getElementById('btnConfirmReset');
-
-      if (btnReset && resetModal) {
-        btnReset.addEventListener('click', () => {
-          resetModal.classList.remove('hidden');
-          resetModal.classList.add('flex');
-        });
-      }
-
-      if (btnCancelReset && resetModal) {
-        btnCancelReset.addEventListener('click', () => {
-          resetModal.classList.add('hidden');
-          resetModal.classList.remove('flex');
-        });
-      }
-
-      if (btnConfirmReset && resetModal) {
-        btnConfirmReset.addEventListener('click', () => {
-          fields.forEach((el) => {
-            el.value = defaults[el.dataset.save] || '';
-            autoResize(el);
-          });
-          customRows = [];
-          renderCustomRows();
-          try {
-            localStorage.removeItem(getStorageKey(currentMonth));
-          } catch (e) {}
-          resetModal.classList.add('hidden');
-          resetModal.classList.remove('flex');
-          showToast(formatTemplate(I18N[currentLang].toastReset, currentMonth));
-        });
-      }
-
-      const btnAddRow = document.getElementById('btnAddRow');
-      if (btnAddRow) {
-        btnAddRow.addEventListener('click', () => {
-          customRows.push(createCustomRowObj());
-          renderCustomRows();
-          saveMonthData(currentMonth);
-          showToast(I18N[currentLang].toastRowAdded);
-          const lastInput = sec2TableBody && sec2TableBody.querySelector('tr[data-custom-row="true"]:last-child input[data-custom-field="theme"]');
-          if (lastInput) lastInput.focus();
-        });
-      }
-
-      if (sec2TableBody) {
-        sec2TableBody.addEventListener('input', (e) => {
-          const target = e.target;
-          const rowId = target && target.getAttribute('data-custom-id');
-          const field = target && target.getAttribute('data-custom-field');
-          if (!rowId || !field) return;
-          const row = customRows.find((r) => r.id === rowId);
-          if (!row) return;
-          row[field] = target.value;
-          if (target.tagName.toLowerCase() === 'textarea') autoResize(target);
-          saveMonthData(currentMonth);
-        });
-
-        sec2TableBody.addEventListener('click', (e) => {
-          const btn = e.target && e.target.closest('[data-remove-row]');
-          if (!btn) return;
-          const rowId = btn.getAttribute('data-remove-row');
-          customRows = customRows.filter((r) => r.id !== rowId);
-          renderCustomRows();
-          saveMonthData(currentMonth);
-        });
-      }
-
+      document.getElementById('btnAddGov')?.addEventListener('click', () => {
+        customGovItems.push(createCustomGovObj()); renderCustomGovItems(); saveMonthData(currentMonth); showToast(I18N[currentLang].toastRowAdded);
+      });
+      sec3Grid?.addEventListener('input', (e) => {
+        const id = e.target?.getAttribute('data-gov-id'); const f = e.target?.getAttribute('data-gov-field');
+        const g = customGovItems.find(x => x.id === id); if (!g || !f) return;
+        g[f] = e.target.value; if (e.target.tagName.toLowerCase() === 'textarea') autoResize(e.target); saveMonthData(currentMonth);
+      });
+      sec3Grid?.addEventListener('click', (e) => {
+        const btn = e.target?.closest('[data-remove-gov]'); if (!btn) return;
+        customGovItems = customGovItems.filter(x => x.id !== btn.getAttribute('data-remove-gov')); renderCustomGovItems(); saveMonthData(currentMonth);
+      });
     })();
   </script>
 </body>
