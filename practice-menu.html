@@ -176,6 +176,8 @@ button:active {
 .btn-reset { background: #64748b; }
 .btn-manage { background: #7c3aed; }
 .btn-clear { background: #dc2626; }
+.btn-export { background: #0284c7; }
+.btn-import { background: #0d9488; }
 
 details {
   background: white;
@@ -631,15 +633,18 @@ td {
     </div>
 
     <div class="button-grid">
-      <button class="btn-view" onclick="showCoachView()">⚾ コーチ用確認</button>
-      <button class="btn-line" onclick="copyCoachMenu()">📋 LINE共有用コピー</button>
-      <button class="btn-print" onclick="printCoachView()">🖨 印刷画面</button>
-      <button class="btn-save" onclick="savePractice()">💾 予定を保存</button>
-      <button class="btn-copy" onclick="copyLatest()">⧉ 前回を複製</button>
-      <button class="btn-reset" onclick="clearMenus()">🧹 枠のクリア</button>
-      <button class="btn-manage" onclick="openMenuManager()">⚙ メニュー管理</button>
-      <button class="btn-clear" onclick="clearHistory()">🗑 履歴消去</button>
+      <button type="button" class="btn-view" onclick="showCoachView()">⚾ コーチ用確認</button>
+      <button type="button" class="btn-line" onclick="copyCoachMenu()">📋 LINE共有用コピー</button>
+      <button type="button" class="btn-print" onclick="printCoachView()">🖨 印刷画面</button>
+      <button type="button" class="btn-save" onclick="savePractice()">💾 予定を保存</button>
+      <button type="button" class="btn-copy" onclick="copyLatest()">⧉ 前回を複製</button>
+      <button type="button" class="btn-reset" onclick="clearMenus()">🧹 枠のクリア</button>
+      <button type="button" class="btn-manage" onclick="openMenuManager()">⚙ メニュー管理</button>
+      <button type="button" class="btn-clear" onclick="clearHistory()">🗑 履歴消去</button>
+      <button type="button" class="btn-export" onclick="exportFinalJson()">⬇ JSON出力</button>
+      <button type="button" class="btn-import" onclick="triggerImportJson()">⬆ JSON読込</button>
     </div>
+    <input type="file" id="jsonImportInput" accept=".json,application/json" style="display:none;" onchange="importFinalJson(event)">
   </div>
 
   <!-- コーチ用表示エリア -->
@@ -730,6 +735,7 @@ td {
 
 <script>
 const STORAGE_KEY_MENUS = 'yankeesPracticeMenuList_v1';
+const JSON_SCHEMA_NAME = 'yankees-practice-planner';
 
 const DEFAULT_MENU_LIST = [
   '■■ アップ ■■', 'グラウンド整備', 'ダッシュ', '体操 ストレッチ', 'キャッチボール', 'ラダー',
@@ -964,6 +970,106 @@ document.getElementById('menuManagerModal').addEventListener('click', (e) => {
   }
 });
 
+/* ====== JSON出力・読み込み機能 ====== */
+function getCurrentScheduleRows() {
+  return getRows().map(r => ({
+    time: r.dataset.time,
+    menu: r.querySelector('.menu').value,
+    coach: r.querySelector('.coach').value
+  }));
+}
+
+function exportFinalJson() {
+  const dateVal = document.getElementById('practiceDate').value || new Date().toISOString().split('T')[0];
+  const placeVal = document.getElementById('place').value || '';
+  const history = JSON.parse(localStorage.getItem('practiceData') || '[]');
+
+  const payload = {
+    schema: JSON_SCHEMA_NAME,
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    status: 'final',
+    menuList: [...menuList],
+    current: {
+      date: dateVal,
+      place: placeVal,
+      schedule: getCurrentScheduleRows()
+    },
+    history
+  };
+
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const safePlace = placeVal.replace(/[\\/:*?"<>|]/g, '_');
+  a.href = url;
+  a.download = `yankees-practice-${dateVal}${safePlace ? `_${safePlace}` : ''}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function triggerImportJson() {
+  const input = document.getElementById('jsonImportInput');
+  input.value = '';
+  input.click();
+}
+
+function importFinalJson(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || ''));
+      if (data.schema !== JSON_SCHEMA_NAME || !Array.isArray(data.history) || !Array.isArray(data.menuList)) {
+        alert('形式が異なるJSONファイルです。');
+        return;
+      }
+
+      const mode = confirm(
+        'OK：現在の端末の履歴・メニューをJSONで上書き（確定版に合わせる）\n' +
+        'キャンセル：履歴をマージして取り込む（メニューはJSONを優先）'
+      );
+
+      // 1. メニューマスタ反映
+      menuList = data.menuList.map(x => String(x).trim()).filter(Boolean);
+      localStorage.setItem(STORAGE_KEY_MENUS, JSON.stringify(menuList));
+      refreshAllSelectOptions();
+
+      // 2. 履歴反映
+      let nextHistory = [];
+      if (mode) {
+        nextHistory = data.history;
+      } else {
+        const currentHistory = JSON.parse(localStorage.getItem('practiceData') || '[]');
+        const map = new Map();
+        const keyOf = item => `${item.date || ''}__${item.place || ''}`;
+        currentHistory.forEach(item => map.set(keyOf(item), item));
+        data.history.forEach(item => map.set(keyOf(item), item));
+        nextHistory = Array.from(map.values()).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      }
+      localStorage.setItem('practiceData', JSON.stringify(nextHistory));
+      loadHistory();
+
+      // 3. 現在の画面枠へ反映
+      if (data.current && Array.isArray(data.current.schedule)) {
+        loadPractice(data.current);
+      } else if (nextHistory.length > 0) {
+        loadPractice(nextHistory[nextHistory.length - 1]);
+      }
+
+      alert('確定版JSONを読み込みました。');
+    } catch (err) {
+      console.error(err);
+      alert('JSONの読み込みに失敗しました。ファイル内容を確認してください。');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
 /* ====== 既存機能 ====== */
 function copyToNextRow(btn) {
   const currentRow = btn.closest('tr');
@@ -1143,18 +1249,11 @@ function fallbackCopyText(text) {
 
 function savePractice() {
   const data = JSON.parse(localStorage.getItem('practiceData') || '[]');
-  const rows = getRows();
-
-  const schedule = rows.map(r => ({
-    time: r.dataset.time,
-    menu: r.querySelector('.menu').value,
-    coach: r.querySelector('.coach').value
-  }));
 
   data.push({
     date: document.getElementById('practiceDate').value,
     place: document.getElementById('place').value,
-    schedule: schedule
+    schedule: getCurrentScheduleRows()
   });
 
   localStorage.setItem('practiceData', JSON.stringify(data));
