@@ -348,11 +348,21 @@
         <div id="rule-alerts" class="mt-2.5 flex flex-wrap gap-2"></div>
       </section>
 
+      <!-- スマホ用：打席入力 ↔ スコアシート 切り替えバー -->
+      <div class="md:hidden sticky top-[62px] z-20 grid grid-cols-2 gap-1.5 bg-paper/95 backdrop-blur p-1.5 rounded-xl border-2 border-forest shadow">
+        <button type="button" id="mobile-nav-input" onclick="setMobileSection('input')" class="py-2 rounded-lg text-xs font-black bg-forest text-white transition">
+          ✍️ 打席入力
+        </button>
+        <button type="button" id="mobile-nav-sheet" onclick="setMobileSection('sheet')" class="py-2 rounded-lg text-xs font-black bg-cream text-forest border border-gridline transition">
+          📒 スコアシート（縦カード）
+        </button>
+      </div>
+
       <!-- 2. 3ステップ簡単入力フォーム & スコアシート -->
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
 
         <!-- 左: 打席入力フォーム（xl: 5列） -->
-        <section class="xl:col-span-5 bg-paper rounded-2xl border-2 border-forest shadow-md overflow-hidden flex flex-col">
+        <section id="mobile-section-input" class="xl:col-span-5 bg-paper rounded-2xl border-2 border-forest shadow-md overflow-hidden flex flex-col">
           <div class="bg-forest text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="bg-accent text-white text-xs font-black px-2 py-0.5 rounded-full">入力</span>
@@ -592,12 +602,12 @@
         </section>
 
         <!-- 右: スコアシート & 投手球数（xl: 7列） -->
-        <div class="xl:col-span-7 flex flex-col gap-4">
+        <div id="mobile-section-sheet" class="xl:col-span-7 flex flex-col gap-4">
 
           <!-- スコアシート本体 -->
           <section class="bg-paper rounded-2xl border-2 border-forest/20 shadow-sm p-3 sm:p-4">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <h2 class="font-bold text-sm sm:text-base text-forest flex items-center gap-1.5">
                   📒 スコアシート
                 </h2>
@@ -605,11 +615,28 @@
                   <button onclick="setSheetView('top')" id="sheet-btn-top" class="px-2.5 py-1 font-bold bg-forest text-white">先攻 (上)</button>
                   <button onclick="setSheetView('bottom')" id="sheet-btn-bottom" class="px-2.5 py-1 font-bold bg-white text-forest hover:bg-cream">後攻 (下)</button>
                 </div>
+                <!-- スマホ用：イニング選択 -->
+                <div class="flex md:hidden items-center gap-1 bg-cream border border-forest/40 rounded-lg px-2 py-0.5 text-xs">
+                  <label for="mobile-inning-select" class="font-bold text-forest">回:</label>
+                  <select id="mobile-inning-select" onchange="setMobileInning(this.value)" class="bg-transparent font-black text-forest focus:outline-none">
+                    <option value="1">1回</option>
+                    <option value="2">2回</option>
+                    <option value="3">3回</option>
+                    <option value="4">4回</option>
+                    <option value="5">5回</option>
+                    <option value="6">6回</option>
+                    <option value="7">7回</option>
+                  </select>
+                </div>
               </div>
               <span class="text-[11px] text-gray-500">※ マスをクリックすると修正・削除できます</span>
             </div>
 
-            <div class="overflow-x-auto scroll-thin pb-2">
+            <!-- スマホ用：イニング別カード表示（縦1列） -->
+            <div id="mobile-scoresheet-cards" class="md:hidden space-y-2"></div>
+
+            <!-- PC・タブレット用：従来の横スクロール表 -->
+            <div class="hidden md:block overflow-x-auto scroll-thin pb-2">
               <table class="border-collapse">
                 <thead>
                   <tr class="bg-forest text-white text-xs">
@@ -807,6 +834,17 @@
     <div class="print-page" id="print-page-1"></div>
     <!-- 2ページ目（右ページ）：大会情報・先攻/後攻スコアシート・中段ランニングスコア帯 -->
     <div class="print-page" id="print-page-2"></div>
+  </div>
+
+  <!-- スマホ用：選手・交代編集モーダル -->
+  <div id="player-edit-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-paper rounded-2xl border-2 border-forest shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-forest text-white px-4 py-2.5 flex items-center justify-between">
+        <h3 class="font-bold text-sm" id="player-edit-title">選手・交代編集</h3>
+        <button onclick="closePlayerEditModal()" class="text-white hover:text-accent font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div id="player-edit-body" class="p-4 space-y-2.5 text-xs max-h-[75vh] overflow-y-auto"></div>
+    </div>
   </div>
 
   <!-- マス編集モーダル -->
@@ -1018,6 +1056,8 @@
       currentInning: 1,
       currentHalf: 'top',
       sheetView: 'top',
+      mobileInning: 1,
+      mobileSection: 'input',
       nextBatter: { top: 1, bottom: 1 },
       players: {
         top: createDefaultPlayersForTeam(),
@@ -1030,6 +1070,7 @@
 
     let timerInterval = null;
     let editingTarget = null;
+    let editingPlayerOrderIdx = null;
 
     // =========================================================================
     // 初期化
@@ -1072,6 +1113,8 @@
             scorer: parsed.meta?.scorer || ''
           };
           state.players = normalizePlayers(parsed.players);
+          if (!state.mobileInning) state.mobileInning = state.currentInning || 1;
+          if (!state.mobileSection) state.mobileSection = 'input';
         }
       } catch (e) {
         console.warn('localStorage読み込み失敗', e);
@@ -1089,6 +1132,8 @@
       if (sideRadio) sideRadio.checked = true;
       document.getElementById('select-inning').value = String(state.currentInning);
       document.getElementById('select-half').value = state.currentHalf;
+      document.getElementById('mobile-inning-select').value = String(state.mobileInning);
+      applyMobileSectionVisibility();
       updateTimerDisplay();
     }
 
@@ -1138,6 +1183,45 @@
         : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-forest-light text-white hover:bg-emerald-700 transition';
     }
 
+    function setMobileSection(sec) {
+      state.mobileSection = sec;
+      applyMobileSectionVisibility();
+      saveState();
+    }
+
+    function applyMobileSectionVisibility() {
+      const isDesktop = window.innerWidth >= 768;
+      const inputEl = document.getElementById('mobile-section-input');
+      const sheetEl = document.getElementById('mobile-section-sheet');
+      const navInput = document.getElementById('mobile-nav-input');
+      const navSheet = document.getElementById('mobile-nav-sheet');
+
+      if (isDesktop) {
+        inputEl.classList.remove('hidden');
+        sheetEl.classList.remove('hidden');
+        return;
+      }
+      const showSheet = state.mobileSection === 'sheet';
+      inputEl.classList.toggle('hidden', showSheet);
+      sheetEl.classList.toggle('hidden', !showSheet);
+      navInput.className = !showSheet
+        ? 'py-2 rounded-lg text-xs font-black bg-forest text-white transition'
+        : 'py-2 rounded-lg text-xs font-black bg-cream text-forest border border-gridline transition';
+      navSheet.className = showSheet
+        ? 'py-2 rounded-lg text-xs font-black bg-forest text-white transition'
+        : 'py-2 rounded-lg text-xs font-black bg-cream text-forest border border-gridline transition';
+    }
+
+    window.addEventListener('resize', applyMobileSectionVisibility);
+
+    function setMobileInning(val) {
+      const inn = parseInt(val, 10);
+      if (isNaN(inn) || inn < 1 || inn > 7) return;
+      state.mobileInning = inn;
+      saveState();
+      renderScoreSheet();
+    }
+
     function updateTeamNames() {
       state.topTeam = document.getElementById('top-team-name').value.trim() || '先攻チーム';
       state.bottomTeam = document.getElementById('bottom-team-name').value.trim() || 'ヤンキース';
@@ -1149,6 +1233,7 @@
       state.currentInning = parseInt(document.getElementById('select-inning').value, 10);
       state.currentHalf = document.getElementById('select-half').value;
       state.sheetView = state.currentHalf;
+      state.mobileInning = state.currentInning;
       state.draftPitches = [];
       saveState();
       renderAll();
@@ -1172,6 +1257,7 @@
         if (state.currentInning < 7) state.currentInning++;
       }
       state.sheetView = state.currentHalf;
+      state.mobileInning = state.currentInning;
       state.draftPitches = [];
       document.getElementById('select-inning').value = String(state.currentInning);
       document.getElementById('select-half').value = state.currentHalf;
@@ -1185,11 +1271,6 @@
     function undoPitch() { state.draftPitches.pop(); renderPitchDraft(); }
     function clearPitches() { state.draftPitches = []; renderPitchDraft(); }
 
-    /**
-     * 左欄（カウント欄）に描画する投球配列を返すヘルパー関数
-     * - 内部データ (rec.pitches) には全投球を保存したまま保持
-     * - 除外オプションON かつ 結果確定済みの場合は末尾の1球を除外して返す
-     */
     function getDisplayPitches(rec) {
       if (!rec || !Array.isArray(rec.pitches)) return [];
       const exclude = rec.excludeLast !== false;
@@ -1322,7 +1403,6 @@
       const excludeLastEl = document.getElementById('opt-exclude-last');
       const excludeLast = excludeLastEl ? excludeLastEl.checked : true;
 
-      // 内部データには入力した全投球をそのまま保存し、excludeLastフラグを持たせる
       state.records[half][inn][order] = {
         pitches: [...state.draftPitches],
         excludeLast,
@@ -1340,6 +1420,7 @@
       state.nextBatter[half] = order >= 9 ? 1 : order + 1;
       state.draftPitches = [];
       state.sheetView = half;
+      state.mobileInning = inn;
 
       saveState();
       renderAll();
@@ -1530,6 +1611,132 @@
       `;
     }
 
+    function renderMobileCards(half) {
+      const container = document.getElementById('mobile-scoresheet-cards');
+      if (!container) return;
+      const inn = state.mobileInning || 1;
+      document.getElementById('mobile-inning-select').value = String(inn);
+
+      let html = '';
+      for (let order = 1; order <= 9; order++) {
+        const entries = state.players[half][order - 1] || [createDefaultPlayerEntry(order, true)];
+        const activePlayer = entries[entries.length - 1] || entries[0];
+        const nameText = activePlayer?.name?.trim() || `${order}番 選手`;
+        const numText = activePlayer?.number ? `#${activePlayer.number}` : '';
+        const posText = activePlayer?.pos ? `${activePlayer.pos}` : '';
+        const subCountBadge = entries.length > 1 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent-soft text-orange-900">交代${entries.length - 1}</span>` : '';
+
+        const rec = state.records[half]?.[inn]?.[order] || null;
+        const isActive = state.currentHalf === half && state.currentInning === inn && state.nextBatter[half] === order;
+        const summaryText = rec
+          ? `${rec.result?.label || ''}${rec.scored ? '・得点○' : (rec.outNumber ? `・${rec.outNumber}死` : '')}`
+          : '未入力（タップで選択）';
+
+        html += `
+          <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl border-2 ${isActive ? 'border-accent bg-amber-50/70' : 'border-forest/25 bg-white'} shadow-sm">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="w-5 h-5 rounded-full bg-forest text-white text-xs font-black flex items-center justify-center shrink-0">${order}</span>
+                <span class="text-sm font-black text-ink truncate">${nameText}</span>
+                ${numText ? `<span class="text-[11px] font-bold text-gray-500">${numText}</span>` : ''}
+                ${posText ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-cream border border-gridline text-forest">${posText}</span>` : ''}
+                ${subCountBadge}
+              </div>
+              <div class="flex items-center gap-2 mt-1.5">
+                <span class="text-[11px] text-gray-600 truncate">${summaryText}</span>
+                <button type="button" onclick="openPlayerEditModal('${half}', ${order - 1})" class="text-[11px] font-bold text-forest underline shrink-0">
+                  選手編集
+                </button>
+              </div>
+            </div>
+            <div onclick="openEditModal('${half}', ${inn}, ${order})" class="w-[104px] h-[80px] rounded-lg border-2 border-forest overflow-hidden shrink-0 bg-paper cursor-pointer">
+              ${buildScoreCellSVG(rec)}
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function openPlayerEditModal(half, orderIdx) {
+      editingPlayerOrderIdx = { half, orderIdx };
+      const order = orderIdx + 1;
+      const entries = state.players[half][orderIdx] || [createDefaultPlayerEntry(order, true)];
+      const canAdd = entries.length < MAX_PLAYERS_PER_ORDER;
+
+      document.getElementById('player-edit-title').textContent = `${half === 'top' ? '先攻' : '後攻'} ${order}番 選手・交代編集`;
+
+      const rowsHtml = entries.map((p, sIdx) => {
+        const posOptions = PLAYER_POS_OPTIONS.map(opt =>
+          `<option value="${opt.val}" ${p.pos === opt.val ? 'selected' : ''}>${opt.label}</option>`
+        ).join('');
+        const inningOptions = sIdx === 0
+          ? `<option value="先発" selected>先発</option>`
+          : [1, 2, 3, 4, 5, 6, 7].map(i =>
+              `<option value="${i}" ${String(p.inning) === String(i) ? 'selected' : ''}>${i}回</option>`
+            ).join('');
+        const delBtn = sIdx > 0
+          ? `<button type="button" onclick="removePlayerRowFromModal('${half}', ${orderIdx}, ${sIdx})" class="px-2 py-1 rounded bg-red-100 text-penred font-bold">削除</button>`
+          : '';
+
+        return `
+          <div class="p-2.5 rounded-xl bg-cream border border-gridline space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-forest">${sIdx === 0 ? '先発' : `交代 ${sIdx}人目`}</span>
+              ${delBtn}
+            </div>
+            <div class="flex gap-1.5">
+              <input type="text" value="${(p.name || '').replace(/"/g, '&quot;')}" placeholder="選手名"
+                onchange="updatePlayerField('${half}', ${orderIdx}, ${sIdx}, 'name', this.value)"
+                class="flex-1 px-2 py-1.5 rounded border border-gridline bg-white font-bold">
+              <input type="text" value="${(p.number || '').replace(/"/g, '&quot;')}" placeholder="#" maxlength="3"
+                onchange="updatePlayerField('${half}', ${orderIdx}, ${sIdx}, 'number', this.value)"
+                class="w-14 px-1.5 py-1.5 rounded border border-gridline bg-white font-bold text-center">
+            </div>
+            <div class="flex gap-1.5">
+              <select onchange="updatePlayerField('${half}', ${orderIdx}, ${sIdx}, 'pos', this.value)" class="flex-1 px-2 py-1.5 rounded border border-gridline bg-white font-bold">
+                ${posOptions}
+              </select>
+              <select onchange="updatePlayerField('${half}', ${orderIdx}, ${sIdx}, 'inning', this.value)" ${sIdx === 0 ? 'disabled' : ''} class="w-24 px-2 py-1.5 rounded border border-gridline bg-white font-bold ${sIdx === 0 ? 'opacity-60' : ''}">
+                ${inningOptions}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('player-edit-body').innerHTML = `
+        ${rowsHtml}
+        <div class="flex items-center justify-between pt-2">
+          ${canAdd
+            ? `<button type="button" onclick="addPlayerRowFromModal('${half}', ${orderIdx})" class="px-3 py-2 rounded-lg bg-accent-soft border border-accent text-orange-900 font-bold">＋ 交代を追加 (${entries.length}/${MAX_PLAYERS_PER_ORDER})</button>`
+            : `<span class="text-gray-500 font-bold">最大4名登録済</span>`
+          }
+          <button type="button" onclick="closePlayerEditModal()" class="px-4 py-2 rounded-lg bg-forest text-white font-bold">完了</button>
+        </div>
+      `;
+
+      document.getElementById('player-edit-modal').classList.remove('hidden');
+      document.getElementById('player-edit-modal').classList.add('flex');
+    }
+
+    function closePlayerEditModal() {
+      document.getElementById('player-edit-modal').classList.add('hidden');
+      document.getElementById('player-edit-modal').classList.remove('flex');
+      editingPlayerOrderIdx = null;
+      renderScoreSheet();
+    }
+
+    function addPlayerRowFromModal(half, orderIdx) {
+      addPlayerRow(half, orderIdx);
+      openPlayerEditModal(half, orderIdx);
+    }
+
+    function removePlayerRowFromModal(half, orderIdx, slotIdx) {
+      removePlayerRow(half, orderIdx, slotIdx);
+      openPlayerEditModal(half, orderIdx);
+    }
+
     function renderScoreSheet() {
       const half = state.sheetView;
       const body = document.getElementById('scoresheet-body');
@@ -1608,6 +1815,8 @@
       }
       body.innerHTML = html;
 
+      renderMobileCards(half);
+
       document.getElementById('sheet-btn-top').className = half === 'top'
         ? 'px-2.5 py-1 font-bold bg-forest text-white'
         : 'px-2.5 py-1 font-bold bg-white text-forest hover:bg-cream';
@@ -1651,7 +1860,6 @@
       const cum = [];
       for (let i = 1; i <= 9; i++) {
         const recs = Object.values(state.records[attackHalf]?.[i] || {});
-        // 「表示カウント記号の数 + 1球」で計算し、実投球数と一致させる
         const cnt = recs.reduce((acc, r) => acc + (getDisplayPitches(r).length + 1), 0);
         perInning.push(cnt);
         sum += cnt;
@@ -1764,7 +1972,6 @@
       const ourPitch = calcPitchData(oppSide);
       const oppPitch = calcPitchData(ourSide);
 
-      // --- 1ページ目（左ページ）：個人成績・投手成績・試合分析 ---
       const ourBattingRows = aggregatePlayerBatting(ourSide).slice(0, 14);
       const emptyBattingCount = Math.max(0, 14 - ourBattingRows.length);
 
@@ -1888,7 +2095,6 @@
           </tr>
         </table>
 
-        <!-- 1ページ目下部へ移動：ランニングスコア（得点表） -->
         <table class="pb-table" style="margin-top:6px;">
           <tr class="pb-sub-bg" style="text-align:center;">
             <td style="width:182px;">チーム名</td>
@@ -1912,7 +2118,6 @@
         </table>
       `;
 
-      // --- 2ページ目（右ページ）：実物見開きスコアシート ---
       const buildPrintTeamBlock = (side, teamTitle) => {
         let rowsHtml = '';
         for (let order = 1; order <= 9; order++) {
@@ -1965,12 +2170,8 @@
           </tr>
         </table>
 
-        <!-- 上半分：先攻チーム -->
         ${buildPrintTeamBlock('top', `先攻：${state.topTeam}`)}
-
         <div style="height:6px;"></div>
-
-        <!-- 下半分：後攻チーム（ヤンキース） -->
         ${buildPrintTeamBlock('bottom', `後攻：${state.bottomTeam}`)}
       `;
     }
@@ -1983,9 +2184,12 @@
       if (!rec) {
         state.currentHalf = half;
         state.currentInning = inn;
+        state.mobileInning = inn;
         state.nextBatter[half] = order;
+        state.mobileSection = 'input';
         document.getElementById('select-inning').value = String(inn);
         document.getElementById('select-half').value = half;
+        applyMobileSectionVisibility();
         renderAll();
         showToast(`${inn}回${half === 'top' ? '表' : '裏'} ${order}番を入力対象にしました`);
         return;
@@ -2030,6 +2234,7 @@
       state.currentInning = 1;
       state.currentHalf = 'top';
       state.sheetView = 'top';
+      state.mobileInning = 1;
       state.nextBatter.top = 6;
       state.draftPitches = [];
       state.records.top = {
@@ -2093,7 +2298,6 @@
           toggleTimer();
         }
       } else {
-        // 「設定のみ」の場合は動作中のタイマーも確実に停止する
         if (timerInterval) {
           clearInterval(timerInterval);
           timerInterval = null;
@@ -2143,6 +2347,8 @@
         currentInning: 1,
         currentHalf: 'top',
         sheetView: 'top',
+        mobileInning: 1,
+        mobileSection: 'input',
         nextBatter: { top: 1, bottom: 1 },
         players: { top: createDefaultPlayersForTeam(), bottom: createDefaultPlayersForTeam() },
         records: { top: {}, bottom: {} },
@@ -2160,6 +2366,7 @@
       document.getElementById('bottom-team-name').value = state.bottomTeam;
       document.getElementById('select-inning').value = '1';
       document.getElementById('select-half').value = 'top';
+      applyMobileSectionVisibility();
       updateTimerDisplay(); closeResetModal(); renderAll(); showToast('試合データをリセットしました');
     }
 
