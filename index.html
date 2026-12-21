@@ -326,7 +326,7 @@ button:hover, .btn-link:hover {
   box-shadow: 2px 2px 0px var(--primary);
 }
 
-/* 縮小レイアウト：練習メニュー・月練習メニュー */
+/* 縮小レイアウト：月練習メニュー */
 .archive-card {
   background: #f1f5f9;
   border: 2px solid #64748b;
@@ -661,19 +661,19 @@ footer {
     </button>
   </div>
 
-  <!-- メイン：各家庭で必要な資料 -->
-  <main aria-label="各家庭で必要な資料">
+  <!-- メイン：家庭・選手へ向けた重要資料 -->
+  <main aria-label="家庭・選手へ向けた重要資料">
     <div class="block-header">
-      <h2 class="block-title">🏠 各家庭で必要な資料</h2>
+      <h2 class="block-title">🏠 家庭・選手へ向けた重要資料</h2>
       <span class="block-badge">配布・共有メイン</span>
     </div>
     <section class="family-grid" id="familyGrid"></section>
   </main>
 
-  <!-- 縮小レイアウト：練習メニュー・月練習メニュー -->
-  <section class="archive-card" aria-label="練習メニュー・月次計画（縮小表示）">
+  <!-- 縮小レイアウト：月練習メニュー -->
+  <section class="archive-card" aria-label="月次計画（縮小表示）">
     <div class="block-header" style="margin-bottom:8px;">
-      <h2 class="block-title" style="font-size:0.95rem; color:#475569;">🗂️ 練習メニュー / 月練習メニュー</h2>
+      <h2 class="block-title" style="font-size:0.95rem; color:#475569;">🗂️ 月次計画（コーチ向け）</h2>
       <span class="block-badge muted">使用頻度少・縮小表示</span>
     </div>
     <div class="archive-grid" id="archiveGrid"></div>
@@ -722,22 +722,36 @@ footer {
 
 <script>
 // ローカルストレージのキー定義
-const STORAGE_KEY_LINKS = 'yankeesPortalLinks_v4';
+const STORAGE_KEY_LINKS = 'yankeesPortalLinks_v5';
 const STORAGE_KEY_MEMO = 'yankeesPortalMemo_v1';
 const STORAGE_KEY_MONTH = 'yankeesPortalSelectedMonth_v1';
 
 // 選択中の対象月（1〜12、デフォルトは1月）
 let selectedMonth = 1;
 
-// デフォルトのリンク設定（family: 各家庭で必要な資料 / archive: 縮小表示）
+// デフォルトのリンク設定（family: 家庭・選手へ向けた重要資料 / archive: 縮小表示）
 const DEFAULT_LINKS = [
+  {
+    id: 'planner',
+    section: 'family',
+    icon: '📋',
+    tag: '家庭資料 01 · 練習',
+    theme: 'theme-blue',
+    btnClass: 'btn-blue',
+    title: '練習メニュー(１・２月)',
+    desc: '家庭・選手と共有する1・2月の練習メニュー・狙い（PDF）',
+    url: './練習メニュー(１・２月).pdf',
+    btnLabel: '練習メニューを開く',
+    target: '_blank',
+    isMonthly: false
+  },
   {
     id: 'notebook',
     section: 'family',
     icon: '📓',
-    tag: '家庭資料 01',
-    theme: 'theme-blue',
-    btnClass: 'btn-blue',
+    tag: '家庭資料 02',
+    theme: 'theme-indigo',
+    btnClass: 'btn-indigo',
     title: '野球ノート',
     desc: '目標・練習ノート・試合ノート・できたよリスト・見本つき',
     url: './野球ノート.pdf',
@@ -749,7 +763,7 @@ const DEFAULT_LINKS = [
     id: 'stamp',
     section: 'family',
     icon: '💮',
-    tag: '家庭資料 02',
+    tag: '家庭資料 03',
     theme: 'theme-amber',
     btnClass: 'btn-amber',
     title: '平日自主練ハンコ帳（両面PDF）',
@@ -763,7 +777,7 @@ const DEFAULT_LINKS = [
     id: 'guidelines',
     section: 'family',
     icon: '🤝',
-    tag: '家庭資料 03',
+    tag: '家庭資料 04',
     theme: 'theme-emerald',
     btnClass: 'btn-emerald',
     title: '指導者・保護者の心得',
@@ -777,9 +791,9 @@ const DEFAULT_LINKS = [
     id: 'scoreguide',
     section: 'family',
     icon: '📊',
-    tag: '家庭資料 04',
-    theme: 'theme-indigo',
-    btnClass: 'btn-indigo',
+    tag: '家庭資料 05',
+    theme: 'theme-blue',
+    btnClass: 'btn-blue',
     title: 'スコアの付け方講座',
     desc: '基本記号・1マスの見方・1回表の実践＆早見表',
     url: './スコアの付け方講座.pdf',
@@ -791,27 +805,13 @@ const DEFAULT_LINKS = [
     id: 'scorebook',
     section: 'family',
     icon: '📝',
-    tag: '家庭資料 05 · アプリ',
+    tag: '家庭資料 06 · アプリ',
     theme: 'theme-rose',
     btnClass: 'btn-rose',
     title: 'スコアブック（入力＆PDF印刷）',
     desc: '3ステップ入力・交代最大4行・実物風PDF印刷に対応',
     url: './score.html',
     btnLabel: 'スコアブックを開く',
-    target: '_blank',
-    isMonthly: false
-  },
-  {
-    id: 'planner',
-    section: 'archive',
-    icon: '📋',
-    tag: '練習メニュー',
-    theme: 'theme-blue',
-    btnClass: 'btn-blue',
-    title: '練習メニュー（1・2月 / プランナー）',
-    desc: '当日スケジュール・練習メニュー確認用',
-    url: './practice-menu.html',
-    btnLabel: '開く',
     target: '_blank',
     isMonthly: false
   },
@@ -893,19 +893,21 @@ function loadLinks() {
   }
 
   try {
-    const saved = localStorage.getItem(STORAGE_KEY_LINKS);
+    const saved = localStorage.getItem(STORAGE_KEY_LINKS) || localStorage.getItem('yankeesPortalLinks_v4');
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed)) {
         const mapById = new Map(parsed.map(p => [p.id, p]));
         currentLinks = DEFAULT_LINKS.map(def => {
           const hit = mapById.get(def.id);
-          return hit ? {
+          if (!hit) return { ...def };
+          const isOldPlannerUrl = def.id === 'planner' && (!hit.url || hit.url.includes('practice-menu.html'));
+          return {
             ...def,
-            title: hit.title || def.title,
-            desc: hit.desc || def.desc,
-            url: hit.url || def.url
-          } : { ...def };
+            title: isOldPlannerUrl ? def.title : (hit.title || def.title),
+            desc: isOldPlannerUrl ? def.desc : (hit.desc || def.desc),
+            url: isOldPlannerUrl ? def.url : (hit.url || def.url)
+          };
         });
         return;
       }
@@ -1044,7 +1046,7 @@ function copyLineMessage() {
   const memoText = document.getElementById('coachMemo').value.trim();
   const familyItems = currentLinks.filter(item => item.section === 'family');
 
-  let msg = `【⚾ YANKEES 各家庭で必要な資料】\n`;
+  let msg = `【⚾ YANKEES 家庭・選手向け資料】\n`;
   msg += `新Bチーム 配布・共有リンク\n`;
   msg += `------------------------\n`;
 
@@ -1120,6 +1122,7 @@ function saveSettings() {
 function resetSettings() {
   try {
     localStorage.removeItem(STORAGE_KEY_LINKS);
+    localStorage.removeItem('yankeesPortalLinks_v4');
     localStorage.removeItem(STORAGE_KEY_MONTH);
   } catch (err) {
     console.error('Failed to reset settings:', err);
