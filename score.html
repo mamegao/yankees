@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ヤンキース 少年野球スコアブック｜簡単入力＆実物風PDF印刷</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', '"Hiragino Kaku Gothic ProN"', '"Meiryo"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF6EE',
+            paper: '#FFFDF8',
+            forest: '#1E3F2B',
+            'forest-light': '#2E5B40',
+            accent: '#D97706',
+            'accent-soft': '#FCE8D5',
+            ink: '#24302A',
+            penred: '#C82829',
+            penblue: '#1E5AA8',
+            gridline: '#C8C2B4',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF6EE;
+      color: #24302A;
+      background-image: radial-gradient(#E8E0D0 0.8px, transparent 0.8px);
+      background-size: 20px 20px;
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    }
+
+    /* スコアシートのマス目スタイル（画面用） */
+    .score-cell {
+      width: 112px;
+      min-width: 112px;
+      height: 86px;
+      border: 1.5px solid #1E3F2B;
+      background-color: #FFFDF8;
+      position: relative;
+      transition: transform 0.1s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+    .score-cell:hover {
+      box-shadow: 0 0 0 2px #D97706 inset;
+      z-index: 5;
+    }
+    .score-cell.active-cell {
+      box-shadow: 0 0 0 2.5px #D97706 inset;
+      background-color: #FFF7EE;
+    }
+    .player-col {
+      width: 268px;
+      min-width: 268px;
+      overflow: visible;
+    }
+    .player-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 0;
+      border-bottom: 1px dashed #DED8CB;
+    }
+    .player-sub-row:last-child {
+      border-bottom: none;
+    }
+    .scroll-thin::-webkit-scrollbar {
+      height: 8px;
+    }
+    .scroll-thin::-webkit-scrollbar-track {
+      background: #EFE9DC;
+      border-radius: 4px;
+    }
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: #B8B0A0;
+      border-radius: 4px;
+    }
+
+    /* ラジオカード選択 */
+    input[type="radio"]:checked + .radio-card {
+      background-color: #1E3F2B;
+      color: #FFFFFF;
+      border-color: #1E3F2B;
+      box-shadow: 0 2px 6px rgba(30, 63, 43, 0.25);
+    }
+    input[type="radio"]:checked + .radio-card-sub {
+      background-color: #FCE8D5;
+      border-color: #D97706;
+      color: #9A4A10;
+      font-weight: 700;
+    }
+
+    /* 印刷専用コンテナは通常画面で非表示 */
+    #print-book-container {
+      display: none;
+    }
+
+    /* ============================================================
+       実物スコアブック風 PDF印刷スタイル（A4横・2ページ見開き）
+       ============================================================ */
+    @page {
+      size: A4 landscape;
+      margin: 6mm;
+    }
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        color: #111 !important;
+      }
+      svg .print-red-stroke {
+        stroke: #C82829 !important;
+      }
+      svg .print-red-fill {
+        fill: #C82829 !important;
+      }
+      svg .print-blue-fill {
+        fill: #1E5AA8 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-book-container {
+        display: block !important;
+        width: 100%;
+      }
+      .print-page {
+        width: 100%;
+        page-break-after: always;
+        break-after: page;
+        box-sizing: border-box;
+      }
+      .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .pb-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      .pb-table th,
+      .pb-table td {
+        border: 0.8px solid #1E3F2B;
+        padding: 1px 2px;
+        font-size: 7.5pt;
+        line-height: 1.15;
+        vertical-align: middle;
+      }
+      .pb-header-bg {
+        background-color: #1E3F2B !important;
+        color: #FFFFFF !important;
+        font-weight: 700;
+      }
+      .pb-sub-bg {
+        background-color: #E6EAE7 !important;
+        color: #1E3F2B !important;
+        font-weight: 700;
+      }
+      .pb-gray-bg {
+        background-color: #F2F2F0 !important;
+      }
+      .pb-cell-svg {
+        width: 100%;
+        height: 36px;
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================== ヘッダー（画面用） ===================== -->
+  <header class="bg-forest text-white shadow-md no-print sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <a href="./index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-forest-light hover:bg-emerald-700 text-white border border-emerald-400/50 transition shrink-0" title="コーチ用ポータルへ戻る">
+          ← ポータル
+        </a>
+        <div class="w-9 h-9 rounded-lg bg-accent flex items-center justify-center font-black text-lg shadow-inner">
+          ⚾
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+            ヤンキース 少年野球スコアブック
+          </h1>
+          <p class="text-[11px] text-emerald-100/90 leading-tight">
+            簡単3ステップ入力｜交代最大4行対応｜実物風PDF印刷
+          </p>
+        </div>
+      </div>
+
+      <!-- ナビゲーション＆アクション -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="switchTab('record')" id="tab-record" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-forest shadow transition">
+          記録・スコア
+        </button>
+        <button onclick="switchTab('reference')" id="tab-reference" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-forest-light text-white hover:bg-emerald-700 transition">
+          記号早見表・守備番号
+        </button>
+        <button onclick="loadPresetExample()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-600 text-white hover:bg-amber-700 shadow transition" title="1回表の例題を読み込みます">
+          📖 1回表の例題を読込
+        </button>
+        <button onclick="printScorebook()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black bg-orange-500 hover:bg-orange-600 text-white shadow-md border border-orange-300 transition" title="A4横・見開き2ページ構成の実物スコアブック風でPDF保存・印刷します">
+          📄 スコアブックをPDF印刷
+        </button>
+        <button onclick="openResetModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-red-800/80 hover:bg-red-700 text-white transition">
+          リセット
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-forest text-white px-4 py-2.5 rounded-xl shadow-xl text-sm font-bold border-l-4 border-accent transition-all no-print"></div>
+
+  <!-- ===================== メインコンテンツ（画面用） ===================== -->
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex-1 no-print">
+
+    <!-- ===================== タブ1: 記録・スコア ===================== -->
+    <div id="view-record" class="space-y-4">
+
+      <!-- 1. 試合メタ情報・スコアボード -->
+      <section class="bg-paper rounded-2xl border-2 border-forest/20 shadow-sm p-3 sm:p-4">
+        <!-- 大会名・試合日・球場名・監督名・開始終了時間 -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-3 pb-3 border-b border-gridline/80 text-xs">
+          <div>
+            <label class="block text-[10px] font-bold text-forest mb-0.5">大会名</label>
+            <input id="meta-tournament" type="text" placeholder="例: 練習試合 / ○○杯" onchange="updateMeta()"
+              class="w-full px-2 py-1 border border-gridline rounded bg-white font-bold focus:outline-none focus:ring-2 focus:ring-accent">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-forest mb-0.5">試合日</label>
+            <input id="meta-date" type="text" placeholder="例: 2026/12/20" onchange="updateMeta()"
+              class="w-full px-2 py-1 border border-gridline rounded bg-white font-bold focus:outline-none focus:ring-2 focus:ring-accent">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-forest mb-0.5">球場名・会場</label>
+            <input id="meta-stadium" type="text" placeholder="例: 市民グラウンド" onchange="updateMeta()"
+              class="w-full px-2 py-1 border border-gridline rounded bg-white font-bold focus:outline-none focus:ring-2 focus:ring-accent">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-forest mb-0.5">監督名（ヤンキース）</label>
+            <input id="meta-manager" type="text" placeholder="監督名" onchange="updateMeta()"
+              class="w-full px-2 py-1 border border-gridline rounded bg-white font-bold focus:outline-none focus:ring-2 focus:ring-accent">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-forest mb-0.5">試合開始 / 終了</label>
+            <div class="flex items-center gap-1">
+              <input id="meta-start" type="text" placeholder="9:00" onchange="updateMeta()" class="w-1/2 px-1.5 py-1 border border-gridline rounded bg-white font-bold text-center">
+              <span class="text-gray-400">〜</span>
+              <input id="meta-end" type="text" placeholder="10:15" onchange="updateMeta()" class="w-1/2 px-1.5 py-1 border border-gridline rounded bg-white font-bold text-center">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-forest mb-0.5">スコアラー</label>
+            <input id="meta-scorer" type="text" placeholder="記録者名" onchange="updateMeta()"
+              class="w-full px-2 py-1 border border-gridline rounded bg-white font-bold focus:outline-none focus:ring-2 focus:ring-accent">
+          </div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-3">
+          <!-- チーム名＆先攻後攻 -->
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold bg-forest text-white px-2 py-0.5 rounded">先攻</span>
+              <input id="top-team-name" type="text" value="対戦チーム" onchange="updateTeamNames()"
+                class="w-32 sm:w-40 px-2.5 py-1 text-sm font-bold border border-gridline rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent">
+            </div>
+            <span class="text-gray-400 font-bold text-sm">vs</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold bg-accent text-white px-2 py-0.5 rounded">後攻</span>
+              <input id="bottom-team-name" type="text" value="ヤンキース" onchange="updateTeamNames()"
+                class="w-32 sm:w-40 px-2.5 py-1 text-sm font-bold border border-gridline rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-accent">
+            </div>
+
+            <!-- ヤンキースの先攻・後攻切替 -->
+            <div class="flex items-center gap-2 bg-cream px-2.5 py-1 rounded-lg border border-gridline text-xs">
+              <span class="font-bold text-forest">ヤンキース:</span>
+              <label class="inline-flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="ourTeamSide" value="top" onchange="saveAndRender()" class="accent-forest">
+                <span>先攻(上)</span>
+              </label>
+              <label class="inline-flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="ourTeamSide" value="bottom" checked onchange="saveAndRender()" class="accent-accent">
+                <span>後攻(下)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 大会ルール・タイマー -->
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div class="flex items-center gap-1.5 bg-cream px-2.5 py-1 rounded-lg border border-gridline">
+              <span class="font-bold text-forest">経過時間:</span>
+              <span id="timer-display" onclick="openTimerEditModal()" title="クリックして経過時間を修正" class="font-mono font-bold text-sm text-ink cursor-pointer hover:text-accent hover:underline px-1 rounded">00:00</span>
+              <button onclick="openTimerEditModal()" title="経過時間を手動で修正" class="text-[11px] text-forest hover:text-accent font-bold">✎</button>
+              <button onclick="toggleTimer()" id="timer-btn" class="px-2 py-0.5 bg-forest text-white rounded text-[11px] font-bold hover:bg-forest-light">開始</button>
+              <span class="text-gray-500">/ <span id="rule-time-label">70</span>分</span>
+            </div>
+            <button onclick="openSettingsModal()" class="px-2.5 py-1 rounded-lg border border-gridline bg-white hover:bg-cream text-forest font-bold">
+              ⚙️ ルール設定
+            </button>
+          </div>
+        </div>
+
+        <!-- スコアボード表 -->
+        <div class="overflow-x-auto scroll-thin">
+          <table class="w-full min-w-[560px] text-center border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-forest text-white">
+                <th class="py-1.5 px-2 text-left rounded-tl-lg w-36">チーム</th>
+                <th class="py-1.5 px-1.5 w-10">1</th>
+                <th class="py-1.5 px-1.5 w-10">2</th>
+                <th class="py-1.5 px-1.5 w-10">3</th>
+                <th class="py-1.5 px-1.5 w-10">4</th>
+                <th class="py-1.5 px-1.5 w-10">5</th>
+                <th class="py-1.5 px-1.5 w-10">6</th>
+                <th class="py-1.5 px-1.5 w-10">7</th>
+                <th class="py-1.5 px-2 bg-forest-light w-12 font-black">計</th>
+                <th class="py-1.5 px-2 bg-emerald-950 w-10">H</th>
+                <th class="py-1.5 px-2 bg-emerald-950 rounded-tr-lg w-10">E</th>
+              </tr>
+            </thead>
+            <tbody id="scoreboard-body" class="font-bold"></tbody>
+          </table>
+        </div>
+
+        <!-- アラートバナー（得点上限・時間上限） -->
+        <div id="rule-alerts" class="mt-2.5 flex flex-wrap gap-2"></div>
+      </section>
+
+      <!-- 2. 3ステップ簡単入力フォーム & スコアシート -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+        <!-- 左: 打席入力フォーム（xl: 5列） -->
+        <section class="xl:col-span-5 bg-paper rounded-2xl border-2 border-forest shadow-md overflow-hidden flex flex-col">
+          <div class="bg-forest text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="bg-accent text-white text-xs font-black px-2 py-0.5 rounded-full">入力</span>
+              <h2 class="font-bold text-sm sm:text-base">
+                <span id="form-inning-label">1回表</span>
+                <span class="text-emerald-200 mx-1">｜</span>
+                <span id="form-batter-label">1番打者</span>
+              </h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="select-inning" onchange="changeInningOrHalf()" class="text-xs font-bold text-ink bg-white rounded px-1.5 py-1">
+                <option value="1">1回</option>
+                <option value="2">2回</option>
+                <option value="3">3回</option>
+                <option value="4">4回</option>
+                <option value="5">5回</option>
+                <option value="6">6回</option>
+                <option value="7">7回</option>
+              </select>
+              <select id="select-half" onchange="changeInningOrHalf()" class="text-xs font-bold text-ink bg-white rounded px-1.5 py-1">
+                <option value="top">表 (先攻)</option>
+                <option value="bottom">裏 (後攻)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="p-3.5 space-y-4 flex-1">
+            <!-- アウト・打順・出場選手 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-cream rounded-xl px-3 py-2 border border-gridline text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-forest">アウト:</span>
+                <div id="current-outs-dots" class="flex items-center gap-1"></div>
+                <span id="current-outs-text" class="font-bold text-penred"></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-forest">打順:</span>
+                <select id="select-batter-order" onchange="selectBatterOrderManually()" class="border border-gridline rounded px-1.5 py-0.5 bg-white font-bold">
+                  <option value="1">1番</option>
+                  <option value="2">2番</option>
+                  <option value="3">3番</option>
+                  <option value="4">4番</option>
+                  <option value="5">5番</option>
+                  <option value="6">6番</option>
+                  <option value="7">7番</option>
+                  <option value="8">8番</option>
+                  <option value="9">9番</option>
+                </select>
+                <span class="font-bold text-forest ml-1">選手:</span>
+                <select id="select-batter-slot" class="border border-gridline rounded px-1.5 py-0.5 bg-white font-bold max-w-[150px]"></select>
+              </div>
+            </div>
+
+            <!-- 3アウトチェンジ案内バナー -->
+            <div id="three-outs-banner" class="hidden bg-orange-100 border-2 border-accent rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-orange-900">⚡ 3アウト（// チェンジ）になりました！</div>
+              <button onclick="goToNextHalfInning()" class="px-3 py-1 bg-accent text-white text-xs font-bold rounded-lg shadow hover:bg-orange-700 transition">
+                次の回へ進む →
+              </button>
+            </div>
+
+            <!-- ステップ1：ボールカウント -->
+            <div class="border border-gridline rounded-xl p-3 bg-white">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-5 h-5 rounded-full bg-forest text-white text-xs font-bold flex items-center justify-center">1</span>
+                  <h3 class="text-xs sm:text-sm font-bold text-forest">ボールカウント（1球ごと）</h3>
+                </div>
+                <span class="text-[11px] font-bold text-accent bg-accent-soft px-2 py-0.5 rounded-full">
+                  投球数: <span id="preview-pitch-count">1</span>球 (記号+1)
+                </span>
+              </div>
+
+              <div class="grid grid-cols-4 gap-1.5 mb-2.5">
+                <button type="button" onclick="addPitch('called')" class="flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-gridline bg-cream hover:bg-emerald-50 hover:border-forest active:scale-95 transition">
+                  <span class="text-lg font-black leading-none text-ink">○</span>
+                  <span class="text-[11px] font-bold mt-1">見逃し</span>
+                </button>
+                <button type="button" onclick="addPitch('swing')" class="flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-gridline bg-cream hover:bg-emerald-50 hover:border-forest active:scale-95 transition">
+                  <span class="text-lg font-black leading-none text-ink">⊕</span>
+                  <span class="text-[11px] font-bold mt-1">空振り</span>
+                </button>
+                <button type="button" onclick="addPitch('foul')" class="flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-gridline bg-cream hover:bg-emerald-50 hover:border-forest active:scale-95 transition">
+                  <span class="text-lg font-black leading-none text-ink">V</span>
+                  <span class="text-[11px] font-bold mt-1">ファウル</span>
+                </button>
+                <button type="button" onclick="addPitch('ball')" class="flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-gridline bg-cream hover:bg-emerald-50 hover:border-forest active:scale-95 transition">
+                  <span class="text-lg font-black leading-none text-ink">ー</span>
+                  <span class="text-[11px] font-bold mt-1">ボール</span>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 bg-cream/80 rounded-lg px-2.5 py-1.5 border border-gridline/80">
+                <div class="flex items-center gap-1.5 flex-wrap min-h-[24px]">
+                  <span class="text-[11px] text-gray-500 font-bold">左欄:</span>
+                  <div id="pitch-history-badges" class="flex items-center gap-1 flex-wrap">
+                    <span class="text-[11px] text-gray-400">なし（初球打ちなど）</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="undoPitch()" class="px-2 py-0.5 text-[11px] font-bold bg-white border border-gridline rounded hover:bg-gray-100">1つ戻す</button>
+                  <button type="button" onclick="clearPitches()" class="px-2 py-0.5 text-[11px] font-bold bg-white border border-gridline rounded text-penred hover:bg-red-50">クリア</button>
+                </div>
+              </div>
+              <p class="text-[10px] text-gray-500 mt-1.5">
+                ※ 結果になった<strong>最後の1球はカウント欄に書かない</strong>ルールを自動適用します。
+              </p>
+              <label class="flex items-center gap-1.5 text-[11px] font-bold text-forest mt-1.5 cursor-pointer bg-cream/70 px-2 py-1 rounded border border-gridline/80">
+                <input type="checkbox" id="opt-exclude-last" checked onchange="renderPitchDraft()" class="accent-forest w-3.5 h-3.5">
+                <span>結果確定時に末尾の1球をカウント欄から除外する（講習会ルール）</span>
+              </label>
+            </div>
+
+            <!-- ステップ2：打席の結果 -->
+            <div class="border border-gridline rounded-xl p-3 bg-white">
+              <div class="flex items-center gap-1.5 mb-2">
+                <span class="w-5 h-5 rounded-full bg-forest text-white text-xs font-bold flex items-center justify-center">2</span>
+                <h3 class="text-xs sm:text-sm font-bold text-forest">打席の結果（右下に書く内容）</h3>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 mb-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="resultCategory" value="onbase" checked onchange="toggleResultCategory()" class="sr-only">
+                  <div class="radio-card text-center py-2 px-2 rounded-lg border-2 border-gridline bg-cream text-sm font-bold transition">
+                    🏃 出塁した（ℓ）
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="resultCategory" value="out" onchange="toggleResultCategory()" class="sr-only">
+                  <div class="radio-card text-center py-2 px-2 rounded-lg border-2 border-gridline bg-cream text-sm font-bold transition">
+                    ✖ アウトになった
+                  </div>
+                </label>
+              </div>
+
+              <!-- 出塁パネル -->
+              <div id="result-onbase-panel" class="space-y-2.5">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="onbaseType" value="hit" checked onchange="updateResultPreview()" class="sr-only">
+                    <div class="radio-card-sub text-center py-1.5 px-1 rounded-lg border border-gridline text-xs bg-white transition">
+                      ヒット<br><span class="text-penred font-black">ℓ/番号</span>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="onbaseType" value="walk" onchange="updateResultPreview()" class="sr-only">
+                    <div class="radio-card-sub text-center py-1.5 px-1 rounded-lg border border-gridline text-xs bg-white transition">
+                      四球<br><span class="text-penblue font-black">ℓ B</span>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="onbaseType" value="hbp" onchange="updateResultPreview()" class="sr-only">
+                    <div class="radio-card-sub text-center py-1.5 px-1 rounded-lg border border-gridline text-xs bg-white transition">
+                      死球<br><span class="text-penblue font-black">ℓ DB</span>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="onbaseType" value="error" onchange="updateResultPreview()" class="sr-only">
+                    <div class="radio-card-sub text-center py-1.5 px-1 rounded-lg border border-gridline text-xs bg-white transition">
+                      エラー<br><span class="font-black">ℓ 番号E</span>
+                    </div>
+                  </label>
+                </div>
+
+                <div id="hit-detail" class="flex items-center gap-2 bg-cream rounded-lg p-2 border border-gridline">
+                  <label for="hit-direction" class="text-xs font-bold text-forest shrink-0">打った方向:</label>
+                  <select id="hit-direction" onchange="updateResultPreview()" class="flex-1 text-xs sm:text-sm font-bold border border-gridline rounded-lg px-2 py-1.5 bg-white"></select>
+                </div>
+
+                <div id="error-detail" class="hidden flex items-center gap-2 bg-cream rounded-lg p-2 border border-gridline">
+                  <label for="error-fielder" class="text-xs font-bold text-forest shrink-0">エラーした人:</label>
+                  <select id="error-fielder" onchange="updateResultPreview()" class="flex-1 text-xs sm:text-sm font-bold border border-gridline rounded-lg px-2 py-1.5 bg-white"></select>
+                </div>
+              </div>
+
+              <!-- アウトパネル -->
+              <div id="result-out-panel" class="hidden space-y-2.5">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="outType" value="sk" checked onchange="updateResultPreview()" class="sr-only">
+                    <div class="radio-card-sub text-center py-1.5 px-1 rounded-lg border border-gridline text-xs bg-white transition">
+                      空振り三振<br><span class="font-black">SK</span>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="outType" value="k" onchange="updateResultPreview()" class="sr-only">
+                    <div class="radio-card-sub text-center py-1.5 px-1 rounded-lg border border-gridline text-xs bg-white transition">
+                      見逃し三振<br><span class="font-black">K</span>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="outType" value="grounder" onchange="updateResultPreview()" class="sr-only">
+                    <div class="radio-card-sub text-center py-1.5 px-1 rounded-lg border border-gridline text-xs bg-white transition">
+                      ゴロ<br><span class="font-black">6-3等</span>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="outType" value="fly" onchange="updateResultPreview()" class="sr-only">
+                    <div class="radio-card-sub text-center py-1.5 px-1 rounded-lg border border-gridline text-xs bg-white transition">
+                      フライ<br><span class="font-black">9⌒等</span>
+                    </div>
+                  </label>
+                </div>
+
+                <div id="grounder-detail" class="hidden flex flex-wrap items-center gap-2 bg-cream rounded-lg p-2 border border-gridline">
+                  <span class="text-xs font-bold text-forest">捕った人:</span>
+                  <select id="grounder-from" onchange="updateResultPreview()" class="text-xs font-bold border border-gridline rounded-lg px-2 py-1.5 bg-white"></select>
+                  <span class="font-bold">→</span>
+                  <span class="text-xs font-bold text-forest">送球先:</span>
+                  <select id="grounder-to" onchange="updateResultPreview()" class="text-xs font-bold border border-gridline rounded-lg px-2 py-1.5 bg-white"></select>
+                </div>
+
+                <div id="fly-detail" class="hidden flex items-center gap-2 bg-cream rounded-lg p-2 border border-gridline">
+                  <label for="fly-fielder" class="text-xs font-bold text-forest shrink-0">捕った人:</label>
+                  <select id="fly-fielder" onchange="updateResultPreview()" class="flex-1 text-xs sm:text-sm font-bold border border-gridline rounded-lg px-2 py-1.5 bg-white"></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- ステップ3：ランナーの進塁・得点 -->
+            <div class="border border-gridline rounded-xl p-3 bg-white">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-5 h-5 rounded-full bg-forest text-white text-xs font-bold flex items-center justify-center">3</span>
+                  <h3 class="text-xs sm:text-sm font-bold text-forest">ランナーの進塁・得点</h3>
+                </div>
+                <span class="text-[10px] text-gray-500">前の打者のマスに自動追記</span>
+              </div>
+              <div id="runners-advance-list" class="space-y-2 text-xs">
+                <p class="text-gray-400 text-center py-2 bg-cream/60 rounded-lg">現在、塁上にランナーはいません</p>
+              </div>
+            </div>
+
+            <button type="button" onclick="recordAtBat()" class="w-full py-3 rounded-xl bg-accent hover:bg-orange-700 text-white font-black text-base shadow-lg active:scale-[0.99] transition flex items-center justify-center gap-2">
+              ✍️ この打席をスコアに記録する
+            </button>
+          </div>
+        </section>
+
+        <!-- 右: スコアシート & 投手球数（xl: 7列） -->
+        <div class="xl:col-span-7 flex flex-col gap-4">
+
+          <!-- スコアシート本体 -->
+          <section class="bg-paper rounded-2xl border-2 border-forest/20 shadow-sm p-3 sm:p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <h2 class="font-bold text-sm sm:text-base text-forest flex items-center gap-1.5">
+                  📒 スコアシート
+                </h2>
+                <div class="flex rounded-lg overflow-hidden border border-forest text-xs">
+                  <button onclick="setSheetView('top')" id="sheet-btn-top" class="px-2.5 py-1 font-bold bg-forest text-white">先攻 (上)</button>
+                  <button onclick="setSheetView('bottom')" id="sheet-btn-bottom" class="px-2.5 py-1 font-bold bg-white text-forest hover:bg-cream">後攻 (下)</button>
+                </div>
+              </div>
+              <span class="text-[11px] text-gray-500">※ マスをクリックすると修正・削除できます</span>
+            </div>
+
+            <div class="overflow-x-auto scroll-thin pb-2">
+              <table class="border-collapse">
+                <thead>
+                  <tr class="bg-forest text-white text-xs">
+                    <th class="sticky left-0 z-10 bg-forest px-2 py-1.5 border border-forest player-col text-left">
+                      打順・選手名（最大4行・交代対応）
+                    </th>
+                    <th class="px-1 py-1.5 border border-forest w-[112px]">1回</th>
+                    <th class="px-1 py-1.5 border border-forest w-[112px]">2回</th>
+                    <th class="px-1 py-1.5 border border-forest w-[112px]">3回</th>
+                    <th class="px-1 py-1.5 border border-forest w-[112px]">4回</th>
+                    <th class="px-1 py-1.5 border border-forest w-[112px]">5回</th>
+                    <th class="px-1 py-1.5 border border-forest w-[112px]">6回</th>
+                    <th class="px-1 py-1.5 border border-forest w-[112px]">7回</th>
+                  </tr>
+                </thead>
+                <tbody id="scoresheet-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 投手球数カウンター -->
+          <section class="bg-paper rounded-2xl border-2 border-forest/20 shadow-sm p-3 sm:p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <h2 class="font-bold text-sm text-forest flex items-center gap-1.5">
+                ⏱️ 投手の球数カウンター（打者ごとに「カウント記号の数＋1球」）
+              </h2>
+              <span class="text-xs font-bold text-gray-600">
+                上限目安: <span id="rule-pitch-label" class="text-penred">60</span>球
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="bg-cream/60 rounded-xl p-2.5 border border-gridline">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold text-forest"><span id="pitch-label-top-team">対戦チーム</span> 投手</span>
+                  <span id="pitch-total-badge-top" class="text-xs font-black px-2 py-0.5 rounded-full bg-forest text-white">合計 0球</span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-center text-[11px] border-collapse">
+                    <thead>
+                      <tr class="bg-emerald-900/10 text-forest">
+                        <th class="border border-gridline py-0.5 px-1 text-left">回</th>
+                        <th class="border border-gridline py-0.5 px-1">1</th>
+                        <th class="border border-gridline py-0.5 px-1">2</th>
+                        <th class="border border-gridline py-0.5 px-1">3</th>
+                        <th class="border border-gridline py-0.5 px-1">4</th>
+                        <th class="border border-gridline py-0.5 px-1">5</th>
+                        <th class="border border-gridline py-0.5 px-1">6</th>
+                        <th class="border border-gridline py-0.5 px-1">7</th>
+                      </tr>
+                    </thead>
+                    <tbody id="pitch-table-top"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="bg-cream/60 rounded-xl p-2.5 border border-gridline">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold text-accent"><span id="pitch-label-bottom-team">ヤンキース</span> 投手</span>
+                  <span id="pitch-total-badge-bottom" class="text-xs font-black px-2 py-0.5 rounded-full bg-accent text-white">合計 0球</span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-center text-[11px] border-collapse">
+                    <thead>
+                      <tr class="bg-orange-900/10 text-orange-900">
+                        <th class="border border-gridline py-0.5 px-1 text-left">回</th>
+                        <th class="border border-gridline py-0.5 px-1">1</th>
+                        <th class="border border-gridline py-0.5 px-1">2</th>
+                        <th class="border border-gridline py-0.5 px-1">3</th>
+                        <th class="border border-gridline py-0.5 px-1">4</th>
+                        <th class="border border-gridline py-0.5 px-1">5</th>
+                        <th class="border border-gridline py-0.5 px-1">6</th>
+                        <th class="border border-gridline py-0.5 px-1">7</th>
+                      </tr>
+                    </thead>
+                    <tbody id="pitch-table-bottom"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== タブ2: 記号早見表・守備番号 ===================== -->
+    <div id="view-reference" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        <!-- 守備位置番号（SVGダイヤモンド図） -->
+        <section class="bg-paper rounded-2xl border-2 border-forest/20 shadow-sm p-4">
+          <h2 class="text-base font-bold text-forest mb-2 flex items-center gap-2">
+            🏟️ 守備位置は番号で書く（1〜9）
+          </h2>
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <svg viewBox="0 0 320 280" class="w-full max-w-[280px] shrink-0">
+              <path d="M160 250 L20 110 Q160 -20 300 110 Z" fill="#467A59" stroke="#2D523A" stroke-width="2"/>
+              <polygon points="160,248 242,166 160,84 78,166" fill="#C9A277"/>
+              <polygon points="160,232 224,168 160,104 96,168" fill="#467A59"/>
+              <rect x="155" y="79" width="10" height="10" fill="white" transform="rotate(45 160 84)"/>
+              <rect x="237" y="161" width="10" height="10" fill="white" transform="rotate(45 242 166)"/>
+              <rect x="73" y="161" width="10" height="10" fill="white" transform="rotate(45 78 166)"/>
+              <polygon points="160,254 152,246 152,238 168,238 168,246" fill="white"/>
+              <g font-family="sans-serif" font-weight="900" font-size="14" text-anchor="middle" dominant-baseline="central">
+                <circle cx="160" cy="166" r="14" fill="#FFFDF8" stroke="#1E3F2B" stroke-width="2"/><text x="160" y="166" fill="#1E3F2B">1</text>
+                <circle cx="160" cy="262" r="14" fill="#FFFDF8" stroke="#1E3F2B" stroke-width="2"/><text x="160" y="262" fill="#1E3F2B">2</text>
+                <circle cx="242" cy="166" r="14" fill="#FFFDF8" stroke="#1E3F2B" stroke-width="2"/><text x="242" y="166" fill="#1E3F2B">3</text>
+                <circle cx="198" cy="120" r="14" fill="#FFFDF8" stroke="#1E3F2B" stroke-width="2"/><text x="198" y="120" fill="#1E3F2B">4</text>
+                <circle cx="78" cy="166" r="14" fill="#FFFDF8" stroke="#1E3F2B" stroke-width="2"/><text x="78" y="166" fill="#1E3F2B">5</text>
+                <circle cx="122" cy="120" r="15" fill="#D97706" stroke="#1E3F2B" stroke-width="2"/><text x="122" y="120" fill="#FFFFFF">6</text>
+                <circle cx="62" cy="78" r="14" fill="#FFFDF8" stroke="#1E3F2B" stroke-width="2"/><text x="62" y="78" fill="#1E3F2B">7</text>
+                <circle cx="160" cy="42" r="14" fill="#FFFDF8" stroke="#1E3F2B" stroke-width="2"/><text x="160" y="42" fill="#1E3F2B">8</text>
+                <circle cx="258" cy="78" r="14" fill="#FFFDF8" stroke="#1E3F2B" stroke-width="2"/><text x="258" y="78" fill="#1E3F2B">9</text>
+              </g>
+            </svg>
+
+            <div class="grid grid-cols-1 gap-1.5 text-xs w-full">
+              <div class="grid grid-cols-3 gap-1.5">
+                <div class="bg-cream border border-gridline rounded-lg p-1.5"><span class="font-black text-accent">1</span> 投手</div>
+                <div class="bg-cream border border-gridline rounded-lg p-1.5"><span class="font-black text-accent">2</span> 捕手</div>
+                <div class="bg-cream border border-gridline rounded-lg p-1.5"><span class="font-black text-accent">3</span> 一塁手</div>
+                <div class="bg-cream border border-gridline rounded-lg p-1.5"><span class="font-black text-accent">4</span> 二塁手</div>
+                <div class="bg-cream border border-gridline rounded-lg p-1.5"><span class="font-black text-accent">5</span> 三塁手</div>
+                <div class="bg-accent-soft border border-accent rounded-lg p-1.5 font-bold"><span class="font-black text-accent">6</span> 遊撃手</div>
+                <div class="bg-cream border border-gridline rounded-lg p-1.5"><span class="font-black text-accent">7</span> 左翼手</div>
+                <div class="bg-cream border border-gridline rounded-lg p-1.5"><span class="font-black text-accent">8</span> 中堅手</div>
+                <div class="bg-cream border border-gridline rounded-lg p-1.5"><span class="font-black text-accent">9</span> 右翼手</div>
+              </div>
+              <div class="bg-orange-50 border-l-4 border-accent p-2.5 rounded text-xs text-ink mt-2">
+                <strong>ポイント：</strong>ショートは<strong>「6」</strong>。二塁(4)と三塁(5)の間ではなく、内野の最後の番号です。
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 記号早見表 -->
+        <section class="bg-paper rounded-2xl border-2 border-forest/20 shadow-sm p-4">
+          <h2 class="text-base font-bold text-forest mb-2">📝 記号早見表（これだけ覚えればOK）</h2>
+          <table class="w-full text-xs border-collapse">
+            <tbody class="divide-y divide-gridline">
+              <tr>
+                <th class="bg-cream text-forest text-left p-2 w-28 border border-gridline">カウント<br><span class="font-normal text-[10px]">左の細い欄</span></th>
+                <td class="p-2 border border-gridline">
+                  <span class="font-bold mr-2">○ 見逃し</span>
+                  <span class="font-bold mr-2">⊕ 空振り</span>
+                  <span class="font-bold mr-2">V ファウル</span>
+                  <span class="font-bold mr-2">ー ボール</span>
+                  <div class="text-[10px] text-gray-500 mt-0.5">※最後の1球は書かない</div>
+                </td>
+              </tr>
+              <tr>
+                <th class="bg-cream text-forest text-left p-2 border border-gridline">塁に出た<br><span class="font-normal text-[10px]">右下(1塁)</span></th>
+                <td class="p-2 border border-gridline">
+                  <span class="font-bold mr-2">ℓ<span class="text-penred">/</span>8 ヒット</span>
+                  <span class="font-bold mr-2 text-penblue">ℓ B 四球</span>
+                  <span class="font-bold mr-2 text-penblue">ℓ DB 死球</span>
+                  <span class="font-bold">ℓ 6E エラー</span>
+                </td>
+              </tr>
+              <tr>
+                <th class="bg-cream text-forest text-left p-2 border border-gridline">アウト<br><span class="font-normal text-[10px]">右下(1塁)</span></th>
+                <td class="p-2 border border-gridline">
+                  <span class="font-bold mr-2">SK 空振り三振</span>
+                  <span class="font-bold mr-2">K 見逃し三振</span>
+                  <span class="font-bold mr-2">6-3 ゴロ</span>
+                  <span class="font-bold">9⌒ フライ</span>
+                </td>
+              </tr>
+              <tr>
+                <th class="bg-cream text-forest text-left p-2 border border-gridline">まん中<br><span class="font-normal text-[10px]">アウト数・得点</span></th>
+                <td class="p-2 border border-gridline">
+                  <span class="font-bold mr-3">I・II・III アウト数</span>
+                  <span class="font-bold mr-3 text-penred">○ (赤) 得点</span>
+                  <span class="font-bold"> // チェンジ</span>
+                </td>
+              </tr>
+              <tr>
+                <th class="bg-cream text-forest text-left p-2 border border-gridline">進んだ<br><span class="font-normal text-[10px]">その塁の角</span></th>
+                <td class="p-2 border border-gridline">
+                  <span class="font-bold mr-3">S 盗塁</span>
+                  <span class="font-bold mr-3">PB パスボール</span>
+                  <span class="font-bold">3 進ませた打者の打順</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================== 印刷専用：実物スコアブック風（A4横・2ページ見開き） ===================== -->
+  <div id="print-book-container">
+    <!-- 1ページ目（左ページ）：個人成績・投手成績・試合分析 -->
+    <div class="print-page" id="print-page-1"></div>
+    <!-- 2ページ目（右ページ）：大会情報・先攻/後攻スコアシート・中段ランニングスコア帯 -->
+    <div class="print-page" id="print-page-2"></div>
+  </div>
+
+  <!-- マス編集モーダル -->
+  <div id="edit-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-paper rounded-2xl border-2 border-forest shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-forest text-white px-4 py-2.5 flex items-center justify-between">
+        <h3 class="font-bold text-sm" id="edit-modal-title">マス目の編集</h3>
+        <button onclick="closeEditModal()" class="text-white hover:text-accent font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div id="edit-modal-preview" class="flex justify-center py-2 bg-cream rounded-xl border border-gridline"></div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="font-bold text-forest block mb-1">2塁 (右上)</label>
+            <input id="edit-second" type="text" placeholder="例: 2, S, PB" class="w-full px-2 py-1 border border-gridline rounded bg-white">
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">3塁 (左上)</label>
+            <input id="edit-third" type="text" placeholder="例: 3, S, PB" class="w-full px-2 py-1 border border-gridline rounded bg-white">
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">本塁 (左下)</label>
+            <input id="edit-home" type="text" placeholder="例: 3, S, PB" class="w-full px-2 py-1 border border-gridline rounded bg-white">
+          </div>
+        </div>
+        <label class="flex items-center gap-2 bg-red-50 p-2 rounded-lg border border-red-200 cursor-pointer">
+          <input id="edit-scored" type="checkbox" class="accent-penred w-4 h-4">
+          <span class="font-bold text-penred">ホームイン（まん中に赤い○ / 得点+1）</span>
+        </label>
+        <div class="flex items-center justify-between pt-2 border-t border-gridline">
+          <button onclick="deleteCellRecord()" class="px-3 py-1.5 rounded-lg bg-red-100 text-penred font-bold hover:bg-red-200">このマスを削除</button>
+          <div class="flex items-center gap-2">
+            <button onclick="closeEditModal()" class="px-3 py-1.5 rounded-lg bg-gray-200 text-ink font-bold hover:bg-gray-300">キャンセル</button>
+            <button onclick="saveCellEdit()" class="px-4 py-1.5 rounded-lg bg-forest text-white font-bold hover:bg-forest-light">保存する</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ルール設定モーダル -->
+  <div id="settings-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-paper rounded-2xl border-2 border-forest shadow-2xl w-full max-w-sm overflow-hidden">
+      <div class="bg-forest text-white px-4 py-2.5 flex items-center justify-between">
+        <h3 class="font-bold text-sm">⚙️ 大会ルール上限設定</h3>
+        <button onclick="closeSettingsModal()" class="text-white hover:text-accent font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-forest block mb-1">投球数の上限（球）</label>
+          <input id="setting-max-pitches" type="number" min="10" max="150" value="60" class="w-full px-2.5 py-1.5 border border-gridline rounded-lg bg-white font-bold">
+        </div>
+        <div>
+          <label class="font-bold text-forest block mb-1">試合時間の目安（分）</label>
+          <input id="setting-max-time" type="number" min="10" max="180" value="70" class="w-full px-2.5 py-1.5 border border-gridline rounded-lg bg-white font-bold">
+        </div>
+        <div>
+          <label class="font-bold text-forest block mb-1">1イニング得点上限（点）</label>
+          <input id="setting-max-runs" type="number" min="1" max="20" value="5" class="w-full px-2.5 py-1.5 border border-gridline rounded-lg bg-white font-bold">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeSettingsModal()" class="px-3 py-1.5 rounded-lg bg-gray-200 font-bold">閉じる</button>
+          <button onclick="saveSettings()" class="px-4 py-1.5 rounded-lg bg-forest text-white font-bold">設定を保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 経過時間編集モーダル -->
+  <div id="timer-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-paper rounded-2xl border-2 border-forest shadow-2xl w-full max-w-xs overflow-hidden">
+      <div class="bg-forest text-white px-4 py-2.5 flex items-center justify-between">
+        <h3 class="font-bold text-sm">⏱️ 経過時間の修正</h3>
+        <button onclick="closeTimerEditModal()" class="text-white hover:text-accent font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <p class="text-gray-600">設定した時間からカウントアップできます。</p>
+        <div class="flex items-center justify-center gap-2">
+          <div class="flex-1">
+            <label class="font-bold text-forest block mb-1 text-center">分</label>
+            <input id="edit-timer-min" type="number" min="0" max="999" value="0" class="w-full px-2 py-1.5 border border-gridline rounded-lg bg-white font-mono font-bold text-center text-base">
+          </div>
+          <span class="font-black text-lg pt-5">:</span>
+          <div class="flex-1">
+            <label class="font-bold text-forest block mb-1 text-center">秒</label>
+            <input id="edit-timer-sec" type="number" min="0" max="59" value="0" class="w-full px-2 py-1.5 border border-gridline rounded-lg bg-white font-mono font-bold text-center text-base">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeTimerEditModal()" class="px-3 py-1.5 rounded-lg bg-gray-200 font-bold">キャンセル</button>
+          <button onclick="saveTimerEdit(false)" class="px-3 py-1.5 rounded-lg bg-forest text-white font-bold hover:bg-forest-light">設定のみ</button>
+          <button onclick="saveTimerEdit(true)" class="px-3 py-1.5 rounded-lg bg-accent text-white font-bold hover:bg-orange-700">設定して開始</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- リセット確認モーダル -->
+  <div id="reset-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-paper rounded-2xl border-2 border-penred shadow-2xl w-full max-w-sm p-4 text-center space-y-3">
+      <div class="text-3xl">⚠️</div>
+      <h3 class="font-bold text-base text-ink">試合データをリセットしますか？</h3>
+      <p class="text-xs text-gray-600">記録したスコア・投球数・選手名がすべて初期状態に戻ります。</p>
+      <div class="flex justify-center gap-3 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-lg bg-gray-200 text-ink text-xs font-bold">キャンセル</button>
+        <button onclick="confirmReset()" class="px-4 py-2 rounded-lg bg-penred text-white text-xs font-bold">リセット実行</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 定数定義
+    // =========================================================================
+    const POSITIONS = [
+      { num: 1, short: '投', name: 'ピッチャー' },
+      { num: 2, short: '捕', name: 'キャッチャー' },
+      { num: 3, short: '一', name: 'ファースト' },
+      { num: 4, short: '二', name: 'セカンド' },
+      { num: 5, short: '三', name: 'サード' },
+      { num: 6, short: '遊', name: 'ショート' },
+      { num: 7, short: '左', name: 'レフト' },
+      { num: 8, short: '中', name: 'センター' },
+      { num: 9, short: '右', name: 'ライト' }
+    ];
+
+    const PLAYER_POS_OPTIONS = [
+      { val: '', label: '守備' },
+      { val: '1', label: '1(投)' },
+      { val: '2', label: '2(捕)' },
+      { val: '3', label: '3(一)' },
+      { val: '4', label: '4(二)' },
+      { val: '5', label: '5(三)' },
+      { val: '6', label: '6(遊)' },
+      { val: '7', label: '7(左)' },
+      { val: '8', label: '8(中)' },
+      { val: '9', label: '9(右)' },
+      { val: 'PH', label: 'PH(代打)' },
+      { val: 'PR', label: 'PR(代走)' }
+    ];
+
+    const PITCH_SYMBOLS = {
+      called: '○',
+      swing: '⊕',
+      foul: 'V',
+      ball: 'ー'
+    };
+
+    const STORAGE_KEY = 'yankees_baseball_scorebook_v1';
+    const MAX_PLAYERS_PER_ORDER = 4;
+
+    function createDefaultPlayerEntry(order, isStarter = true) {
+      return {
+        name: isStarter ? `${order}番 選手` : '',
+        number: '',
+        pos: '',
+        inning: isStarter ? '先発' : '2'
+      };
+    }
+
+    function createDefaultPlayersForTeam() {
+      return Array.from({ length: 9 }, (_, i) => [createDefaultPlayerEntry(i + 1, true)]);
+    }
+
+    function normalizePlayers(playersObj) {
+      const result = { top: createDefaultPlayersForTeam(), bottom: createDefaultPlayersForTeam() };
+      ['top', 'bottom'].forEach(side => {
+        const list = playersObj?.[side];
+        if (!Array.isArray(list)) return;
+        for (let i = 0; i < 9; i++) {
+          const item = list[i];
+          if (Array.isArray(item) && item.length > 0) {
+            result[side][i] = item.slice(0, MAX_PLAYERS_PER_ORDER).map((p, pIdx) => ({
+              name: typeof p?.name === 'string' ? p.name : (pIdx === 0 ? `${i + 1}番 選手` : ''),
+              number: typeof p?.number === 'string' ? p.number : '',
+              pos: typeof p?.pos === 'string' ? p.pos : '',
+              inning: typeof p?.inning === 'string' ? p.inning : (pIdx === 0 ? '先発' : '2')
+            }));
+          } else if (typeof item === 'string') {
+            result[side][i] = [{
+              name: item || `${i + 1}番 選手`,
+              number: '',
+              pos: '',
+              inning: '先発'
+            }];
+          }
+        }
+      });
+      return result;
+    }
+
+    // =========================================================================
+    // アプリ状態
+    // =========================================================================
+    let state = {
+      meta: {
+        tournament: '',
+        date: '',
+        stadium: '',
+        manager: '',
+        startTime: '',
+        endTime: '',
+        scorer: ''
+      },
+      topTeam: '対戦チーム',
+      bottomTeam: 'ヤンキース',
+      ourSide: 'bottom',
+      rules: { maxPitches: 60, maxTime: 70, maxRuns: 5 },
+      currentInning: 1,
+      currentHalf: 'top',
+      sheetView: 'top',
+      nextBatter: { top: 1, bottom: 1 },
+      players: {
+        top: createDefaultPlayersForTeam(),
+        bottom: createDefaultPlayersForTeam()
+      },
+      records: { top: {}, bottom: {} },
+      draftPitches: [],
+      elapsedSeconds: 0
+    };
+
+    let timerInterval = null;
+    let editingTarget = null;
+
+    // =========================================================================
+    // 初期化
+    // =========================================================================
+    function init() {
+      populatePositionSelects();
+      loadState();
+      renderAll();
+    }
+
+    function populatePositionSelects() {
+      const ids = ['hit-direction', 'error-fielder', 'grounder-from', 'grounder-to', 'fly-fielder'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = POSITIONS.map(p =>
+          `<option value="${p.num}">${p.num} ${p.short}（${p.name}）</option>`
+        ).join('');
+      });
+      document.getElementById('hit-direction').value = '8';
+      document.getElementById('error-fielder').value = '6';
+      document.getElementById('grounder-from').value = '6';
+      document.getElementById('grounder-to').value = '3';
+      document.getElementById('fly-fielder').value = '9';
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('youth_baseball_scorebook_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+          state.meta = {
+            tournament: parsed.meta?.tournament || '',
+            date: parsed.meta?.date || '',
+            stadium: parsed.meta?.stadium || '',
+            manager: parsed.meta?.manager || '',
+            startTime: parsed.meta?.startTime || '',
+            endTime: parsed.meta?.endTime || '',
+            scorer: parsed.meta?.scorer || ''
+          };
+          state.players = normalizePlayers(parsed.players);
+        }
+      } catch (e) {
+        console.warn('localStorage読み込み失敗', e);
+      }
+      document.getElementById('meta-tournament').value = state.meta.tournament;
+      document.getElementById('meta-date').value = state.meta.date;
+      document.getElementById('meta-stadium').value = state.meta.stadium;
+      document.getElementById('meta-manager').value = state.meta.manager;
+      document.getElementById('meta-start').value = state.meta.startTime;
+      document.getElementById('meta-end').value = state.meta.endTime;
+      document.getElementById('meta-scorer').value = state.meta.scorer;
+      document.getElementById('top-team-name').value = state.topTeam;
+      document.getElementById('bottom-team-name').value = state.bottomTeam;
+      const sideRadio = document.querySelector(`input[name="ourTeamSide"][value="${state.ourSide}"]`);
+      if (sideRadio) sideRadio.checked = true;
+      document.getElementById('select-inning').value = String(state.currentInning);
+      document.getElementById('select-half').value = state.currentHalf;
+      updateTimerDisplay();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage保存失敗', e);
+      }
+    }
+
+    function saveAndRender() {
+      const checked = document.querySelector('input[name="ourTeamSide"]:checked');
+      if (checked) state.ourSide = checked.value;
+      saveState();
+      renderAll();
+    }
+
+    function updateMeta() {
+      state.meta.tournament = document.getElementById('meta-tournament').value.trim();
+      state.meta.date = document.getElementById('meta-date').value.trim();
+      state.meta.stadium = document.getElementById('meta-stadium').value.trim();
+      state.meta.manager = document.getElementById('meta-manager').value.trim();
+      state.meta.startTime = document.getElementById('meta-start').value.trim();
+      state.meta.endTime = document.getElementById('meta-end').value.trim();
+      state.meta.scorer = document.getElementById('meta-scorer').value.trim();
+      saveState();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function switchTab(tab) {
+      const isRec = tab === 'record';
+      document.getElementById('view-record').classList.toggle('hidden', !isRec);
+      document.getElementById('view-reference').classList.toggle('hidden', isRec);
+      document.getElementById('tab-record').className = isRec
+        ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-forest shadow transition'
+        : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-forest-light text-white hover:bg-emerald-700 transition';
+      document.getElementById('tab-reference').className = !isRec
+        ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-forest shadow transition'
+        : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-forest-light text-white hover:bg-emerald-700 transition';
+    }
+
+    function updateTeamNames() {
+      state.topTeam = document.getElementById('top-team-name').value.trim() || '先攻チーム';
+      state.bottomTeam = document.getElementById('bottom-team-name').value.trim() || 'ヤンキース';
+      saveState();
+      renderAll();
+    }
+
+    function changeInningOrHalf() {
+      state.currentInning = parseInt(document.getElementById('select-inning').value, 10);
+      state.currentHalf = document.getElementById('select-half').value;
+      state.sheetView = state.currentHalf;
+      state.draftPitches = [];
+      saveState();
+      renderAll();
+    }
+
+    function setSheetView(half) {
+      state.sheetView = half;
+      renderScoreSheet();
+    }
+
+    function selectBatterOrderManually() {
+      state.nextBatter[state.currentHalf] = parseInt(document.getElementById('select-batter-order').value, 10);
+      renderFormHeader();
+    }
+
+    function goToNextHalfInning() {
+      if (state.currentHalf === 'top') {
+        state.currentHalf = 'bottom';
+      } else {
+        state.currentHalf = 'top';
+        if (state.currentInning < 7) state.currentInning++;
+      }
+      state.sheetView = state.currentHalf;
+      state.draftPitches = [];
+      document.getElementById('select-inning').value = String(state.currentInning);
+      document.getElementById('select-half').value = state.currentHalf;
+      saveState();
+      renderAll();
+      showToast(`${state.currentInning}回${state.currentHalf === 'top' ? '表' : '裏'}の攻撃に切り替えました`);
+    }
+
+    // ステップ1: ボールカウント
+    function addPitch(type) { state.draftPitches.push(type); renderPitchDraft(); }
+    function undoPitch() { state.draftPitches.pop(); renderPitchDraft(); }
+    function clearPitches() { state.draftPitches = []; renderPitchDraft(); }
+
+    /**
+     * 左欄（カウント欄）に描画する投球配列を返すヘルパー関数
+     * - 内部データ (rec.pitches) には全投球を保存したまま保持
+     * - 除外オプションON かつ 結果確定済みの場合は末尾の1球を除外して返す
+     */
+    function getDisplayPitches(rec) {
+      if (!rec || !Array.isArray(rec.pitches)) return [];
+      const exclude = rec.excludeLast !== false;
+      if (exclude && rec.result && rec.pitches.length > 0) {
+        return rec.pitches.slice(0, -1);
+      }
+      return rec.pitches;
+    }
+
+    function renderPitchDraft() {
+      const container = document.getElementById('pitch-history-badges');
+      const excludeEl = document.getElementById('opt-exclude-last');
+      const exclude = excludeEl ? excludeEl.checked : true;
+
+      if (state.draftPitches.length === 0) {
+        container.innerHTML = '<span class="text-[11px] text-gray-400">なし（初球打ちなど）</span>';
+      } else {
+        container.innerHTML = state.draftPitches.map((p, idx) => {
+          const isLastExcluded = exclude && idx === state.draftPitches.length - 1;
+          return `<span class="inline-flex items-center justify-center w-6 h-6 rounded font-black text-xs ${
+            isLastExcluded
+              ? 'bg-gray-300 text-gray-600 border border-dashed border-gray-500'
+              : 'bg-forest text-white'
+          }" title="${isLastExcluded ? '最終球（スコアシート左欄には書きません）' : ''}">${PITCH_SYMBOLS[p]}</span>`;
+        }).join('');
+      }
+      document.getElementById('preview-pitch-count').textContent = String(
+        state.draftPitches.length === 0 ? 1 : state.draftPitches.length
+      );
+    }
+
+    // ステップ2: 結果切替
+    function toggleResultCategory() {
+      const cat = document.querySelector('input[name="resultCategory"]:checked').value;
+      document.getElementById('result-onbase-panel').classList.toggle('hidden', cat !== 'onbase');
+      document.getElementById('result-out-panel').classList.toggle('hidden', cat !== 'out');
+      updateResultPreview();
+    }
+    function updateResultPreview() {
+      const onbaseType = document.querySelector('input[name="onbaseType"]:checked')?.value;
+      document.getElementById('hit-detail').classList.toggle('hidden', onbaseType !== 'hit');
+      document.getElementById('error-detail').classList.toggle('hidden', onbaseType !== 'error');
+      const outType = document.querySelector('input[name="outType"]:checked')?.value;
+      document.getElementById('grounder-detail').classList.toggle('hidden', outType !== 'grounder');
+      document.getElementById('fly-detail').classList.toggle('hidden', outType !== 'fly');
+    }
+
+    function getInningRecords(half, inning) {
+      const innObj = state.records[half]?.[inning] || {};
+      return Object.entries(innObj)
+        .map(([order, rec]) => ({ order: parseInt(order, 10), ...rec }))
+        .sort((a, b) => a.timestamp - b.timestamp);
+    }
+    function getCurrentOuts(half, inning) {
+      return getInningRecords(half, inning).filter(r => r.category === 'out').length;
+    }
+    function getActiveRunners(half, inning) {
+      const baseRank = (r) => r.advances?.third ? 3 : (r.advances?.second ? 2 : 1);
+      return getInningRecords(half, inning)
+        .filter(r => r.category === 'onbase' && !r.scored)
+        .sort((a, b) => baseRank(b) - baseRank(a) || a.timestamp - b.timestamp);
+    }
+
+    // 打席記録
+    function recordAtBat() {
+      const half = state.currentHalf;
+      const inn = state.currentInning;
+      const order = state.nextBatter[half];
+      const existingOuts = getCurrentOuts(half, inn);
+
+      const category = document.querySelector('input[name="resultCategory"]:checked').value;
+      let result = { type: '', code: '', label: '', hitDir: null, errorPos: null };
+      let outNumber = null;
+
+      if (category === 'onbase') {
+        const t = document.querySelector('input[name="onbaseType"]:checked').value;
+        if (t === 'hit') {
+          const dir = document.getElementById('hit-direction').value;
+          result = { type: 'hit', code: `ℓ/${dir}`, label: `${dir}ヒット`, hitDir: dir };
+        } else if (t === 'walk') {
+          result = { type: 'walk', code: 'ℓ B', label: '四球' };
+        } else if (t === 'hbp') {
+          result = { type: 'hbp', code: 'ℓ DB', label: '死球' };
+        } else if (t === 'error') {
+          const pos = document.getElementById('error-fielder').value;
+          result = { type: 'error', code: `ℓ ${pos}E`, label: `${pos}エラー`, errorPos: pos };
+        }
+      } else {
+        const t = document.querySelector('input[name="outType"]:checked').value;
+        outNumber = Math.min(existingOuts + 1, 3);
+        if (t === 'sk') result = { type: 'sk', code: 'SK', label: '空振り三振' };
+        else if (t === 'k') result = { type: 'k', code: 'K', label: '見逃し三振' };
+        else if (t === 'grounder') {
+          const f = document.getElementById('grounder-from').value;
+          const to = document.getElementById('grounder-to').value;
+          result = { type: 'grounder', code: `${f}-${to}`, label: `ゴロ(${f}-${to})` };
+        } else if (t === 'fly') {
+          const f = document.getElementById('fly-fielder').value;
+          result = { type: 'fly', code: `${f}⌒`, label: `フライ(${f})` };
+        }
+      }
+
+      if (!state.records[half][inn]) state.records[half][inn] = {};
+
+      let rbiCount = 0;
+      document.querySelectorAll('.runner-advance-row').forEach(row => {
+        const cb = row.querySelector('.runner-cb');
+        if (!cb || !cb.checked) return;
+        const rOrder = parseInt(row.dataset.order, 10);
+        const dest = row.querySelector('.runner-dest').value;
+        const reason = row.querySelector('.runner-reason').value;
+        const rec = state.records[half][inn][rOrder];
+        if (!rec) return;
+        if (!rec.advances) rec.advances = { second: '', third: '', home: '' };
+        if (dest === '2') {
+          rec.advances.second = reason;
+        } else if (dest === '3') {
+          rec.advances.third = reason;
+        } else if (dest === 'H') {
+          rec.advances.home = reason;
+          rec.scored = true;
+          if (reason === String(order)) rbiCount++;
+        }
+      });
+
+      const batterSlotEl = document.getElementById('select-batter-slot');
+      const batterSlot = batterSlotEl ? parseInt(batterSlotEl.value, 10) : 0;
+      const batterInfo = state.players[half]?.[order - 1]?.[batterSlot] || null;
+      const batterName = batterInfo?.name?.trim() || `${order}番 選手`;
+      const excludeLastEl = document.getElementById('opt-exclude-last');
+      const excludeLast = excludeLastEl ? excludeLastEl.checked : true;
+
+      // 内部データには入力した全投球をそのまま保存し、excludeLastフラグを持たせる
+      state.records[half][inn][order] = {
+        pitches: [...state.draftPitches],
+        excludeLast,
+        category,
+        result,
+        outNumber,
+        rbi: rbiCount,
+        batterSlot: isNaN(batterSlot) ? 0 : batterSlot,
+        batterName,
+        advances: { second: '', third: '', home: '' },
+        scored: false,
+        timestamp: Date.now()
+      };
+
+      state.nextBatter[half] = order >= 9 ? 1 : order + 1;
+      state.draftPitches = [];
+      state.sheetView = half;
+
+      saveState();
+      renderAll();
+      showToast(`${inn}回${half === 'top' ? '表' : '裏'} ${order}番を記録しました`);
+    }
+
+    // 全体描画
+    function renderAll() {
+      renderScoreboard();
+      renderFormHeader();
+      renderPitchDraft();
+      renderRunnersAdvanceList();
+      renderScoreSheet();
+      renderPitchCounters();
+      renderAlerts();
+    }
+
+    function renderFormHeader() {
+      const halfLabel = state.currentHalf === 'top' ? '表' : '裏';
+      const order = state.nextBatter[state.currentHalf];
+      document.getElementById('form-inning-label').textContent = `${state.currentInning}回${halfLabel}`;
+      document.getElementById('form-batter-label').textContent = `${order}番打者`;
+      document.getElementById('select-batter-order').value = String(order);
+
+      const slotSelect = document.getElementById('select-batter-slot');
+      const slots = state.players[state.currentHalf]?.[order - 1] || [createDefaultPlayerEntry(order, true)];
+      const activeIdx = Math.max(0, slots.length - 1);
+      slotSelect.innerHTML = slots.map((p, idx) => {
+        const displayName = p.name?.trim() || (idx === 0 ? `${order}番 選手` : `交代選手${idx}`);
+        const numText = p.number ? `#${p.number} ` : '';
+        const posText = p.pos ? `(${p.pos})` : '';
+        const tag = idx === 0 ? '先発' : `${p.inning}回〜`;
+        return `<option value="${idx}" ${idx === activeIdx ? 'selected' : ''}>${numText}${displayName}${posText} [${tag}]</option>`;
+      }).join('');
+
+      const outs = getCurrentOuts(state.currentHalf, state.currentInning);
+      document.getElementById('current-outs-dots').innerHTML = [1, 2, 3].map(n =>
+        `<span class="w-3.5 h-3.5 rounded-full border border-forest inline-block ${n <= outs ? 'bg-penred border-penred' : 'bg-white'}"></span>`
+      ).join('');
+      document.getElementById('current-outs-text').textContent = outs >= 3 ? '3アウト(//)' : `${outs}アウト`;
+      document.getElementById('three-outs-banner').classList.toggle('hidden', outs < 3);
+    }
+
+    function renderRunnersAdvanceList() {
+      const container = document.getElementById('runners-advance-list');
+      const runners = getActiveRunners(state.currentHalf, state.currentInning);
+      const currentBatterOrder = state.nextBatter[state.currentHalf];
+
+      if (runners.length === 0) {
+        container.innerHTML = '<p class="text-gray-400 text-center py-2 bg-cream/60 rounded-lg">現在、塁上にランナーはいません</p>';
+        return;
+      }
+
+      container.innerHTML = runners.map(r => {
+        const baseRank = r.advances?.third ? 3 : (r.advances?.second ? 2 : 1);
+        const currentBase = baseRank === 3 ? '3塁' : (baseRank === 2 ? '2塁' : '1塁');
+        const destOptions = [
+          baseRank < 2 ? `<option value="2" ${baseRank === 1 ? 'selected' : ''}>2塁へ</option>` : '',
+          baseRank < 3 ? `<option value="3" ${baseRank === 2 ? 'selected' : ''}>3塁へ</option>` : '',
+          `<option value="H" ${baseRank === 3 ? 'selected' : ''}>本塁(得点!)</option>`
+        ].join('');
+
+        return `
+          <div class="runner-advance-row flex flex-wrap items-center gap-2 bg-cream p-2 rounded-lg border border-gridline" data-order="${r.order}">
+            <label class="inline-flex items-center gap-1.5 font-bold text-forest cursor-pointer">
+              <input type="checkbox" class="runner-cb w-4 h-4 accent-accent">
+              <span>${r.order}番 (${currentBase})</span>
+            </label>
+            <span class="text-gray-400">→</span>
+            <select class="runner-dest border border-gridline rounded px-1.5 py-1 bg-white font-bold">
+              ${destOptions}
+            </select>
+            <select class="runner-reason border border-gridline rounded px-1.5 py-1 bg-white font-bold">
+              <option value="${currentBatterOrder}">${currentBatterOrder} (${currentBatterOrder}番打者)</option>
+              <option value="S">S (盗塁)</option>
+              <option value="PB">PB (パスボール)</option>
+            </select>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function computeTeamStats(half) {
+      const inningRuns = [];
+      let totalRuns = 0, totalHits = 0, totalErrorsAgainst = 0;
+      for (let i = 1; i <= 7; i++) {
+        const recs = Object.values(state.records[half]?.[i] || {});
+        const runs = recs.filter(r => r.scored).length;
+        inningRuns.push(runs);
+        totalRuns += runs;
+        totalHits += recs.filter(r => r.result?.type === 'hit').length;
+      }
+      const oppHalf = half === 'top' ? 'bottom' : 'top';
+      for (let i = 1; i <= 7; i++) {
+        const recs = Object.values(state.records[oppHalf]?.[i] || {});
+        totalErrorsAgainst += recs.filter(r => r.result?.type === 'error').length;
+      }
+      return { inningRuns, totalRuns, totalHits, totalErrors: totalErrorsAgainst };
+    }
+
+    function renderScoreboard() {
+      const topStats = computeTeamStats('top');
+      const botStats = computeTeamStats('bottom');
+      const buildRow = (label, sideBadge, stats, isTop) => {
+        const tds = stats.inningRuns.map((r, idx) => {
+          const isCurrent = state.currentInning === idx + 1 && ((isTop && state.currentHalf === 'top') || (!isTop && state.currentHalf === 'bottom'));
+          return `<td class="border border-gridline py-2 px-1 ${isCurrent ? 'bg-accent-soft text-accent font-black' : 'bg-white'}">${r > 0 ? r : (idx + 1 <= state.currentInning ? r : '')}</td>`;
+        }).join('');
+        return `
+          <tr>
+            <td class="border border-gridline py-2 px-2 text-left bg-cream font-bold whitespace-nowrap">
+              <span class="text-[10px] px-1.5 py-0.5 rounded text-white mr-1 ${isTop ? 'bg-forest' : 'bg-accent'}">${sideBadge}</span>
+              ${label}
+            </td>
+            ${tds}
+            <td class="border border-gridline py-2 px-2 bg-emerald-50 text-forest font-black text-base">${stats.totalRuns}</td>
+            <td class="border border-gridline py-2 px-2 bg-white">${stats.totalHits}</td>
+            <td class="border border-gridline py-2 px-2 bg-white">${stats.totalErrors}</td>
+          </tr>
+        `;
+      };
+      document.getElementById('scoreboard-body').innerHTML = buildRow(state.topTeam, '先', topStats, true) + buildRow(state.bottomTeam, '後', botStats, false);
+    }
+
+    function buildScoreCellSVG(rec, svgClass = 'w-full h-full') {
+      if (!rec) {
+        return `<svg viewBox="0 0 112 86" class="${svgClass}">
+          <line x1="20" y1="0" x2="20" y2="86" stroke="#1E3F2B" stroke-width="0.9" opacity="0.35"/>
+          <polygon points="66,4 108,43 66,82 24,43" fill="none" stroke="#1E3F2B" stroke-width="0.9" opacity="0.3"/>
+        </svg>`;
+      }
+
+      const displayPitches = getDisplayPitches(rec);
+      const pitchTexts = displayPitches.map((p, idx) =>
+        `<text x="10" y="${13 + idx * 13}" font-size="11" font-weight="700" text-anchor="middle" fill="#1E3F2B">${PITCH_SYMBOLS[p] || ''}</text>`
+      ).join('');
+
+      const subBadge = (rec.batterSlot && rec.batterSlot > 0)
+        ? `<text x="66" y="13" font-size="8.5" font-weight="800" text-anchor="middle" fill="#D97706">代${rec.batterSlot}</text>`
+        : '';
+
+      let brHtml = '';
+      if (rec.result) {
+        if (rec.result.type === 'hit') {
+          brHtml = `<text x="80" y="79" font-size="14" font-weight="900" fill="#1E3F2B">ℓ</text>
+                    <line x1="88" y1="81" x2="96" y2="66" stroke="#C82829" stroke-width="2.5" class="print-red-stroke" style="stroke:#C82829 !important;"/>
+                    <text x="98" y="79" font-size="14" font-weight="900" fill="#1E3F2B">${rec.result.hitDir}</text>`;
+        } else if (rec.result.type === 'walk' || rec.result.type === 'hbp') {
+          brHtml = `<text x="108" y="79" font-size="13" font-weight="900" text-anchor="end" fill="#1E5AA8" class="print-blue-fill" style="fill:#1E5AA8 !important;">${rec.result.code}</text>`;
+        } else if (rec.result.type === 'fly') {
+          const num = rec.result.code.replace('⌒', '');
+          brHtml = `<path d="M92,65 Q99,58 106,65" fill="none" stroke="#D97706" stroke-width="2" style="stroke:#D97706 !important;"/>
+                    <text x="99" y="79" font-size="14" font-weight="900" text-anchor="middle" fill="#1E3F2B">${num}</text>`;
+        } else {
+          brHtml = `<text x="108" y="79" font-size="13" font-weight="900" text-anchor="end" fill="#1E3F2B">${rec.result.code}</text>`;
+        }
+      }
+
+      let centerHtml = '';
+      if (rec.scored) {
+        centerHtml = `<circle cx="66" cy="43" r="11" fill="none" stroke="#C82829" stroke-width="2.8" class="print-red-stroke" style="stroke:#C82829 !important;"/>`;
+      } else if (rec.category === 'out' && rec.outNumber) {
+        const roman = rec.outNumber === 1 ? 'I' : (rec.outNumber === 2 ? 'II' : 'III');
+        centerHtml = `<text x="66" y="48" font-size="16" font-weight="900" text-anchor="middle" fill="#1E3F2B">${roman}</text>`;
+        if (rec.outNumber === 3) {
+          centerHtml += `<line x1="92" y1="84" x2="106" y2="62" stroke="#1E3F2B" stroke-width="1.8" opacity="0.5"/>
+                         <line x1="97" y1="84" x2="111" y2="62" stroke="#1E3F2B" stroke-width="1.8" opacity="0.5"/>`;
+        }
+      }
+
+      const adv2 = rec.advances?.second ? `<text x="107" y="16" font-size="12" font-weight="900" text-anchor="end" fill="#1E3F2B">${rec.advances.second}</text>` : '';
+      const adv3 = rec.advances?.third ? `<text x="25" y="16" font-size="12" font-weight="900" text-anchor="start" fill="#1E3F2B">${rec.advances.third}</text>` : '';
+      const advH = rec.advances?.home ? `<text x="25" y="79" font-size="12" font-weight="900" text-anchor="start" fill="#1E3F2B">${rec.advances.home}</text>` : '';
+
+      return `
+        <svg viewBox="0 0 112 86" class="${svgClass}">
+          <rect x="0" y="0" width="20" height="86" fill="#F3ECE0"/>
+          <line x1="20" y1="0" x2="20" y2="86" stroke="#1E3F2B" stroke-width="1.2"/>
+          <polygon points="66,4 108,43 66,82 24,43" fill="#F7F3EA" stroke="#1E3F2B" stroke-width="1.1"/>
+          ${pitchTexts}
+          ${subBadge}
+          ${centerHtml}
+          ${brHtml}
+          ${adv2}
+          ${adv3}
+          ${advH}
+        </svg>
+      `;
+    }
+
+    function renderScoreSheet() {
+      const half = state.sheetView;
+      const body = document.getElementById('scoresheet-body');
+      let html = '';
+
+      for (let order = 1; order <= 9; order++) {
+        const entries = state.players[half][order - 1] || [createDefaultPlayerEntry(order, true)];
+        const canAdd = entries.length < MAX_PLAYERS_PER_ORDER;
+
+        const rowsHtml = entries.map((p, sIdx) => {
+          const posOptions = PLAYER_POS_OPTIONS.map(opt =>
+            `<option value="${opt.val}" ${p.pos === opt.val ? 'selected' : ''}>${opt.label}</option>`
+          ).join('');
+          const inningOptions = sIdx === 0
+            ? `<option value="先発" selected>先発</option>`
+            : [1, 2, 3, 4, 5, 6, 7].map(i =>
+                `<option value="${i}" ${String(p.inning) === String(i) ? 'selected' : ''}>${i}回</option>`
+              ).join('');
+          const deleteBtn = sIdx > 0
+            ? `<button type="button" onclick="removePlayerRow('${half}', ${order - 1}, ${sIdx})" class="text-penred hover:bg-red-100 rounded px-1 text-[11px] font-bold leading-none" title="この交代行を削除">×</button>`
+            : `<span class="w-4 inline-block"></span>`;
+          const rowBadge = sIdx === 0
+            ? `<span class="text-[11px] font-black text-forest w-4 shrink-0 text-center">${order}</span>`
+            : `<span class="text-[9px] font-bold text-accent w-4 shrink-0 text-center">代${sIdx}</span>`;
+
+          return `
+            <div class="player-sub-row">
+              ${rowBadge}
+              <input type="text" value="${(p.name || '').replace(/"/g, '&quot;')}" placeholder="${sIdx === 0 ? '選手名' : '交代選手名'}"
+                onchange="updatePlayerField('${half}', ${order - 1}, ${sIdx}, 'name', this.value)"
+                class="flex-1 min-w-[70px] text-[11px] font-bold bg-white/80 border border-transparent hover:border-gridline focus:border-accent focus:outline-none rounded px-1 py-0.5">
+              <input type="text" value="${(p.number || '').replace(/"/g, '&quot;')}" placeholder="#" maxlength="3"
+                onchange="updatePlayerField('${half}', ${order - 1}, ${sIdx}, 'number', this.value)"
+                class="w-7 text-[10px] font-bold text-center bg-white/80 border border-gridline/70 rounded px-0.5 py-0.5 focus:border-accent focus:outline-none" title="背番号">
+              <select onchange="updatePlayerField('${half}', ${order - 1}, ${sIdx}, 'pos', this.value)"
+                class="w-[56px] text-[10px] font-bold bg-white border border-gridline/70 rounded px-0.5 py-0.5 focus:border-accent focus:outline-none" title="守備位置">
+                ${posOptions}
+              </select>
+              <select onchange="updatePlayerField('${half}', ${order - 1}, ${sIdx}, 'inning', this.value)" ${sIdx === 0 ? 'disabled' : ''}
+                class="w-[42px] text-[10px] font-bold bg-white border border-gridline/70 rounded px-0.5 py-0.5 ${sIdx === 0 ? 'opacity-70' : ''}" title="交代回">
+                ${inningOptions}
+              </select>
+              ${deleteBtn}
+            </div>
+          `;
+        }).join('');
+
+        const addBtnHtml = `
+          <div class="pt-1.5 flex items-center justify-end">
+            ${canAdd
+              ? `<button type="button" onclick="addPlayerRow('${half}', ${order - 1})"
+                   class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-md border border-accent bg-accent-soft text-orange-900 hover:bg-accent hover:text-white shadow-sm transition cursor-pointer">
+                   ＋ 交代選手を追加 (${entries.length}/${MAX_PLAYERS_PER_ORDER})
+                 </button>`
+              : `<span class="inline-flex items-center text-[11px] font-bold px-2.5 py-1 rounded-md border border-gridline bg-gray-200 text-gray-600">
+                   最大4名登録済
+                 </span>`
+            }
+          </div>
+        `;
+
+        html += `<tr>
+          <th class="sticky left-0 z-10 bg-cream border border-forest px-1.5 py-1 text-left align-top player-col">
+            ${rowsHtml}
+            ${addBtnHtml}
+          </th>`;
+
+        for (let inn = 1; inn <= 7; inn++) {
+          const rec = state.records[half]?.[inn]?.[order] || null;
+          const isActive = state.currentHalf === half && state.currentInning === inn && state.nextBatter[half] === order;
+          html += `<td class="score-cell align-middle ${isActive ? 'active-cell' : ''}" onclick="openEditModal('${half}', ${inn}, ${order})">
+            ${buildScoreCellSVG(rec)}
+          </td>`;
+        }
+        html += `</tr>`;
+      }
+      body.innerHTML = html;
+
+      document.getElementById('sheet-btn-top').className = half === 'top'
+        ? 'px-2.5 py-1 font-bold bg-forest text-white'
+        : 'px-2.5 py-1 font-bold bg-white text-forest hover:bg-cream';
+      document.getElementById('sheet-btn-bottom').className = half === 'bottom'
+        ? 'px-2.5 py-1 font-bold bg-forest text-white'
+        : 'px-2.5 py-1 font-bold bg-white text-forest hover:bg-cream';
+    }
+
+    function updatePlayerField(half, orderIdx, slotIdx, field, val) {
+      if (!state.players[half]?.[orderIdx]?.[slotIdx]) return;
+      state.players[half][orderIdx][slotIdx][field] = val.trim();
+      saveState();
+      renderFormHeader();
+    }
+
+    function addPlayerRow(half, orderIdx) {
+      const list = state.players[half][orderIdx];
+      if (!list || list.length >= MAX_PLAYERS_PER_ORDER) return;
+      const newEntry = createDefaultPlayerEntry(orderIdx + 1, false);
+      newEntry.inning = String(state.currentInning);
+      list.push(newEntry);
+      saveState();
+      renderScoreSheet();
+      renderFormHeader();
+      showToast(`${orderIdx + 1}番の交代選手欄（${list.length}行目）を追加しました`);
+    }
+
+    function removePlayerRow(half, orderIdx, slotIdx) {
+      const list = state.players[half][orderIdx];
+      if (!list || list.length <= 1 || slotIdx === 0) return;
+      list.splice(slotIdx, 1);
+      saveState();
+      renderScoreSheet();
+      renderFormHeader();
+      showToast(`${orderIdx + 1}番の交代行を削除しました`);
+    }
+
+    function calcPitchData(attackHalf) {
+      const perInning = [];
+      let sum = 0;
+      const cum = [];
+      for (let i = 1; i <= 9; i++) {
+        const recs = Object.values(state.records[attackHalf]?.[i] || {});
+        // 「表示カウント記号の数 + 1球」で計算し、実投球数と一致させる
+        const cnt = recs.reduce((acc, r) => acc + (getDisplayPitches(r).length + 1), 0);
+        perInning.push(cnt);
+        sum += cnt;
+        cum.push(sum);
+      }
+      return { perInning, cum, sum };
+    }
+
+    function renderPitchCounters() {
+      document.getElementById('pitch-label-top-team').textContent = state.topTeam;
+      document.getElementById('pitch-label-bottom-team').textContent = state.bottomTeam;
+      document.getElementById('rule-pitch-label').textContent = state.rules.maxPitches;
+      document.getElementById('rule-time-label').textContent = state.rules.maxTime;
+
+      const topPitch = calcPitchData('bottom');
+      const botPitch = calcPitchData('top');
+
+      const fillTable = (tbodyId, badgeId, data, baseColor) => {
+        document.getElementById(tbodyId).innerHTML = `
+          <tr class="bg-white">
+            <td class="border border-gridline py-0.5 px-1 text-left font-bold">球数</td>
+            ${data.perInning.slice(0, 7).map(v => `<td class="border border-gridline py-0.5 px-1">${v || ''}</td>`).join('')}
+          </tr>
+          <tr class="bg-cream font-bold">
+            <td class="border border-gridline py-0.5 px-1 text-left">合計</td>
+            ${data.cum.slice(0, 7).map((v, idx) => `<td class="border border-gridline py-0.5 px-1">${data.perInning[idx] > 0 ? v : ''}</td>`).join('')}
+          </tr>
+        `;
+        const badge = document.getElementById(badgeId);
+        badge.textContent = `合計 ${data.sum}球`;
+        if (data.sum >= state.rules.maxPitches) {
+          badge.className = 'text-xs font-black px-2 py-0.5 rounded-full bg-penred text-white animate-pulse';
+        } else if (data.sum >= state.rules.maxPitches - 10) {
+          badge.className = 'text-xs font-black px-2 py-0.5 rounded-full bg-orange-500 text-white';
+        } else {
+          badge.className = `text-xs font-black px-2 py-0.5 rounded-full ${baseColor} text-white`;
+        }
+      };
+
+      fillTable('pitch-table-top', 'pitch-total-badge-top', topPitch, 'bg-forest');
+      fillTable('pitch-table-bottom', 'pitch-total-badge-bottom', botPitch, 'bg-accent');
+    }
+
+    function renderAlerts() {
+      const container = document.getElementById('rule-alerts');
+      const alerts = [];
+      ['top', 'bottom'].forEach(h => {
+        for (let i = 1; i <= 7; i++) {
+          const runs = Object.values(state.records[h]?.[i] || {}).filter(r => r.scored).length;
+          if (runs >= state.rules.maxRuns) {
+            alerts.push(`<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-penred border border-red-300">⚠️ ${i}回${h === 'top' ? '表' : '裏'}：得点上限(${state.rules.maxRuns}点)に到達！</span>`);
+          }
+        }
+      });
+      if (state.elapsedSeconds >= state.rules.maxTime * 60) {
+        alerts.push(`<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-penred border border-red-300">⚠️ 試合時間の目安(${state.rules.maxTime}分)を経過しています</span>`);
+      }
+      container.innerHTML = alerts.join('');
+    }
+
+    // =========================================================================
+    // 実物スコアブック風 PDF印刷生成（A4横・2ページ見開き）
+    // =========================================================================
+    function printScorebook() {
+      renderPrintPages();
+      window.print();
+    }
+
+    function aggregatePlayerBatting(side) {
+      const rows = [];
+      for (let order = 1; order <= 9; order++) {
+        const slots = state.players[side][order - 1] || [createDefaultPlayerEntry(order, true)];
+        slots.forEach((p, sIdx) => {
+          const st = {
+            order, sIdx, number: p.number || '', name: p.name || (sIdx === 0 ? `${order}番 選手` : ''),
+            pa: 0, ab: 0, hit: 0, double: 0, triple: 0, hr: 0, bb: 0, hbp: 0,
+            runs: 0, rbi: 0, sb: 0, cs: 0, so: 0, sh: 0, sf: 0, lob: 0, err: 0, dp: 0, a: 0, po: 0
+          };
+          for (let inn = 1; inn <= 7; inn++) {
+            const rec = state.records[side]?.[inn]?.[order];
+            if (!rec) continue;
+            if ((rec.batterSlot || 0) !== sIdx) continue;
+            st.pa++;
+            const rt = rec.result?.type;
+            if (rt === 'hit') { st.ab++; st.hit++; }
+            else if (rt === 'walk') { st.bb++; }
+            else if (rt === 'hbp') { st.hbp++; }
+            else if (rt === 'error') { st.ab++; }
+            else if (rt === 'sk' || rt === 'k') { st.ab++; st.so++; }
+            else if (rt === 'grounder' || rt === 'fly') { st.ab++; }
+            if (rec.scored) st.runs++;
+            if (rec.rbi) st.rbi += rec.rbi;
+            if (rec.advances?.second === 'S') st.sb++;
+            if (rec.advances?.third === 'S') st.sb++;
+            if (rec.advances?.home === 'S') st.sb++;
+          }
+          if (sIdx === 0 || st.name || st.pa > 0) rows.push(st);
+        });
+      }
+      return rows;
+    }
+
+    function renderPrintPages() {
+      const topStats = computeTeamStats('top');
+      const botStats = computeTeamStats('bottom');
+      const ourSide = state.ourSide || 'bottom';
+      const oppSide = ourSide === 'bottom' ? 'top' : 'bottom';
+      const ourTeamName = ourSide === 'bottom' ? state.bottomTeam : state.topTeam;
+      const oppTeamName = oppSide === 'bottom' ? state.bottomTeam : state.topTeam;
+      const ourPitch = calcPitchData(oppSide);
+      const oppPitch = calcPitchData(ourSide);
+
+      // --- 1ページ目（左ページ）：個人成績・投手成績・試合分析 ---
+      const ourBattingRows = aggregatePlayerBatting(ourSide).slice(0, 14);
+      const emptyBattingCount = Math.max(0, 14 - ourBattingRows.length);
+
+      const battingTrs = ourBattingRows.map(r => `
+        <tr style="height:18px; text-align:center;">
+          <td>${r.number}</td>
+          <td style="text-align:left; padding-left:4px; font-weight:700;">${r.name}</td>
+          <td>${r.pa || ''}</td><td>${r.ab || ''}</td>
+          <td>${r.hit || ''}</td><td></td><td></td><td></td>
+          <td>${r.bb || ''}</td><td>${r.hbp || ''}</td>
+          <td>${r.runs || ''}</td><td>${r.rbi || ''}</td>
+          <td>${r.sb || ''}</td><td></td>
+          <td>${r.so || ''}</td><td></td><td></td><td></td>
+          <td></td><td></td><td></td><td></td>
+        </tr>
+      `).join('') + Array.from({ length: emptyBattingCount }).map(() => `
+        <tr style="height:18px;">${'<td></td>'.repeat(22)}</tr>
+      `).join('');
+
+      const buildPitchRowBlock = (label, pitchData) => `
+        <tr>
+          <td class="pb-sub-bg" rowspan="2" style="width:42px; text-align:center;">${label}</td>
+          <td colspan="4" style="height:18px;"></td>
+          <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+        </tr>
+        <tr style="text-align:center; font-size:6.5pt;">
+          <td class="pb-gray-bg" style="width:52px;">各回球数</td>
+          ${pitchData ? pitchData.perInning.slice(0, 10).map(v => `<td>${v || ''}</td>`).join('') : '<td></td>'.repeat(10)}
+          <td class="pb-sub-bg">計</td>
+          <td style="font-weight:700;">${pitchData ? pitchData.sum : ''}</td>
+          <td colspan="3"></td>
+        </tr>
+      `;
+
+      document.getElementById('print-page-1').innerHTML = `
+        <div style="font-size:10pt; font-weight:900; color:#1E3F2B; margin-bottom:4px; display:flex; justify-content:space-between;">
+          <span>${ourTeamName}｜打撃成績・投手成績・試合分析（左ページ）</span>
+          <span style="font-size:8pt; font-weight:700;">大会名：${state.meta.tournament || '     '} ／ ${state.meta.date || '  年 月 日'}</span>
+        </div>
+
+        <table class="pb-table" style="margin-bottom:6px;">
+          <thead>
+            <tr class="pb-header-bg">
+              <th rowspan="2" style="width:28px;">背<br>番<br>号</th>
+              <th rowspan="2" style="width:120px;">選手名 (Match Data)</th>
+              <th rowspan="2" style="width:22px;">打<br>席<br>数</th>
+              <th rowspan="2" style="width:22px;">打<br>数</th>
+              <th colspan="4">安 打</th>
+              <th rowspan="2" style="width:20px;">四<br>球</th>
+              <th rowspan="2" style="width:20px;">死<br>球</th>
+              <th rowspan="2" style="width:20px;">得<br>点</th>
+              <th rowspan="2" style="width:20px;">打<br>点</th>
+              <th rowspan="2" style="width:20px;">盗<br>塁</th>
+              <th rowspan="2" style="width:20px;">盗<br>塁<br>刺</th>
+              <th rowspan="2" style="width:20px;">三<br>振</th>
+              <th rowspan="2" style="width:20px;">犠<br>打</th>
+              <th rowspan="2" style="width:20px;">犠<br>飛</th>
+              <th rowspan="2" style="width:20px;">残<br>塁</th>
+              <th rowspan="2" style="width:20px;">失<br>策</th>
+              <th rowspan="2" style="width:20px;">併<br>殺</th>
+              <th rowspan="2" style="width:20px;">補<br>殺</th>
+              <th rowspan="2" style="width:20px;">刺<br>殺</th>
+            </tr>
+            <tr class="pb-sub-bg">
+              <th style="width:20px;">単<br>打</th>
+              <th style="width:20px;">二<br>塁</th>
+              <th style="width:20px;">三<br>塁</th>
+              <th style="width:20px;">本<br>塁</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${battingTrs}
+          </tbody>
+        </table>
+
+        <table class="pb-table" style="margin-bottom:6px;">
+          <thead>
+            <tr class="pb-header-bg">
+              <th style="width:42px;">投手</th>
+              <th colspan="4" style="width:140px;">投 手 名（${ourTeamName}）</th>
+              <th>打者</th><th>安打</th><th>本塁</th><th>犠打</th><th>犠飛</th><th>三振</th><th>四球</th><th>死球</th><th>暴投</th><th>ボーク</th><th>失点</th><th>自責</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${buildPitchRowBlock('先発', ourPitch)}
+            ${buildPitchRowBlock('2番手', null)}
+            ${buildPitchRowBlock('3番手', null)}
+            ${buildPitchRowBlock('4番手', null)}
+          </tbody>
+        </table>
+
+        <table class="pb-table" style="margin-bottom:6px;">
+          <thead>
+            <tr class="pb-sub-bg">
+              <th style="width:120px;">対戦チーム投手名（${oppTeamName}）</th>
+              <th style="width:42px;">回/3</th>
+              <th>1回</th><th>2回</th><th>3回</th><th>4回</th><th>5回</th><th>6回</th><th>7回</th><th>8回</th><th>9回</th><th>10回</th>
+              <th style="width:42px;">合計</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="height:20px; text-align:center;">
+              <td style="text-align:left;">先発</td><td></td>
+              ${oppPitch.perInning.slice(0, 10).map(v => `<td>${v || ''}</td>`).join('')}
+              <td style="font-weight:700;">${oppPitch.sum}</td>
+            </tr>
+            <tr style="height:20px;"><td style="text-align:left;">2番手</td>${'<td></td>'.repeat(12)}</tr>
+          </tbody>
+        </table>
+
+        <table class="pb-table">
+          <tr>
+            <th class="pb-sub-bg" style="width:50%; text-align:left; padding:3px 6px;">試合分析（${ourTeamName}） ／ スコアラー：${state.meta.scorer || ''}</th>
+            <th class="pb-sub-bg" style="width:50%; text-align:left; padding:3px 6px;">対戦チーム分析（${oppTeamName}）</th>
+          </tr>
+          <tr style="height:48px;">
+            <td style="vertical-align:top; padding:4px 6px; font-size:7pt;">
+              投球数上限：${state.rules.maxPitches}球 ／ 1イニング得点上限：${state.rules.maxRuns}点 ／ 試合時間目安：${state.rules.maxTime}分
+            </td>
+            <td></td>
+          </tr>
+        </table>
+
+        <!-- 1ページ目下部へ移動：ランニングスコア（得点表） -->
+        <table class="pb-table" style="margin-top:6px;">
+          <tr class="pb-sub-bg" style="text-align:center;">
+            <td style="width:182px;">チーム名</td>
+            <td style="width:26px;">1</td><td style="width:26px;">2</td><td style="width:26px;">3</td><td style="width:26px;">4</td><td style="width:26px;">5</td>
+            <td style="width:26px;">6</td><td style="width:26px;">7</td><td style="width:26px;">8</td><td style="width:26px;">9</td><td style="width:26px;">10</td>
+            <td style="width:36px;">Total</td>
+            <td>開始：${state.meta.startTime || ' : '} ／ 終了：${state.meta.endTime || ' : '}</td>
+          </tr>
+          <tr style="height:18px; text-align:center; font-weight:700;">
+            <td style="text-align:left; padding-left:4px;"><span style="font-size:6pt; background:#1E3F2B; color:#fff; padding:0 3px; border-radius:2px; margin-right:3px;">先</span>${state.topTeam}</td>
+            ${topStats.inningRuns.map(r => `<td>${r}</td>`).join('')}<td></td><td></td><td></td>
+            <td class="pb-gray-bg" style="font-size:9pt;">${topStats.totalRuns}</td>
+            <td style="font-size:6.5pt;">安打:${topStats.totalHits} / 失策:${topStats.totalErrors}</td>
+          </tr>
+          <tr style="height:18px; text-align:center; font-weight:700;">
+            <td style="text-align:left; padding-left:4px;"><span style="font-size:6pt; background:#D97706; color:#fff; padding:0 3px; border-radius:2px; margin-right:3px;">後</span>${state.bottomTeam}</td>
+            ${botStats.inningRuns.map(r => `<td>${r}</td>`).join('')}<td></td><td></td><td></td>
+            <td class="pb-gray-bg" style="font-size:9pt;">${botStats.totalRuns}</td>
+            <td style="font-size:6.5pt;">安打:${botStats.totalHits} / 失策:${botStats.totalErrors}</td>
+          </tr>
+        </table>
+      `;
+
+      // --- 2ページ目（右ページ）：実物見開きスコアシート ---
+      const buildPrintTeamBlock = (side, teamTitle) => {
+        let rowsHtml = '';
+        for (let order = 1; order <= 9; order++) {
+          const entries = state.players[side][order - 1] || [createDefaultPlayerEntry(order, true)];
+          const posText = entries.map((p, i) => p.pos ? (i === 0 ? p.pos : `${p.pos}`) : '').filter(Boolean).join('<br>');
+          const namesHtml = entries.map((p, i) => {
+            const subTag = i > 0 ? `(${p.inning}回)` : '';
+            return `<div style="font-size:6.5pt; line-height:1.1; border-bottom:${i < entries.length - 1 ? '0.4px dashed #bbb' : 'none'};">${p.name || ''}${subTag}</div>`;
+          }).join('');
+          const numsHtml = entries.map(p => `<div style="font-size:6.2pt; line-height:1.1;">${p.number || ''}</div>`).join('');
+
+          rowsHtml += `<tr style="height:36px;">
+            <td style="text-align:center; font-weight:700; width:24px;">${posText}</td>
+            <td style="text-align:center; font-weight:900; width:18px;" class="pb-gray-bg">${order}</td>
+            <td style="width:118px; vertical-align:top; padding:1px 3px;">${namesHtml}</td>
+            <td style="width:22px; text-align:center; vertical-align:top;">${numsHtml}</td>
+            ${[1,2,3,4,5,6,7,8,9].map(inn => {
+              const rec = state.records[side]?.[inn]?.[order] || null;
+              return `<td style="padding:0;">${buildScoreCellSVG(rec, 'pb-cell-svg')}</td>`;
+            }).join('')}
+          </tr>`;
+        }
+        return `
+          <table class="pb-table">
+            <thead>
+              <tr class="pb-header-bg">
+                <th style="width:24px;">守備</th>
+                <th style="width:18px;">打</th>
+                <th style="width:118px;">選手名（${teamTitle}）</th>
+                <th style="width:22px;">背</th>
+                <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+      };
+
+      document.getElementById('print-page-2').innerHTML = `
+        <table class="pb-table" style="margin-bottom:3px;">
+          <tr>
+            <td class="pb-sub-bg" style="width:52px; text-align:center;">大会名</td>
+            <td style="width:200px; font-weight:700;">${state.meta.tournament || ''}</td>
+            <td class="pb-sub-bg" style="width:44px; text-align:center;">試合日</td>
+            <td style="width:96px; text-align:center;">${state.meta.date || ''}</td>
+            <td class="pb-sub-bg" style="width:44px; text-align:center;">球場名</td>
+            <td style="width:130px;">${state.meta.stadium || ''}</td>
+            <td class="pb-sub-bg" style="width:44px; text-align:center;">監督名</td>
+            <td>${state.meta.manager || ''}</td>
+          </tr>
+        </table>
+
+        <!-- 上半分：先攻チーム -->
+        ${buildPrintTeamBlock('top', `先攻：${state.topTeam}`)}
+
+        <div style="height:6px;"></div>
+
+        <!-- 下半分：後攻チーム（ヤンキース） -->
+        ${buildPrintTeamBlock('bottom', `後攻：${state.bottomTeam}`)}
+      `;
+    }
+
+    // =========================================================================
+    // マス目編集モーダル・例題・タイマー・設定・リセット
+    // =========================================================================
+    function openEditModal(half, inn, order) {
+      const rec = state.records[half]?.[inn]?.[order];
+      if (!rec) {
+        state.currentHalf = half;
+        state.currentInning = inn;
+        state.nextBatter[half] = order;
+        document.getElementById('select-inning').value = String(inn);
+        document.getElementById('select-half').value = half;
+        renderAll();
+        showToast(`${inn}回${half === 'top' ? '表' : '裏'} ${order}番を入力対象にしました`);
+        return;
+      }
+      editingTarget = { half, inn, order };
+      document.getElementById('edit-modal-title').textContent = `${inn}回${half === 'top' ? '表' : '裏'} ${order}番のマスを編集`;
+      document.getElementById('edit-second').value = rec.advances?.second || '';
+      document.getElementById('edit-third').value = rec.advances?.third || '';
+      document.getElementById('edit-home').value = rec.advances?.home || '';
+      document.getElementById('edit-scored').checked = !!rec.scored;
+      document.getElementById('edit-modal-preview').innerHTML = `<div class="w-[112px] h-[86px] border-2 border-forest bg-paper">${buildScoreCellSVG(rec)}</div>`;
+      document.getElementById('edit-modal').classList.remove('hidden');
+      document.getElementById('edit-modal').classList.add('flex');
+    }
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.add('hidden');
+      document.getElementById('edit-modal').classList.remove('flex');
+      editingTarget = null;
+    }
+    function saveCellEdit() {
+      if (!editingTarget) return;
+      const { half, inn, order } = editingTarget;
+      const rec = state.records[half][inn][order];
+      rec.advances = {
+        second: document.getElementById('edit-second').value.trim(),
+        third: document.getElementById('edit-third').value.trim(),
+        home: document.getElementById('edit-home').value.trim()
+      };
+      rec.scored = document.getElementById('edit-scored').checked;
+      saveState(); renderAll(); closeEditModal(); showToast('マス目を更新しました');
+    }
+    function deleteCellRecord() {
+      if (!editingTarget) return;
+      const { half, inn, order } = editingTarget;
+      delete state.records[half][inn][order];
+      saveState(); renderAll(); closeEditModal(); showToast('マス目を削除しました');
+    }
+
+    function loadPresetExample() {
+      state.topTeam = '対戦チーム';
+      state.bottomTeam = 'ヤンキース';
+      state.currentInning = 1;
+      state.currentHalf = 'top';
+      state.sheetView = 'top';
+      state.nextBatter.top = 6;
+      state.draftPitches = [];
+      state.records.top = {
+        1: {
+          1: { pitches: ['ball', 'called', 'ball', 'ball', 'ball'], excludeLast: true, category: 'onbase', result: { type: 'walk', code: 'ℓ B', label: '四球' }, outNumber: null, rbi: 0, advances: { second: '2', third: '', home: '3' }, scored: true, timestamp: 1 },
+          2: { pitches: ['foul', 'called'], excludeLast: true, category: 'out', result: { type: 'grounder', code: '1-3', label: 'ゴロ(1-3)' }, outNumber: 1, rbi: 0, advances: { second: '', third: '', home: '' }, scored: false, timestamp: 2 },
+          3: { pitches: ['ball', 'swing', 'called'], excludeLast: true, category: 'onbase', result: { type: 'hit', code: 'ℓ/8', label: '8ヒット', hitDir: '8' }, outNumber: null, rbi: 1, advances: { second: '', third: '', home: '' }, scored: false, timestamp: 3 },
+          4: { pitches: ['called', 'foul', 'ball', 'swing'], excludeLast: true, category: 'out', result: { type: 'sk', code: 'SK', label: '空振り三振' }, outNumber: 2, rbi: 0, advances: { second: '', third: '', home: '' }, scored: false, timestamp: 4 },
+          5: { pitches: ['called'], excludeLast: true, category: 'out', result: { type: 'grounder', code: '6-3', label: 'ゴロ(6-3)' }, outNumber: 3, rbi: 0, advances: { second: '', third: '', home: '' }, scored: false, timestamp: 5 }
+        }
+      };
+      document.getElementById('top-team-name').value = state.topTeam;
+      document.getElementById('bottom-team-name').value = state.bottomTeam;
+      document.getElementById('select-inning').value = '1';
+      document.getElementById('select-half').value = 'top';
+      switchTab('record'); saveState(); renderAll();
+      showToast('📖 1回表の例題（1〜5番の攻撃）を読み込みました！');
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-btn');
+      if (timerInterval) {
+        clearInterval(timerInterval); timerInterval = null; btn.textContent = '再開';
+      } else {
+        timerInterval = setInterval(() => {
+          state.elapsedSeconds++; updateTimerDisplay();
+          if (state.elapsedSeconds % 60 === 0) renderAlerts();
+        }, 1000);
+        btn.textContent = '停止';
+      }
+    }
+    function updateTimerDisplay() {
+      const m = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0');
+      const s = String(state.elapsedSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+    }
+
+    function openTimerEditModal() {
+      document.getElementById('edit-timer-min').value = Math.floor(state.elapsedSeconds / 60);
+      document.getElementById('edit-timer-sec').value = state.elapsedSeconds % 60;
+      document.getElementById('timer-modal').classList.remove('hidden');
+      document.getElementById('timer-modal').classList.add('flex');
+    }
+
+    function closeTimerEditModal() {
+      document.getElementById('timer-modal').classList.add('hidden');
+      document.getElementById('timer-modal').classList.remove('flex');
+    }
+
+    function saveTimerEdit(autoStart) {
+      const m = Math.max(0, parseInt(document.getElementById('edit-timer-min').value, 10) || 0);
+      const s = Math.min(59, Math.max(0, parseInt(document.getElementById('edit-timer-sec').value, 10) || 0));
+      state.elapsedSeconds = m * 60 + s;
+      updateTimerDisplay();
+      saveState();
+      renderAlerts();
+      closeTimerEditModal();
+      const btn = document.getElementById('timer-btn');
+      if (autoStart) {
+        if (!timerInterval) {
+          toggleTimer();
+        }
+      } else {
+        // 「設定のみ」の場合は動作中のタイマーも確実に停止する
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        if (btn) {
+          btn.textContent = state.elapsedSeconds > 0 ? '再開' : '開始';
+        }
+      }
+      showToast(`経過時間を ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} に設定しました`);
+    }
+
+    function openSettingsModal() {
+      document.getElementById('setting-max-pitches').value = state.rules.maxPitches;
+      document.getElementById('setting-max-time').value = state.rules.maxTime;
+      document.getElementById('setting-max-runs').value = state.rules.maxRuns;
+      document.getElementById('settings-modal').classList.remove('hidden');
+      document.getElementById('settings-modal').classList.add('flex');
+    }
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+      document.getElementById('settings-modal').classList.remove('flex');
+    }
+    function saveSettings() {
+      state.rules.maxPitches = parseInt(document.getElementById('setting-max-pitches').value, 10) || 60;
+      state.rules.maxTime = parseInt(document.getElementById('setting-max-time').value, 10) || 70;
+      state.rules.maxRuns = parseInt(document.getElementById('setting-max-runs').value, 10) || 5;
+      saveState(); renderAll(); closeSettingsModal(); showToast('大会ルール上限を更新しました');
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+      document.getElementById('reset-modal').classList.add('flex');
+    }
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+      document.getElementById('reset-modal').classList.remove('flex');
+    }
+    function confirmReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; document.getElementById('timer-btn').textContent = '開始'; }
+      state = {
+        meta: { tournament: '', date: '', stadium: '', manager: '', startTime: '', endTime: '', scorer: '' },
+        topTeam: '対戦チーム',
+        bottomTeam: 'ヤンキース',
+        ourSide: 'bottom',
+        rules: { maxPitches: 60, maxTime: 70, maxRuns: 5 },
+        currentInning: 1,
+        currentHalf: 'top',
+        sheetView: 'top',
+        nextBatter: { top: 1, bottom: 1 },
+        players: { top: createDefaultPlayersForTeam(), bottom: createDefaultPlayersForTeam() },
+        records: { top: {}, bottom: {} },
+        draftPitches: [],
+        elapsedSeconds: 0
+      };
+      document.getElementById('meta-tournament').value = '';
+      document.getElementById('meta-date').value = '';
+      document.getElementById('meta-stadium').value = '';
+      document.getElementById('meta-manager').value = '';
+      document.getElementById('meta-start').value = '';
+      document.getElementById('meta-end').value = '';
+      document.getElementById('meta-scorer').value = '';
+      document.getElementById('top-team-name').value = state.topTeam;
+      document.getElementById('bottom-team-name').value = state.bottomTeam;
+      document.getElementById('select-inning').value = '1';
+      document.getElementById('select-half').value = 'top';
+      updateTimerDisplay(); closeResetModal(); renderAll(); showToast('試合データをリセットしました');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
+```[cite: 36]

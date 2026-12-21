@@ -27,6 +27,8 @@
   --text: #0f172a;
   --amber: #d97706;
   --emerald: #059669;
+  --indigo: #4f46e5;
+  --rose: #e11d48;
   --muted: #64748b;
 }
 
@@ -41,7 +43,7 @@ body {
 }
 
 .container {
-  max-width: 860px;
+  max-width: 920px;
   margin: 0 auto;
   padding-bottom: 32px;
 }
@@ -113,20 +115,20 @@ h1 {
 /* ボタン共通スタイル */
 button, .btn-link {
   width: 100%;
-  min-height: 48px;
-  padding: 10px 16px;
+  min-height: 46px;
+  padding: 9px 14px;
   border: 2px solid var(--primary);
   border-radius: 12px;
   color: white;
   font-weight: 700;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   cursor: pointer;
   box-shadow: 3px 3px 0px var(--primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   text-decoration: none;
   transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
   -webkit-tap-highlight-color: transparent;
@@ -156,27 +158,64 @@ button:hover, .btn-link:hover {
 .btn-blue { background: var(--accent); }
 .btn-amber { background: var(--amber); }
 .btn-emerald { background: var(--emerald); }
+.btn-indigo { background: var(--indigo); }
+.btn-rose { background: var(--rose); }
 .btn-dark { background: var(--primary); }
 .btn-reset { background: #64748b; }
 
-/* 3つのメインリンクカード */
-.portal-grid {
+/* セクション見出し */
+.block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.block-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.block-badge {
+  font-size: 0.75rem;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--primary);
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.block-badge.muted {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* メイン：各家庭で必要な資料グリッド */
+.family-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 18px;
-  margin-bottom: 22px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .tool-card {
   background: var(--card-bg);
   border: 2px solid var(--primary);
   border-radius: 18px;
-  padding: 18px;
+  padding: 16px;
   box-shadow: 5px 5px 0px var(--primary);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   position: relative;
   overflow: hidden;
 }
@@ -194,25 +233,26 @@ button:hover, .btn-link:hover {
 .tool-card.theme-blue { --card-accent: #2563eb; }
 .tool-card.theme-amber { --card-accent: #d97706; }
 .tool-card.theme-emerald { --card-accent: #059669; }
+.tool-card.theme-indigo { --card-accent: #4f46e5; }
+.tool-card.theme-rose { --card-accent: #e11d48; }
 
 .tool-header {
   display: flex;
-  flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
   margin-top: 4px;
 }
 
 .tool-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
   border: 2px solid var(--primary);
   box-shadow: 2px 2px 0px var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.65rem;
+  font-size: 1.5rem;
   flex-shrink: 0;
   background: #f8fafc;
 }
@@ -220,6 +260,8 @@ button:hover, .btn-link:hover {
 .theme-blue .tool-icon { background: #dbeafe; }
 .theme-amber .tool-icon { background: #fef3c7; }
 .theme-emerald .tool-icon { background: #d1fae5; }
+.theme-indigo .tool-icon { background: #e0e7ff; }
+.theme-rose .tool-icon { background: #ffe4e6; }
 
 .tool-meta {
   width: 100%;
@@ -228,19 +270,19 @@ button:hover, .btn-link:hover {
 
 .tool-tag {
   display: inline-block;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 900;
   padding: 2px 8px;
   border-radius: 6px;
   border: 1.5px solid var(--primary);
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   background: #f1f5f9;
   color: var(--primary);
 }
 
 .tool-title {
-  margin: 0 0 6px;
-  font-size: 1.12rem;
+  margin: 0 0 4px;
+  font-size: 1.05rem;
   font-weight: 900;
   color: var(--primary);
   line-height: 1.35;
@@ -249,19 +291,19 @@ button:hover, .btn-link:hover {
 
 .tool-desc {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 500;
   color: #334155;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .tool-url-preview {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--muted);
   background: #f8fafc;
   border: 1.5px dashed #cbd5e1;
   border-radius: 8px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -278,48 +320,111 @@ button:hover, .btn-link:hover {
   background: #f1f5f9;
   color: var(--primary);
   width: auto;
-  min-width: 52px;
-  padding: 0 12px;
-  font-size: 1.1rem;
+  min-width: 48px;
+  padding: 0 10px;
+  font-size: 1.05rem;
   box-shadow: 2px 2px 0px var(--primary);
 }
 
-/* Tool 03: 対象月セレクトボックス */
-.month-selector-box {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #ecfdf5;
-  border: 2px solid var(--emerald);
-  border-radius: 10px;
-  padding: 6px 10px;
+/* 縮小レイアウト：練習メニュー・月練習メニュー */
+.archive-card {
+  background: #f1f5f9;
+  border: 2px solid #64748b;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  box-shadow: 2px 2px 0px #64748b;
 }
 
-.month-selector-box label {
-  font-size: 0.8rem;
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.compact-item {
+  background: #ffffff;
+  border: 1.5px solid #94a3b8;
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.compact-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.compact-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compact-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.month-selector-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #ecfdf5;
+  border: 1.5px solid var(--emerald);
+  border-radius: 8px;
+  padding: 2px 6px;
+}
+
+.month-selector-inline label {
+  font-size: 0.72rem;
   font-weight: 900;
   color: #065f46;
-  white-space: nowrap;
 }
 
 .month-select {
-  flex: 1;
-  min-width: 0;
-  height: 36px;
-  padding: 4px 8px;
-  border: 2px solid var(--primary);
-  border-radius: 8px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1.5px solid var(--primary);
+  border-radius: 6px;
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 900;
   color: var(--primary);
   background: #ffffff;
   cursor: pointer;
 }
 
-.month-select:focus {
-  outline: none;
-  border-color: var(--accent);
+.btn-compact {
+  width: auto;
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0px var(--primary);
+}
+
+.btn-compact-copy {
+  background: #f1f5f9;
+  color: var(--primary);
+  width: auto;
+  min-width: 34px;
+  min-height: 32px;
+  padding: 0 8px;
+  font-size: 0.85rem;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0px var(--primary);
 }
 
 /* クイックメモエリア */
@@ -352,7 +457,7 @@ button:hover, .btn-link:hover {
 
 textarea#coachMemo {
   width: 100%;
-  min-height: 110px;
+  min-height: 100px;
   padding: 12px;
   border: 2px solid #cbd5e1;
   border-radius: 12px;
@@ -404,7 +509,7 @@ textarea#coachMemo:focus {
 
 .modal-panel {
   width: 100%;
-  max-width: 560px;
+  max-width: 580px;
   max-height: 90vh;
   overflow-y: auto;
   background: #ffffff;
@@ -473,12 +578,12 @@ textarea#coachMemo:focus {
 
 .field-group input {
   width: 100%;
-  height: 40px;
+  height: 38px;
   padding: 6px 10px;
   border: 2px solid #cbd5e1;
   border-radius: 8px;
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
   background: #fff;
 }
@@ -549,15 +654,30 @@ footer {
   <!-- 便利ボタン（LINE共有・URL設定） -->
   <div class="utility-bar">
     <button type="button" class="btn-line" onclick="copyLineMessage()">
-      📋 ポータル案内をLINEコピー
+      📋 家庭向け資料・案内をLINEコピー
     </button>
     <button type="button" class="btn-settings" onclick="openSettingsModal()">
       ⚙ リンクURL・タイトル設定
     </button>
   </div>
 
-  <!-- 3つのツールへのリンクカード（JSで描画） -->
-  <main class="portal-grid" id="portalGrid" aria-label="チームツール一覧"></main>
+  <!-- メイン：各家庭で必要な資料 -->
+  <main aria-label="各家庭で必要な資料">
+    <div class="block-header">
+      <h2 class="block-title">🏠 各家庭で必要な資料</h2>
+      <span class="block-badge">配布・共有メイン</span>
+    </div>
+    <section class="family-grid" id="familyGrid"></section>
+  </main>
+
+  <!-- 縮小レイアウト：練習メニュー・月練習メニュー -->
+  <section class="archive-card" aria-label="練習メニュー・月次計画（縮小表示）">
+    <div class="block-header" style="margin-bottom:8px;">
+      <h2 class="block-title" style="font-size:0.95rem; color:#475569;">🗂️ 練習メニュー / 月練習メニュー</h2>
+      <span class="block-badge muted">使用頻度少・縮小表示</span>
+    </div>
+    <div class="archive-grid" id="archiveGrid"></div>
+  </section>
 
   <!-- コーチ用クイックメモ / 次回連絡事項 -->
   <section class="card" aria-label="コーチ用クイックメモ">
@@ -587,7 +707,7 @@ footer {
       <button type="button" class="btn-close" onclick="closeSettingsModal()" aria-label="閉じる">✕</button>
     </div>
     <p style="font-size:0.85rem; color:#475569; margin:0 0 14px; font-weight:700;">
-      GitHub Pagesやサーバーにアップする際、各カードのタイトルや説明・リンク先URLを自由に編集して保存できます。
+      GitHub Pagesやサーバーにアップする際、各資料のタイトル・説明・リンク先URLを編集して保存できます。
     </p>
     <div id="settingsFields"></div>
     <div class="modal-actions">
@@ -602,51 +722,110 @@ footer {
 
 <script>
 // ローカルストレージのキー定義
-const STORAGE_KEY_LINKS = 'yankeesPortalLinks_v2';
+const STORAGE_KEY_LINKS = 'yankeesPortalLinks_v4';
 const STORAGE_KEY_MEMO = 'yankeesPortalMemo_v1';
 const STORAGE_KEY_MONTH = 'yankeesPortalSelectedMonth_v1';
 
 // 選択中の対象月（1〜12、デフォルトは1月）
 let selectedMonth = 1;
 
-// デフォルトの3つのリンク設定
+// デフォルトのリンク設定（family: 各家庭で必要な資料 / archive: 縮小表示）
 const DEFAULT_LINKS = [
   {
-    id: 'planner',
-    icon: '📋',
-    tag: 'Tool 01 · 当日運営',
+    id: 'notebook',
+    section: 'family',
+    icon: '📓',
+    tag: '家庭資料 01',
     theme: 'theme-blue',
     btnClass: 'btn-blue',
-    title: '練習計画プランナー',
-    desc: '15分単位のスケジュール作成・印刷・LINE共有',
-    url: './practice-menu.html',
-    btnLabel: 'プランナーを開く',
+    title: '野球ノート',
+    desc: '目標・練習ノート・試合ノート・できたよリスト・見本つき',
+    url: './野球ノート.pdf',
+    btnLabel: 'ノートを開く',
     target: '_blank',
     isMonthly: false
   },
   {
     id: 'stamp',
+    section: 'family',
     icon: '💮',
-    tag: 'Tool 02 · 家庭連携',
+    tag: '家庭資料 02',
     theme: 'theme-amber',
     btnClass: 'btn-amber',
     title: '平日自主練ハンコ帳（両面PDF）',
     desc: '全25マス・素振りチャレンジ付きの家庭練習シート',
     url: './少年野球 平日自主練ハンコ帳（両面）.pdf',
-    btnLabel: 'ハンコ帳PDFを開く',
+    btnLabel: 'ハンコ帳を開く',
+    target: '_blank',
+    isMonthly: false
+  },
+  {
+    id: 'guidelines',
+    section: 'family',
+    icon: '🤝',
+    tag: '家庭資料 03',
+    theme: 'theme-emerald',
+    btnClass: 'btn-emerald',
+    title: '指導者・保護者の心得',
+    desc: '声掛けガイド・試合中の5つの心得・役割の共通理解',
+    url: './指導者.保護者の心得.pdf',
+    btnLabel: '心得を開く',
+    target: '_blank',
+    isMonthly: false
+  },
+  {
+    id: 'scoreguide',
+    section: 'family',
+    icon: '📊',
+    tag: '家庭資料 04',
+    theme: 'theme-indigo',
+    btnClass: 'btn-indigo',
+    title: 'スコアの付け方講座',
+    desc: '基本記号・1マスの見方・1回表の実践＆早見表',
+    url: './スコアの付け方講座.pdf',
+    btnLabel: '講座を開く',
+    target: '_blank',
+    isMonthly: false
+  },
+  {
+    id: 'scorebook',
+    section: 'family',
+    icon: '📝',
+    tag: '家庭資料 05 · アプリ',
+    theme: 'theme-rose',
+    btnClass: 'btn-rose',
+    title: 'スコアブック（入力＆PDF印刷）',
+    desc: '3ステップ入力・交代最大4行・実物風PDF印刷に対応',
+    url: './score.html',
+    btnLabel: 'スコアブックを開く',
+    target: '_blank',
+    isMonthly: false
+  },
+  {
+    id: 'planner',
+    section: 'archive',
+    icon: '📋',
+    tag: '練習メニュー',
+    theme: 'theme-blue',
+    btnClass: 'btn-blue',
+    title: '練習メニュー（1・2月 / プランナー）',
+    desc: '当日スケジュール・練習メニュー確認用',
+    url: './practice-menu.html',
+    btnLabel: '開く',
     target: '_blank',
     isMonthly: false
   },
   {
     id: 'monthly',
+    section: 'archive',
     icon: '🗓️',
-    tag: 'Tool 03 · 月次計画',
+    tag: '月練習メニュー',
     theme: 'theme-emerald',
     btnClass: 'btn-emerald',
     title: '月次練習メニュー設計書',
-    desc: '目標逆算・重点メニュー設計・コーチ討議用ワークシート',
+    desc: '月次目標逆算ワークシート',
     url: './monthly-plan.html',
-    btnLabel: '設計書を開く',
+    btnLabel: '開く',
     target: '_blank',
     isMonthly: true
   }
@@ -655,7 +834,6 @@ const DEFAULT_LINKS = [
 let currentLinks = [];
 let toastTimer = null;
 
-// HTMLエスケープ処理
 function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -665,7 +843,6 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-// トースト通知表示
 function showToast(message) {
   const toast = document.getElementById('toast');
   toast.textContent = message;
@@ -676,7 +853,6 @@ function showToast(message) {
   }, 2400);
 }
 
-// クリップボードコピー（iFrame互換フォールバック付き）
 function copyTextToClipboard(text, successMessage) {
   if (navigator.clipboard && window.isSecureContext) {
     navigator.clipboard.writeText(text).then(() => {
@@ -706,7 +882,6 @@ function fallbackCopyText(text, successMessage) {
   document.body.removeChild(textarea);
 }
 
-// リンク設定・対象月を localStorage から読み込み
 function loadLinks() {
   try {
     const savedMonth = parseInt(localStorage.getItem(STORAGE_KEY_MONTH), 10);
@@ -721,13 +896,17 @@ function loadLinks() {
     const saved = localStorage.getItem(STORAGE_KEY_LINKS);
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length === DEFAULT_LINKS.length) {
-        currentLinks = DEFAULT_LINKS.map((def, idx) => ({
-          ...def,
-          title: parsed[idx].title || def.title,
-          desc: parsed[idx].desc || def.desc,
-          url: parsed[idx].url || def.url
-        }));
+      if (Array.isArray(parsed)) {
+        const mapById = new Map(parsed.map(p => [p.id, p]));
+        currentLinks = DEFAULT_LINKS.map(def => {
+          const hit = mapById.get(def.id);
+          return hit ? {
+            ...def,
+            title: hit.title || def.title,
+            desc: hit.desc || def.desc,
+            url: hit.url || def.url
+          } : { ...def };
+        });
         return;
       }
     }
@@ -737,7 +916,6 @@ function loadLinks() {
   currentLinks = DEFAULT_LINKS.map(item => ({ ...item }));
 }
 
-// Tool 03 の表示タイトルを取得（選択月を反映）
 function getDisplayTitle(item) {
   if (item.isMonthly) {
     return `${selectedMonth}月 ${item.title}`;
@@ -745,7 +923,6 @@ function getDisplayTitle(item) {
   return item.title;
 }
 
-// Tool 03 の遷移URLを取得（?month=X を付与）
 function getDisplayUrl(item) {
   if (item.isMonthly) {
     const baseUrl = item.url.split('?')[0];
@@ -754,7 +931,6 @@ function getDisplayUrl(item) {
   return item.url;
 }
 
-// 対象月を変更して再描画＆保存
 function handleMonthChange(val) {
   const m = parseInt(val, 10);
   if (isNaN(m) || m < 1 || m > 12) return;
@@ -768,34 +944,24 @@ function handleMonthChange(val) {
   showToast(`対象月を「${selectedMonth}月」に設定しました！`);
 }
 
-// ポータルカードを描画
 function renderPortalCards() {
-  const grid = document.getElementById('portalGrid');
-  grid.innerHTML = currentLinks.map((item, idx) => {
-    const displayTitle = getDisplayTitle(item);
-    const displayUrl = getDisplayUrl(item);
+  const familyGrid = document.getElementById('familyGrid');
+  const archiveGrid = document.getElementById('archiveGrid');
 
-    const safeTitle = escapeHtml(displayTitle);
+  const familyItems = currentLinks
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => item.section === 'family');
+
+  const archiveItems = currentLinks
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => item.section === 'archive');
+
+  familyGrid.innerHTML = familyItems.map(({ item, idx }) => {
+    const safeTitle = escapeHtml(item.title);
     const safeDesc = escapeHtml(item.desc);
-    const safeUrl = escapeHtml(displayUrl);
+    const safeUrl = escapeHtml(item.url);
     const safeTag = escapeHtml(item.tag);
     const safeBtnLabel = escapeHtml(item.btnLabel);
-
-    const monthOptions = Array.from({ length: 12 }, (_, i) => {
-      const m = i + 1;
-      return `<option value="${m}" ${m === selectedMonth ? 'selected' : ''}>${m}月</option>`;
-    }).join('');
-
-    const monthSelectorHtml = item.isMonthly
-      ? `
-        <div class="month-selector-box">
-          <label for="targetMonthSelect">📅 対象月：</label>
-          <select id="targetMonthSelect" class="month-select" onchange="handleMonthChange(this.value)">
-            ${monthOptions}
-          </select>
-        </div>
-      `
-      : '';
 
     return `
       <article class="tool-card ${item.theme}">
@@ -804,14 +970,13 @@ function renderPortalCards() {
             <div class="tool-icon" aria-hidden="true">${item.icon}</div>
             <div class="tool-meta">
               <span class="tool-tag">${safeTag}</span>
-              <h2 class="tool-title">${safeTitle}</h2>
+              <h3 class="tool-title">${safeTitle}</h3>
             </div>
           </div>
           <p class="tool-desc" style="margin-top:10px;">${safeDesc}</p>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:8px;">
-          ${monthSelectorHtml}
           <div class="tool-url-preview" title="${safeUrl}">🔗 ${safeUrl}</div>
           <div class="tool-actions">
             <a href="${safeUrl}" target="${item.target}" rel="noopener noreferrer" class="btn-link ${item.btnClass}">
@@ -825,9 +990,48 @@ function renderPortalCards() {
       </article>
     `;
   }).join('');
+
+  const monthOptions = Array.from({ length: 12 }, (_, i) => {
+    const m = i + 1;
+    return `<option value="${m}" ${m === selectedMonth ? 'selected' : ''}>${m}月</option>`;
+  }).join('');
+
+  archiveGrid.innerHTML = archiveItems.map(({ item, idx }) => {
+    const displayTitle = getDisplayTitle(item);
+    const displayUrl = getDisplayUrl(item);
+    const safeTitle = escapeHtml(displayTitle);
+    const safeUrl = escapeHtml(displayUrl);
+
+    const monthControl = item.isMonthly
+      ? `
+        <span class="month-selector-inline">
+          <label for="targetMonthSelect">月</label>
+          <select id="targetMonthSelect" class="month-select" onchange="handleMonthChange(this.value)">
+            ${monthOptions}
+          </select>
+        </span>
+      `
+      : '';
+
+    return `
+      <div class="compact-item">
+        <div class="compact-top">
+          <h3 class="compact-title" title="${safeTitle}">${item.icon} ${safeTitle}</h3>
+          <div class="compact-controls">
+            ${monthControl}
+            <a href="${safeUrl}" target="${item.target}" rel="noopener noreferrer" class="btn-link btn-compact ${item.btnClass}">
+              ${escapeHtml(item.btnLabel)} ↗
+            </a>
+            <button type="button" class="btn-compact-copy" onclick="copySingleLink(${idx})" title="URLをコピー" aria-label="${safeTitle}のURLをコピー">
+              📎
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
-// 個別URLをコピー
 function copySingleLink(index) {
   const item = currentLinks[index];
   if (!item) return;
@@ -836,19 +1040,17 @@ function copySingleLink(index) {
   copyTextToClipboard(displayUrl, `「${displayTitle}」のURLをコピーしました！`);
 }
 
-// LINE共有用メッセージを一括コピー
 function copyLineMessage() {
   const memoText = document.getElementById('coachMemo').value.trim();
+  const familyItems = currentLinks.filter(item => item.section === 'family');
 
-  let msg = `【⚾ YANKEES コーチ用ポータル（対象：${selectedMonth}月）】\n`;
-  msg += `新Bチーム 指導・連絡ハブ\n`;
+  let msg = `【⚾ YANKEES 各家庭で必要な資料】\n`;
+  msg += `新Bチーム 配布・共有リンク\n`;
   msg += `------------------------\n`;
 
-  currentLinks.forEach((item, i) => {
-    const displayTitle = getDisplayTitle(item);
-    const displayUrl = getDisplayUrl(item);
-    msg += `${item.icon} ${i + 1}. ${displayTitle}\n`;
-    msg += ` ${displayUrl}\n\n`;
+  familyItems.forEach((item, i) => {
+    msg += `${item.icon} ${i + 1}. ${item.title}\n`;
+    msg += ` ${item.url}\n\n`;
   });
 
   if (memoText) {
@@ -857,15 +1059,14 @@ function copyLineMessage() {
 
   msg += `今日の15分を大切にして、みんなで優勝をめざそう！`;
 
-  copyTextToClipboard(msg, 'LINE共有用メッセージをコピーしました！');
+  copyTextToClipboard(msg, '家庭向け資料のLINE案内をコピーしました！');
 }
 
-// 設定モーダルを開く
 function openSettingsModal() {
   const container = document.getElementById('settingsFields');
   container.innerHTML = currentLinks.map((item, idx) => `
     <div class="setting-group">
-      <div class="setting-group-title">${item.icon} ${escapeHtml(item.tag)}</div>
+      <div class="setting-group-title">${item.icon} ${escapeHtml(item.tag)}（${item.section === 'family' ? 'メイン' : '縮小'}）</div>
       <div class="field-group">
         <label for="settingTitle_${idx}">タイトル${item.isMonthly ? '（先頭に「○月 」が自動付与されます）' : ''}</label>
         <input type="text" id="settingTitle_${idx}" value="${escapeHtml(item.title)}">
@@ -884,12 +1085,10 @@ function openSettingsModal() {
   document.getElementById('settingsModal').classList.add('open');
 }
 
-// 設定モーダルを閉じる
 function closeSettingsModal() {
   document.getElementById('settingsModal').classList.remove('open');
 }
 
-// 設定を保存
 function saveSettings() {
   try {
     const updated = currentLinks.map((item, idx) => {
@@ -918,7 +1117,6 @@ function saveSettings() {
   }
 }
 
-// 設定をデフォルトに戻す
 function resetSettings() {
   try {
     localStorage.removeItem(STORAGE_KEY_LINKS);
@@ -933,7 +1131,6 @@ function resetSettings() {
   showToast('デフォルト設定に戻しました');
 }
 
-// クイックメモの読み込み・自動保存
 function initMemo() {
   const memoEl = document.getElementById('coachMemo');
   const statusEl = document.getElementById('memoStatus');
@@ -972,14 +1169,12 @@ function clearMemo() {
   showToast('メモを消去しました');
 }
 
-// モーダル背景クリックで閉じる
 document.getElementById('settingsModal').addEventListener('click', (e) => {
   if (e.target.id === 'settingsModal') {
     closeSettingsModal();
   }
 });
 
-// 初期化実行
 loadLinks();
 renderPortalCards();
 initMemo();
