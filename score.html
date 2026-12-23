@@ -3,11 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ヤンキース 少年野球スコアブック｜7列シフト・2巡目対応＆実物風PDF印刷</title>
+  <title>ヤンキース 少年野球スコアブック｜記録＆試合分析</title>
   <style>
-    /* =====================================================================
-       ベース変数・リセット（外部CDN不要の完全スタンドアロンCSS）
-       ===================================================================== */
     :root {
       --bg: #F4EFE6;
       --cream: #FBF8F2;
@@ -34,26 +31,18 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-
     html, body {
-      margin: 0;
-      padding: 0;
+      margin: 0; padding: 0;
       font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", system-ui, sans-serif;
-      font-size: 13px;
-      line-height: 1.4;
-      color: var(--ink);
+      font-size: 13px; line-height: 1.4; color: var(--ink);
       background-color: var(--bg);
       background-image: radial-gradient(#DFD7C8 0.9px, transparent 0.9px);
       background-size: 20px 20px;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      min-height: 100vh; display: flex; flex-direction: column;
     }
 
     button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
     button { cursor: pointer; }
-    a { text-decoration: none; color: inherit; }
-
     .hidden { display: none !important; }
     .flex { display: flex; }
     .flex-col { flex-direction: column; }
@@ -70,6 +59,7 @@
     .shrink-0 { flex-shrink: 0; }
     .flex-1 { flex: 1 1 0%; min-width: 0; }
     .text-center { text-align: center; }
+    .text-right { text-align: right; }
     .font-bold { font-weight: 700; }
     .font-black { font-weight: 900; }
     .text-xs { font-size: 11px; }
@@ -81,60 +71,28 @@
     .text-penblue { color: var(--penblue); }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .scroll-thin::-webkit-scrollbar { width: 7px; height: 7px; }
-    .scroll-thin::-webkit-scrollbar-track { background: #EFE9DC; border-radius: 4px; }
-    .scroll-thin::-webkit-scrollbar-thumb { background: #B8B0A0; border-radius: 4px; }
-
-    /* =====================================================================
-       ヘッダー（ダークグリーン #1E3F2B / 投球カウンター統合・下端フッターなし）
-       ===================================================================== */
-    .app-header {
-      background: var(--forest);
-      color: #fff;
-      box-shadow: var(--shadow-md);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
+    /* ヘッダー */
+    .app-header { background: var(--forest); color: #fff; box-shadow: var(--shadow-md); position: sticky; top: 0; z-index: 30; }
     .header-inner { max-width: 1480px; margin: 0 auto; padding: 6px 12px; }
     .header-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .brand-group { display: flex; align-items: center; gap: 8px; }
-    .brand-icon {
-      width: 30px; height: 30px; border-radius: 7px; background: var(--accent);
-      display: flex; align-items: center; justify-content: center; font-size: 16px;
-      box-shadow: inset 0 1px 3px rgba(0,0,0,0.25); flex-shrink: 0;
-    }
-    .brand-title { margin: 0; font-size: 15px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.15; }
+    .brand-icon { width: 30px; height: 30px; border-radius: 7px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .brand-title { margin: 0; font-size: 15px; font-weight: 900; line-height: 1.15; }
     .brand-sub { margin: 0; font-size: 10px; color: #D1FAE5; opacity: 0.9; line-height: 1.2; }
     .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 
-    .h-btn {
-      display: inline-flex; align-items: center; gap: 3px; padding: 4px 9px;
-      border-radius: 6px; font-size: 11px; font-weight: 700;
-      border: 1px solid transparent; white-space: nowrap; transition: background 0.15s, transform 0.1s;
-    }
-    .h-btn:active { transform: scale(0.97); }
+    .h-btn { display: inline-flex; align-items: center; gap: 3px; padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
     .h-btn-white { background: #fff; color: var(--forest); }
-    .h-btn-white:hover { background: #F0FDF4; }
     .h-btn-forest { background: var(--forest-light); color: #fff; border-color: rgba(255,255,255,0.2); }
-    .h-btn-forest:hover { background: var(--emerald-hover); }
     .h-btn-orange { background: var(--orange); color: #fff; border-color: #FDBA74; }
-    .h-btn-orange:hover { background: var(--orange-hover); }
     .h-btn-emerald { background: var(--emerald); color: #fff; }
-    .h-btn-emerald:hover { background: var(--emerald-hover); }
     .h-btn-danger { background: #991B1B; color: #fff; }
-    .h-btn-danger:hover { background: var(--danger); }
-    .h-btn-pitch { background: var(--forest-dark); color: #FDE68A; border-color: rgba(253, 230, 138, 0.35); }
-    .h-btn-pitch.active { border-color: #FDE68A; box-shadow: 0 0 0 1px rgba(253,230,138,0.4); }
+    .h-btn-pitch { background: var(--forest-dark); color: #FDE68A; border-color: rgba(253,230,138,0.35); }
 
     .header-body { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.18); }
     .scoreboard-row { display: flex; align-items: stretch; gap: 10px; }
     .scoreboard-wrap { flex: 1 1 auto; overflow-x: auto; }
-
-    .sb-table {
-      width: 100%; min-width: 480px; border-collapse: collapse; text-align: center;
-      font-size: 11.5px; background: #fff; color: var(--ink); border-radius: 6px; overflow: hidden;
-    }
+    .sb-table { width: 100%; min-width: 480px; border-collapse: collapse; text-align: center; font-size: 11.5px; background: #fff; color: var(--ink); border-radius: 6px; overflow: hidden; }
     .sb-table th { background: var(--forest-dark); color: #fff; padding: 3px 5px; font-weight: 700; border: 1px solid #2A523B; }
     .sb-table th.col-team { text-align: left; width: 130px; }
     .sb-table th.col-num { width: 32px; }
@@ -145,28 +103,19 @@
     .sb-table td.cell-current { background: var(--accent-soft); color: var(--accent); font-weight: 900; }
     .sb-table td.cell-total { background: #ECFDF5; color: var(--forest); font-weight: 900; font-size: 13px; }
 
-    .side-badge { display: inline-block; font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 3px; color: #fff; margin-right: 4px; vertical-align: middle; }
+    .side-badge { display: inline-block; font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 3px; color: #fff; margin-right: 4px; }
     .side-badge-top { background: var(--forest); }
     .side-badge-bottom { background: var(--accent); }
 
-    /* BSOランプ */
-    .bso-board {
-      display: flex; flex-direction: column; justify-content: center; gap: 4px;
-      background: var(--forest-dark); border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 8px; padding: 5px 10px; flex-shrink: 0;
-    }
+    .bso-board { display: flex; flex-direction: column; justify-content: center; gap: 4px; background: var(--forest-dark); border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; padding: 5px 10px; flex-shrink: 0; }
     .bso-board.bso-compact { flex-direction: row; align-items: center; gap: 8px; padding: 2px 8px; border-radius: 6px; }
     .bso-row { display: flex; align-items: center; gap: 4px; }
-    .bso-label { width: 11px; font-size: 10px; font-weight: 900; color: #fff; text-align: center; line-height: 1; }
-    .bso-lamp {
-      width: 10px; height: 10px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.1);
-      display: inline-block; transition: background 0.15s, box-shadow 0.15s;
-    }
+    .bso-label { width: 11px; font-size: 10px; font-weight: 900; color: #fff; text-align: center; }
+    .bso-lamp { width: 10px; height: 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.1); display: inline-block; }
     .bso-compact .bso-lamp { width: 8px; height: 8px; }
-    .bso-lamp.on-b { background: #22C55E; border-color: #86EFAC; box-shadow: 0 0 6px #22C55E; }
-    .bso-lamp.on-s { background: #EAB308; border-color: #FEF08A; box-shadow: 0 0 6px #EAB308; }
-    .bso-lamp.on-o { background: #EF4444; border-color: #FCA5A5; box-shadow: 0 0 6px #EF4444; }
+    .bso-lamp.on-b { background: #22C55E; border-color: #86EFAC; }
+    .bso-lamp.on-s { background: #EAB308; border-color: #FEF08A; }
+    .bso-lamp.on-o { background: #EF4444; border-color: #FCA5A5; }
 
     .header-meta-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 11px; }
     .meta-input-dark { width: 108px; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--gridline); background: #fff; color: var(--ink); font-weight: 700; font-size: 11px; }
@@ -174,118 +123,64 @@
     .meta-chip button { border: none; background: var(--forest); color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; }
     .meta-chip button.btn-icon-plain { background: transparent; color: var(--forest); padding: 0 2px; font-size: 11px; }
 
-    .tournament-details summary {
-      cursor: pointer; user-select: none; list-style: none; color: #FEF3C7; font-weight: 700; font-size: 11px;
-      display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 4px;
-      background: rgba(255,255,255,0.1); border: 1px solid rgba(254, 243, 199, 0.35);
-    }
-    .tournament-details summary::-webkit-details-marker { display: none; }
-    .tournament-grid {
-      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 6px;
-      padding: 8px; background: rgba(20, 44, 30, 0.9); border: 1px solid rgba(255,255,255,0.22); border-radius: 8px;
-    }
+    .tournament-details summary { cursor: pointer; list-style: none; color: #FEF3C7; font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.1); border: 1px solid rgba(254,243,199,0.35); }
+    .tournament-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 6px; padding: 8px; background: rgba(20,44,30,0.9); border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; }
     .tournament-grid label { display: block; font-size: 10px; font-weight: 700; color: #FDE68A; margin-bottom: 2px; }
     .tournament-grid input { width: 100%; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--gridline); background: #fff; color: var(--ink); font-size: 11px; font-weight: 700; }
 
-    /* ヘッダー統合：投球カウンターストリップ */
-    .pitch-header-strip {
-      margin-top: 6px; padding: 5px 8px; border-radius: 7px;
-      background: var(--forest-dark); border: 1px solid rgba(255, 255, 255, 0.18); color: #fff;
-    }
+    .pitch-header-strip { margin-top: 6px; padding: 5px 8px; border-radius: 7px; background: var(--forest-dark); border: 1px solid rgba(255,255,255,0.18); color: #fff; }
     .pitch-footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px; }
     .pitch-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-    .pitch-strip-chip {
-      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 4px; padding: 1px 6px; font-weight: 700; font-size: 10.5px; white-space: nowrap; cursor: pointer;
-    }
-    .pitch-strip-chip:hover { background: rgba(253, 230, 138, 0.25); border-color: #FDE68A; }
-    .pitch-strip-chip.manual-override { background: rgba(217, 119, 6, 0.35); border-color: #FDBA74; color: #FEF3C7; }
-    .btn-pitch-edit {
-      background: rgba(255,255,255,0.14); color: #FDE68A; border: 1px solid rgba(253,230,138,0.45);
-      border-radius: 4px; padding: 1px 6px; font-size: 10px; font-weight: 700; margin-left: 4px;
-    }
+    .pitch-strip-chip { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; padding: 1px 6px; font-weight: 700; font-size: 10.5px; cursor: pointer; }
+    .pitch-strip-chip.manual-override { background: rgba(217,119,6,0.35); border-color: #FDBA74; color: #FEF3C7; }
+    .btn-pitch-edit { background: rgba(255,255,255,0.14); color: #FDE68A; border: 1px solid rgba(253,230,138,0.45); border-radius: 4px; padding: 1px 6px; font-size: 10px; font-weight: 700; }
     .pitch-strip-total { background: #ECFDF5; color: var(--forest); font-weight: 900; padding: 2px 8px; border-radius: 999px; font-size: 11px; }
     .pitch-strip-total.warn { background: #F97316; color: #fff; }
     .pitch-strip-total.over { background: var(--red); color: #fff; }
-
     .rule-alerts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .alert-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #FEE2E2; color: var(--red); border: 1px solid #FCA5A5; }
 
-    /* =====================================================================
-       メインレイアウト（PC: 2カラム 31% : 1fr / スマホ: タブ切替）
-       ===================================================================== */
+    /* メインレイアウト */
     .main-container { max-width: 1480px; width: 100%; margin: 0 auto; padding: 8px 12px 16px; flex: 1 1 auto; }
-    .mobile-nav {
-      display: none; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: var(--paper); border: 2px solid var(--forest); border-radius: 10px; padding: 5px; margin-bottom: 8px;
-    }
+    .mobile-nav { display: none; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--paper); border: 2px solid var(--forest); border-radius: 10px; padding: 5px; margin-bottom: 8px; }
     .mobile-nav button { padding: 7px 6px; border-radius: 7px; font-size: 12px; font-weight: 900; border: 1px solid var(--gridline); background: var(--cream); color: var(--forest); }
     .mobile-nav button.active { background: var(--forest); color: #fff; border-color: var(--forest); }
 
     .workspace-grid { display: grid; grid-template-columns: 31% 1fr; gap: 10px; align-items: start; }
     .panel-card { background: var(--paper); border: 2px solid var(--forest); border-radius: 12px; box-shadow: var(--shadow-sm); overflow: hidden; }
-    .panel-card-soft { background: var(--paper); border: 2px solid rgba(30, 63, 43, 0.25); border-radius: 12px; box-shadow: var(--shadow-sm); padding: 10px; }
+    .panel-card-soft { background: var(--paper); border: 2px solid rgba(30,63,43,0.25); border-radius: 12px; box-shadow: var(--shadow-sm); padding: 10px; }
 
+    /* 入力パネル */
     .input-panel-header { background: var(--forest); color: #fff; padding: 7px 10px; }
     .input-badge { background: var(--accent); color: #fff; font-size: 10px; font-weight: 900; padding: 1px 7px; border-radius: 999px; }
     .input-panel-header h2 { margin: 0; font-size: 13px; font-weight: 900; }
     .input-header-select { background: #fff; color: var(--ink); border: none; border-radius: 4px; padding: 2px 5px; font-size: 11px; font-weight: 700; }
-
     .input-body { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
-    .batter-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
-      background: var(--cream); border: 1px solid var(--gridline); border-radius: 8px; padding: 5px 8px; font-size: 11px;
-    }
+    .batter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; background: var(--cream); border: 1px solid var(--gridline); border-radius: 8px; padding: 5px 8px; font-size: 11px; }
     .batter-bar select { border: 1px solid var(--gridline); border-radius: 4px; padding: 2px 4px; background: #fff; font-weight: 700; font-size: 11px; }
-
     .step-box { border: 1px solid var(--gridline); border-radius: 9px; padding: 8px; background: #fff; }
     .step-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
-    .step-num {
-      width: 18px; height: 18px; border-radius: 999px; background: var(--accent); color: #fff;
-      font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
+    .step-num { width: 18px; height: 18px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .step-title { margin: 0; font-size: 12px; font-weight: 900; color: var(--forest); }
     .pitch-pill { font-size: 10.5px; font-weight: 900; color: #9A3412; background: var(--accent-soft); padding: 1px 7px; border-radius: 999px; }
-
     .pitch-btn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 6px; }
-    .pitch-btn {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 6px 3px; border-radius: 7px; border: 1px solid var(--gridline); background: var(--cream);
-    }
-    .pitch-btn:hover { background: #ECFDF5; border-color: var(--forest); }
+    .pitch-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 3px; border-radius: 7px; border: 1px solid var(--gridline); background: var(--cream); }
     .pitch-btn .sym { font-size: 16px; font-weight: 900; line-height: 1.1; }
     .pitch-btn .lbl { font-size: 10px; font-weight: 700; margin-top: 2px; }
-
-    .pitch-history-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: var(--cream); border: 1px solid var(--gridline); border-radius: 6px; padding: 4px 6px; min-height: 28px;
-    }
-    .pitch-badge {
-      display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
-      border-radius: 4px; font-size: 11px; font-weight: 900; background: var(--forest); color: #fff;
-    }
+    .pitch-history-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: var(--cream); border: 1px solid var(--gridline); border-radius: 6px; padding: 4px 6px; min-height: 28px; }
+    .pitch-badge { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 4px; font-size: 11px; font-weight: 900; background: var(--forest); color: #fff; }
     .pitch-badge.last-omitted { background: #D1D5DB; color: #4B5563; border: 1px dashed #6B7280; }
     .mini-btn { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; border: 1px solid var(--gridline); background: #fff; }
     .mini-btn.danger { color: var(--red); }
-
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
     .radio-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
     .radio-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; }
-    .radio-card {
-      text-align: center; padding: 6px 4px; border-radius: 7px; border: 2px solid var(--gridline);
-      background: var(--cream); font-size: 11.5px; font-weight: 900; cursor: pointer;
-    }
+    .radio-card { text-align: center; padding: 6px 4px; border-radius: 7px; border: 2px solid var(--gridline); background: var(--cream); font-size: 11.5px; font-weight: 900; cursor: pointer; }
     input[type="radio"]:checked + .radio-card { background: var(--forest); color: #fff; border-color: var(--forest); }
-    .radio-card-sub {
-      text-align: center; padding: 4px 2px; border-radius: 6px; border: 1px solid var(--gridline);
-      background: #fff; font-size: 10.5px; font-weight: 700; cursor: pointer;
-    }
+    .radio-card-sub { text-align: center; padding: 4px 2px; border-radius: 6px; border: 1px solid var(--gridline); background: #fff; font-size: 10.5px; font-weight: 700; cursor: pointer; }
     input[type="radio"]:checked + .radio-card-sub { background: var(--accent-soft); border-color: var(--accent); color: #9A3412; font-weight: 900; }
-
     .detail-box { background: var(--cream); border: 1px solid var(--gridline); border-radius: 6px; padding: 6px; font-size: 11px; display: flex; flex-direction: column; gap: 6px; }
     .detail-box select { padding: 3px 6px; border: 1px solid var(--gridline); border-radius: 5px; background: #fff; font-weight: 700; font-size: 11px; }
-
-    /* ステップ3：ランナー進塁（コンパクト5列ボタン＋即記録） */
     .runner-row { background: var(--cream); border: 1px solid var(--gridline); border-radius: 7px; padding: 6px; font-size: 11px; display: flex; flex-direction: column; gap: 5px; }
     .dest-btn-group { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; width: 100%; }
     .dest-btn { padding: 3px 2px; border-radius: 4px; border: 1px solid var(--gridline); background: #fff; font-size: 10px; font-weight: 700; text-align: center; white-space: nowrap; }
@@ -295,75 +190,72 @@
     .quick-runner-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
     .btn-quick-steal { padding: 5px 4px; border-radius: 5px; border: 1px solid #B45309; background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 900; }
     .btn-quick-out { padding: 5px 4px; border-radius: 5px; border: 1px solid var(--red); background: #FEF2F2; color: var(--red); font-size: 10.5px; font-weight: 900; }
-    .runner-undo-link { background: transparent; border: none; color: var(--forest); text-decoration: underline; font-size: 10.5px; font-weight: 700; padding: 2px 0; text-align: left; }
+    .runner-undo-link { background: transparent; border: none; color: var(--forest); text-decoration: underline; font-size: 10.5px; font-weight: 700; padding: 2px 0; }
     .runner-undo-link:disabled { color: var(--muted); text-decoration: none; cursor: not-allowed; opacity: 0.6; }
-
-    /* 後ほど確認用メモ欄 */
     .memo-box { background: #FFFBEB; border: 1.5px dashed var(--accent); border-radius: 8px; padding: 7px 8px; }
     .memo-box label { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 900; color: #92400E; margin-bottom: 4px; }
-    .memo-box input[type="text"] { width: 100%; padding: 5px 8px; border-radius: 6px; border: 1px solid #F59E0B; background: #fff; font-size: 11.5px; font-weight: 700; color: var(--ink); }
+    .memo-box input[type="text"] { width: 100%; padding: 5px 8px; border-radius: 6px; border: 1px solid #F59E0B; background: #fff; font-size: 11.5px; font-weight: 700; }
+    .btn-record { width: 100%; padding: 10px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-size: 14px; font-weight: 900; box-shadow: 0 3px 8px rgba(217,119,6,0.35); }
+    .three-outs-banner { background: #FFEDD5; border: 2px solid var(--accent); border-radius: 8px; padding: 6px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 900; color: #9A3412; }
 
-    .btn-record {
-      width: 100%; padding: 10px; border-radius: 10px; border: none; background: var(--accent);
-      color: #fff; font-size: 14px; font-weight: 900; box-shadow: 0 3px 8px rgba(217, 119, 6, 0.35);
-    }
-    .btn-record:hover { background: var(--accent-hover); }
-
-    .three-outs-banner {
-      background: #FFEDD5; border: 2px solid var(--accent); border-radius: 8px; padding: 6px 8px;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      font-size: 11px; font-weight: 900; color: #9A3412;
-    }
-
-    /* スコアシート（7列シフト対応） */
+    /* スコアシート */
     .sheet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .sheet-title { margin: 0; font-size: 14px; font-weight: 900; color: var(--forest); display: flex; align-items: center; gap: 6px; }
     .sheet-toggle { display: inline-flex; border: 1px solid var(--forest); border-radius: 6px; overflow: hidden; font-size: 11px; }
     .sheet-toggle button { border: none; padding: 3px 10px; font-weight: 700; background: #fff; color: var(--forest); }
     .sheet-toggle button.active { background: var(--forest); color: #fff; }
-    .sheet-scroll { overflow: auto; max-height: 66vh; min-height: 360px; border: 1px solid rgba(30, 63, 43, 0.35); border-radius: 8px; }
-
+    .sheet-scroll { overflow: auto; max-height: 66vh; min-height: 360px; border: 1px solid rgba(30,63,43,0.35); border-radius: 8px; }
     .sheet-table { border-collapse: collapse; width: max-content; min-width: 100%; }
-    .sheet-table thead th {
-      position: sticky; top: 0; z-index: 20; background: var(--forest); color: #fff;
-      font-size: 11.5px; font-weight: 700; padding: 5px 4px; border: 1px solid var(--forest); white-space: nowrap;
-    }
+    .sheet-table thead th { position: sticky; top: 0; z-index: 20; background: var(--forest); color: #fff; font-size: 11.5px; font-weight: 700; padding: 5px 4px; border: 1px solid var(--forest); white-space: nowrap; }
     .sheet-table thead th.player-col-head { left: 0; z-index: 30; text-align: left; width: 264px; min-width: 264px; }
     .sheet-table thead th.col-lap2 { background: #92400E; }
-    .player-col {
-      position: sticky; left: 0; z-index: 10; background: var(--cream); border: 1px solid var(--forest);
-      padding: 4px 6px; text-align: left; vertical-align: top; width: 264px; min-width: 264px;
-    }
+    .player-col { position: sticky; left: 0; z-index: 10; background: var(--cream); border: 1px solid var(--forest); padding: 4px 6px; text-align: left; vertical-align: top; width: 264px; min-width: 264px; }
     .player-sub-row { display: flex; align-items: center; gap: 3px; padding: 2px 0; border-bottom: 1px dashed #DED8CB; }
     .player-sub-row:last-child { border-bottom: none; }
     .player-sub-row input, .player-sub-row select { border: 1px solid rgba(203,213,192,0.9); border-radius: 4px; background: #fff; font-size: 10.5px; font-weight: 700; padding: 2px 3px; }
     .btn-add-sub { margin-top: 4px; padding: 2px 8px; font-size: 10px; font-weight: 700; border-radius: 5px; border: 1px solid var(--accent); background: var(--accent-soft); color: #9A3412; }
-
     .score-cell { width: 122px; min-width: 122px; height: 92px; border: 1.5px solid var(--forest); background: var(--paper); padding: 0; cursor: pointer; vertical-align: middle; }
-    .score-cell:hover { box-shadow: 0 0 0 2px var(--accent) inset; }
-    .score-cell.active-cell { box-shadow: 0 0 0 2.5px var(--accent) inset; background: #FFF7EE; }
     .score-cell.has-memo { background: #FEF08A !important; box-shadow: 0 0 0 2px var(--accent) inset; }
-    .score-cell.has-memo.active-cell { background: #FDE047 !important; box-shadow: 0 0 0 2.5px #B45309 inset; }
-
-    /* スマホ用縦カード */
     .mobile-cards { display: none; flex-direction: column; gap: 8px; }
     .mobile-inning-wrap { display: none; }
-    .m-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px; border-radius: 10px; border: 2px solid rgba(30,63,43,0.25); background: #fff; box-shadow: var(--shadow-sm); }
-    .m-card.active { border-color: var(--accent); background: #FFFBEB; }
+    .m-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px; border-radius: 10px; border: 2px solid rgba(30,63,43,0.25); background: #fff; }
     .m-card.has-memo { background: #FEF08A; border-color: var(--accent); }
     .m-card-svg { width: 102px; height: 78px; border: 2px solid var(--forest); border-radius: 6px; overflow: hidden; background: var(--paper); flex-shrink: 0; cursor: pointer; }
 
-    /* 早見表 */
+    /* ================= 試合分析ダッシュボード ================= */
+    .analysis-wrap { display: flex; flex-direction: column; gap: 12px; }
+    .analysis-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .kpi-card { background: var(--paper); border: 2px solid rgba(30,63,43,0.2); border-radius: 10px; padding: 10px 12px; box-shadow: var(--shadow-sm); }
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 900; color: var(--forest); margin-top: 2px; line-height: 1.1; }
+    .kpi-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+    .analysis-grid-2 { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 12px; }
+    .ana-table-wrap { overflow-x: auto; border: 1px solid var(--gridline); border-radius: 8px; background: #fff; }
+    .ana-table { width: 100%; border-collapse: collapse; font-size: 11.5px; min-width: 680px; }
+    .ana-table th { background: var(--forest); color: #fff; padding: 6px 6px; font-weight: 700; border: 1px solid #2A523B; white-space: nowrap; }
+    .ana-table td { padding: 5px 6px; border: 1px solid var(--gridline); text-align: center; font-weight: 700; }
+    .ana-table td.left { text-align: left; }
+    .ana-table tr:nth-child(even) td { background: #FAF8F4; }
+    .spray-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .spray-cell { border: 1px solid var(--gridline); border-radius: 8px; padding: 8px; text-align: center; background: #fff; }
+    .spray-cell .dir-name { font-size: 11px; font-weight: 900; color: var(--forest); }
+    .spray-cell .dir-cnt { font-size: 18px; font-weight: 900; color: var(--accent); margin: 2px 0; }
+    .spray-cell .dir-bar { height: 6px; border-radius: 99px; background: #EFE9DC; overflow: hidden; }
+    .spray-cell .dir-bar-fill { height: 100%; background: var(--forest); }
+    .memo-list { display: flex; flex-direction: column; gap: 6px; }
+    .memo-item { background: #FFFBEB; border: 1px solid #F59E0B; border-radius: 7px; padding: 6px 9px; font-size: 11.5px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; margin-bottom: 5px; }
+    .bar-track { flex: 1; height: 14px; background: #EFE9DC; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--forest); border-radius: 99px; }
+    .bar-fill.accent { background: var(--accent); }
+
+    /* 早見表・モーダル・トースト */
     .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .ref-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .ref-table th, .ref-table td { border: 1px solid var(--gridline); padding: 7px 8px; text-align: left; vertical-align: top; }
+    .ref-table th, .ref-table td { border: 1px solid var(--gridline); padding: 7px 8px; text-align: left; }
     .ref-table th { background: var(--cream); color: var(--forest); width: 115px; font-weight: 900; }
-
-    /* トースト・モーダル */
-    .toast {
-      position: fixed; bottom: 18px; right: 16px; z-index: 60; background: var(--forest); color: #fff;
-      padding: 8px 14px; border-radius: 10px; border-left: 4px solid var(--accent); font-size: 12px; font-weight: 700; box-shadow: var(--shadow-md);
-    }
+    .toast { position: fixed; bottom: 18px; right: 16px; z-index: 60; background: var(--forest); color: #fff; padding: 8px 14px; border-radius: 10px; border-left: 4px solid var(--accent); font-size: 12px; font-weight: 700; box-shadow: var(--shadow-md); }
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 50; display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal-overlay.open { display: flex; }
     .modal-card { background: var(--paper); border: 2px solid var(--forest); border-radius: 14px; box-shadow: 0 20px 45px rgba(0,0,0,0.3); width: 100%; max-width: 460px; overflow: hidden; }
@@ -371,7 +263,7 @@
     .modal-card.narrow { max-width: 340px; }
     .modal-head { background: var(--forest); color: #fff; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; }
     .modal-head h3 { margin: 0; font-size: 13px; font-weight: 900; }
-    .modal-close { background: transparent; border: none; color: #fff; font-size: 18px; font-weight: 900; line-height: 1; }
+    .modal-close { background: transparent; border: none; color: #fff; font-size: 18px; font-weight: 900; }
     .modal-body { padding: 14px; font-size: 12px; max-height: 80vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     .modal-input { width: 100%; padding: 5px 8px; border: 1px solid var(--gridline); border-radius: 6px; background: #fff; font-weight: 700; }
     .modal-btn { padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; border: none; background: #E5E7EB; color: var(--ink); }
@@ -380,10 +272,11 @@
     .modal-btn-danger { background: var(--danger-soft); color: var(--red); }
     .modal-btn-danger-solid { background: var(--red); color: #fff; }
 
-    /* レスポンシブ */
     @media (max-width: 1024px) {
       .workspace-grid { grid-template-columns: 36% 1fr; }
       .tournament-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .analysis-grid-2 { grid-template-columns: 1fr; }
     }
     @media (max-width: 767px) {
       .mobile-nav { display: grid; }
@@ -391,6 +284,7 @@
       .scoreboard-row { flex-direction: column; }
       .bso-board { flex-direction: row; justify-content: center; gap: 12px; }
       .tournament-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sheet-scroll { display: none; }
       .mobile-cards { display: flex; }
       .mobile-inning-wrap { display: inline-flex; align-items: center; gap: 4px; background: var(--cream); border: 1px solid rgba(30,63,43,0.35); border-radius: 6px; padding: 2px 6px; font-size: 11px; }
@@ -398,9 +292,7 @@
       .mobile-hide { display: none !important; }
     }
 
-    /* =====================================================================
-       A4横・2ページ見開きPDF印刷レイアウト（@media print）
-       ===================================================================== */
+    /* PDF印刷 */
     #print-book-container { display: none; }
     @page { size: A4 landscape; margin: 5mm; }
     @media print {
@@ -434,19 +326,20 @@
           <div class="brand-icon">⚾</div>
           <div>
             <h1 class="brand-title">ヤンキース 少年野球スコアブック</h1>
-            <p class="brand-sub">簡単3ステップ入力｜7列シフト（打者一巡対応）｜実物風PDF印刷</p>
+            <p class="brand-sub">簡単3ステップ入力｜7列シフト（打者一巡対応）｜試合分析＆PDF印刷</p>
           </div>
         </div>
         <div class="header-actions">
           <button type="button" onclick="switchTab('record')" id="tab-record" class="h-btn h-btn-white">記録・スコア</button>
+          <button type="button" onclick="switchTab('analysis')" id="tab-analysis" class="h-btn h-btn-forest">📊 試合分析</button>
           <button type="button" onclick="switchTab('reference')" id="tab-reference" class="h-btn h-btn-forest">記号早見表</button>
           <button type="button" onclick="printScorebook()" class="h-btn h-btn-orange">PDF印刷</button>
           <button type="button" onclick="openRosterModal()" class="h-btn h-btn-emerald">自チーム名簿</button>
           <button type="button" onclick="openResetModal()" class="h-btn h-btn-danger">リセット</button>
-          <button type="button" onclick="togglePitchFooter()" id="btn-pitch-top" class="h-btn h-btn-pitch active">
+          <button type="button" onclick="togglePitchFooter()" class="h-btn h-btn-pitch">
             <span id="hdr-pitch-top-label">対戦チーム</span>: <span id="hdr-pitch-top-val">0</span>球
           </button>
-          <button type="button" onclick="togglePitchFooter()" id="btn-pitch-bottom" class="h-btn h-btn-pitch active">
+          <button type="button" onclick="togglePitchFooter()" class="h-btn h-btn-pitch">
             <span id="hdr-pitch-bottom-label">ヤンキース</span>: <span id="hdr-pitch-bottom-val">0</span>球
           </button>
           <button type="button" onclick="toggleHeaderBody()" id="btn-toggle-header" class="h-btn h-btn-forest">ヘッダー非表示</button>
@@ -455,7 +348,7 @@
 
       <div id="header-body" class="header-body">
         <div class="scoreboard-row">
-          <div class="scoreboard-wrap scroll-thin">
+          <div class="scoreboard-wrap">
             <table class="sb-table">
               <thead>
                 <tr>
@@ -468,7 +361,7 @@
               <tbody id="scoreboard-body"></tbody>
             </table>
           </div>
-          <div class="bso-board" aria-label="BSOカウント">
+          <div class="bso-board">
             <div class="bso-row"><span class="bso-label">B</span><span class="bso-lamp" id="hdr-b1"></span><span class="bso-lamp" id="hdr-b2"></span><span class="bso-lamp" id="hdr-b3"></span></div>
             <div class="bso-row"><span class="bso-label">S</span><span class="bso-lamp" id="hdr-s1"></span><span class="bso-lamp" id="hdr-s2"></span></div>
             <div class="bso-row"><span class="bso-label">O</span><span class="bso-lamp" id="hdr-o1"></span><span class="bso-lamp" id="hdr-o2"></span></div>
@@ -510,7 +403,6 @@
           </details>
         </div>
 
-        <!-- ヘッダー統合：投球カウンターストリップ（下端フッターなし） -->
         <div id="pitch-footer-bar" class="pitch-header-strip">
           <div class="pitch-footer-inner">
             <div class="pitch-strip" id="pitch-strip-top"></div>
@@ -524,8 +416,9 @@
 
   <div id="toast" class="toast hidden no-print"></div>
 
-  <!-- ===================== メインコンテンツ ===================== -->
+  <!-- ===================== メイン ===================== -->
   <main class="main-container no-print">
+    <!-- タブ1：記録・スコア -->
     <div id="view-record">
       <div class="mobile-nav">
         <button type="button" id="mobile-nav-input" onclick="setMobileSection('input')" class="active">✍️ 打席入力</button>
@@ -533,7 +426,6 @@
       </div>
 
       <div class="workspace-grid">
-        <!-- 左カラム：3ステップ打席入力 -->
         <section id="mobile-section-input" class="panel-card">
           <div class="input-panel-header">
             <div class="flex items-center gap-1-5">
@@ -574,13 +466,11 @@
               </div>
             </div>
 
-            <!-- 3アウト OR MAX得点 チェンジバナー -->
             <div id="three-outs-banner" class="three-outs-banner hidden">
               <span id="three-outs-banner-text">⚡ 3アウト（// チェンジ）！</span>
               <button type="button" onclick="goToNextHalfInning()" class="h-btn h-btn-orange">次の回へ進む →</button>
             </div>
 
-            <!-- ステップ1：ボールカウント -->
             <div class="step-box">
               <div class="step-head">
                 <div class="flex items-center gap-1-5"><span class="step-num">1</span><h3 class="step-title">ボールカウント（1球ごと）</h3></div>
@@ -601,7 +491,6 @@
               </div>
             </div>
 
-            <!-- ステップ2：打席の結果 -->
             <div class="step-box">
               <div class="step-head"><div class="flex items-center gap-1-5"><span class="step-num">2</span><h3 class="step-title">打席の結果</h3></div></div>
               <div class="radio-grid-2">
@@ -651,7 +540,6 @@
               </div>
             </div>
 
-            <!-- ステップ3：ランナー進塁・アウト -->
             <div class="step-box">
               <div class="step-head">
                 <div class="flex items-center gap-1-5"><span class="step-num">3</span><h3 class="step-title">ランナーの進塁・アウト</h3></div>
@@ -663,7 +551,6 @@
               </div>
             </div>
 
-            <!-- 後ほど確認用メモ -->
             <div class="memo-box">
               <label for="batter-memo"><span>📝 メモ（後ほど確認用）</span><span style="font-size:9.5px;font-weight:700;color:#B45309;">※入力マスは黄色ハイライト</span></label>
               <input id="batter-memo" type="text" placeholder="迷ったプレーや確認したいことを入力">
@@ -673,7 +560,6 @@
           </div>
         </section>
 
-        <!-- 右カラム：7列シフト スコアシート -->
         <section id="mobile-section-sheet" class="panel-card-soft">
           <div class="sheet-head">
             <div class="flex flex-wrap items-center gap-2">
@@ -691,7 +577,7 @@
           </div>
 
           <div id="mobile-scoresheet-cards" class="mobile-cards"></div>
-          <div class="sheet-scroll scroll-thin">
+          <div class="sheet-scroll">
             <table class="sheet-table">
               <thead><tr id="scoresheet-thead-row"></tr></thead>
               <tbody id="scoresheet-body"></tbody>
@@ -701,7 +587,83 @@
       </div>
     </div>
 
-    <!-- タブ2：早見表 -->
+    <!-- タブ2：試合分析 -->
+    <div id="view-analysis" class="hidden">
+      <div class="analysis-wrap">
+        <div class="panel-card-soft analysis-toolbar">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="sheet-title">📊 試合分析ダッシュボード</h2>
+            <div class="sheet-toggle">
+              <button type="button" id="ana-side-our" class="active" onclick="setAnalysisSide('our')">自チーム</button>
+              <button type="button" id="ana-side-opp" onclick="setAnalysisSide('opp')">相手チーム</button>
+            </div>
+            <select id="ana-game-filter" onchange="renderAnalysis()" class="modal-input" style="width:auto;padding:3px 8px;font-size:11.5px;">
+              <option value="current">現在の試合のみ</option>
+              <option value="all">現在の試合＋読込済みJSON合算</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-1-5">
+            <button type="button" onclick="exportScoreJson()" class="h-btn h-btn-emerald">📤 この試合をJSON書出</button>
+            <button type="button" onclick="document.getElementById('ana-json-input').click()" class="h-btn h-btn-orange">📥 JSON読込（追加集計）</button>
+            <input type="file" id="ana-json-input" accept="application/json,.json" multiple class="hidden" onchange="importAnalysisJson(event)">
+            <button type="button" id="btn-clear-loaded" onclick="clearLoadedGames()" class="h-btn h-btn-danger hidden">読込解除</button>
+          </div>
+        </div>
+
+        <div id="ana-loaded-info" class="text-xs text-muted hidden" style="padding:0 4px;"></div>
+
+        <!-- KPIカード -->
+        <div class="kpi-grid" id="ana-kpi-grid"></div>
+
+        <!-- 打者成績テーブル -->
+        <section class="panel-card-soft">
+          <h3 class="sheet-title" style="margin-bottom:8px;">🏏 選手別 打撃・走塁成績（打率 / 出塁率 / 長打率 / OPS）</h3>
+          <div class="ana-table-wrap">
+            <table class="ana-table">
+              <thead>
+                <tr>
+                  <th>打順/選手名</th><th>打席</th><th>打数</th><th>安打</th>
+                  <th>単</th><th>二</th><th>三</th><th>本</th>
+                  <th>打率</th><th>出塁率</th><th>長打率</th><th>OPS</th>
+                  <th>四球</th><th>死球</th><th>三振</th><th>打点</th><th>得点</th><th>盗塁</th><th>走塁死</th>
+                </tr>
+              </thead>
+              <tbody id="ana-batting-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="analysis-grid-2">
+          <!-- 打球方向スプレー集計 -->
+          <section class="panel-card-soft">
+            <h3 class="sheet-title" style="margin-bottom:8px;">🧭 ヒット打球方向（1〜9）</h3>
+            <div class="spray-grid" id="ana-spray-grid"></div>
+          </section>
+
+          <!-- イニング別 得点・投球数 -->
+          <section class="panel-card-soft">
+            <h3 class="sheet-title" style="margin-bottom:8px;">⏱ イニング別 得点・投球数（守備側）</h3>
+            <div id="ana-inning-bars"></div>
+          </section>
+        </div>
+
+        <div class="analysis-grid-2">
+          <!-- アウト内訳・結果内訳 -->
+          <section class="panel-card-soft">
+            <h3 class="sheet-title" style="margin-bottom:8px;">📌 打席結果の内訳</h3>
+            <div id="ana-outcome-bars"></div>
+          </section>
+
+          <!-- メモ一覧 -->
+          <section class="panel-card-soft">
+            <h3 class="sheet-title" style="margin-bottom:8px;">📝 記録メモ一覧（後ほど確認用）</h3>
+            <div id="ana-memo-list" class="memo-list"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- タブ3：早見表 -->
     <div id="view-reference" class="hidden">
       <div class="ref-grid">
         <section class="panel-card-soft">
@@ -721,17 +683,13 @@
     </div>
   </main>
 
-  <!-- ===================== PDF印刷（A4横・2ページ） ===================== -->
+  <!-- PDF印刷 -->
   <div id="print-book-container">
     <div class="print-page" id="print-page-1"></div>
     <div class="print-page" id="print-page-2"></div>
   </div>
 
-  <!-- ===================== モーダル群 ===================== -->
-  <div id="player-edit-modal" class="modal-overlay no-print">
-    <div class="modal-card"><div class="modal-head"><h3 id="player-edit-title">選手編集</h3><button type="button" onclick="closePlayerEditModal()" class="modal-close">×</button></div><div id="player-edit-body" class="modal-body"></div></div>
-  </div>
-
+  <!-- モーダル群 -->
   <div id="edit-modal" class="modal-overlay no-print">
     <div class="modal-card">
       <div class="modal-head"><h3 id="edit-modal-title">マス目の編集</h3><button type="button" onclick="closeEditModal()" class="modal-close">×</button></div>
@@ -822,9 +780,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 定数・初期値（7列シフトモデル対応）
-    // =========================================================================
     const POSITIONS = [
       { num: 1, short: '投', name: 'ピッチャー' }, { num: 2, short: '捕', name: 'キャッチャー' },
       { num: 3, short: '一', name: 'ファースト' }, { num: 4, short: '二', name: 'セカンド' },
@@ -843,19 +798,10 @@
     const MAX_COLS = 7;
     const MAX_PLAYERS_PER_ORDER = 4;
 
-    function createDefaultColumns() {
-      return Array.from({ length: MAX_COLS }, (_, i) => ({ inning: i + 1, lap: 1 }));
-    }
-    function formatColLabel(col) {
-      if (!col) return '';
-      return col.lap > 1 ? `${col.inning}回${LAP_MARKS[col.lap] || '(' + col.lap + ')'}` : `${col.inning}回`;
-    }
-    function createDefaultPlayerEntry(order, isStarter = true) {
-      return { name: isStarter ? `${order}番 選手` : '', number: '', pos: '', inning: isStarter ? '先発' : '2' };
-    }
-    function createDefaultPlayersForTeam() {
-      return Array.from({ length: 9 }, (_, i) => [createDefaultPlayerEntry(i + 1, true)]);
-    }
+    function createDefaultColumns() { return Array.from({ length: MAX_COLS }, (_, i) => ({ inning: i + 1, lap: 1 })); }
+    function formatColLabel(col) { return !col ? '' : (col.lap > 1 ? `${col.inning}回${LAP_MARKS[col.lap] || '(' + col.lap + ')'}` : `${col.inning}回`); }
+    function createDefaultPlayerEntry(order, isStarter = true) { return { name: isStarter ? `${order}番 選手` : '', number: '', pos: '', inning: isStarter ? '先発' : '2' }; }
+    function createDefaultPlayersForTeam() { return Array.from({ length: 9 }, (_, i) => [createDefaultPlayerEntry(i + 1, true)]); }
 
     let state = {
       meta: { tournament: '', date: '', stadium: '', manager: '', startTime: '', endTime: '', scorer: '' },
@@ -880,17 +826,11 @@
       elapsedSeconds: 0
     };
 
-    let timerInterval = null;
-    let editingTarget = null;
-    let draftRoster = [];
-    let runnerUndoStack = [];
+    let timerInterval = null, editingTarget = null, draftRoster = [], runnerUndoStack = [];
+    let analysisSide = 'our';
+    let loadedGames = [];
 
-    // =========================================================================
-    // ユーティリティ
-    // =========================================================================
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
+    function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
     function safeGetStorage(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
     function safeSetStorage(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
     function safeRemoveStorage(k) { try { localStorage.removeItem(k); } catch (_) {} }
@@ -917,7 +857,7 @@
           if (!state.columns?.top || state.columns.top.length !== MAX_COLS) state.columns.top = createDefaultColumns();
           if (!state.columns?.bottom || state.columns.bottom.length !== MAX_COLS) state.columns.bottom = createDefaultColumns();
           if (!state.pitchOverrides) state.pitchOverrides = { top: {}, bottom: {} };
-        } catch (e) { console.warn('復元エラー', e); }
+        } catch (e) {}
       }
       syncInputsFromState();
     }
@@ -956,9 +896,6 @@
 
     function init() { populatePositionSelects(); loadState(); renderAll(); }
 
-    // =========================================================================
-    // 7列シフト：イニングと列インデックスの解決
-    // =========================================================================
     function getColIndicesForInning(half, inning) {
       const cols = state.columns[half] || [];
       const out = [];
@@ -966,26 +903,18 @@
       return out;
     }
 
-    // 現在の打者が記録すべき列番号（1..7）を取得。打者一巡時は右の空列へシフトして新列を挿入
     function ensureColumnForAtBat(half, inning, order) {
       const cols = state.columns[half];
       let indices = getColIndicesForInning(half, inning);
       if (indices.length === 0) return Math.min(inning, MAX_COLS);
       const lastColIdx = indices[indices.length - 1];
-      // まだ同じ打順が空いていればその列を使う
       if (!state.records[half]?.[lastColIdx]?.[order]) return lastColIdx;
-
-      // すでに埋まっている ＝ 打者一巡（2巡目）
       if (lastColIdx < MAX_COLS) {
         const nextLap = (cols[lastColIdx - 1]?.lap || 1) + 1;
-        // 右側（MAX_COLS-1 から lastColIdx まで）の列メタとレコードを1つ右へシフト
         for (let c = MAX_COLS; c > lastColIdx + 1; c--) {
           cols[c - 1] = { ...cols[c - 2] };
-          if (state.records[half][c - 1]) {
-            state.records[half][c] = state.records[half][c - 1];
-          } else {
-            delete state.records[half][c];
-          }
+          if (state.records[half][c - 1]) state.records[half][c] = state.records[half][c - 1];
+          else delete state.records[half][c];
         }
         cols[lastColIdx] = { inning, lap: nextLap };
         delete state.records[half][lastColIdx + 1];
@@ -1003,36 +932,28 @@
       });
       return out.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
     }
-
-    function getCurrentOuts(half, inning) {
-      return getInningRecords(half, inning).filter(r => r.category === 'out' || r.runnerOut).length;
-    }
-    function getCurrentInningRuns(half, inning) {
-      return getInningRecords(half, inning).filter(r => r.scored).length;
-    }
+    function getCurrentOuts(half, inning) { return getInningRecords(half, inning).filter(r => r.category === 'out' || r.runnerOut).length; }
+    function getCurrentInningRuns(half, inning) { return getInningRecords(half, inning).filter(r => r.scored).length; }
     function getActiveRunners(half, inning) {
       const baseRank = (r) => r.advances?.third ? 3 : (r.advances?.second ? 2 : 1);
-      return getInningRecords(half, inning)
-        .filter(r => r.category === 'onbase' && !r.scored && !r.runnerOut)
-        .sort((a, b) => baseRank(b) - baseRank(a) || (a.timestamp || 0) - (b.timestamp || 0));
+      return getInningRecords(half, inning).filter(r => r.category === 'onbase' && !r.scored && !r.runnerOut).sort((a, b) => baseRank(b) - baseRank(a) || (a.timestamp || 0) - (b.timestamp || 0));
     }
 
-    // =========================================================================
-    // UI操作
-    // =========================================================================
     function toggleHeaderBody() { state.headerCollapsed = !state.headerCollapsed; syncInputsFromState(); saveState(); }
     function togglePitchFooter() { state.pitchFooterOpen = !state.pitchFooterOpen; syncInputsFromState(); saveState(); }
     function switchTab(tab) {
       document.getElementById('view-record').classList.toggle('hidden', tab !== 'record');
-      document.getElementById('view-reference').classList.toggle('hidden', tab === 'record');
+      document.getElementById('view-analysis').classList.toggle('hidden', tab !== 'analysis');
+      document.getElementById('view-reference').classList.toggle('hidden', tab !== 'reference');
       document.getElementById('tab-record').className = tab === 'record' ? 'h-btn h-btn-white' : 'h-btn h-btn-forest';
-      document.getElementById('tab-reference').className = tab !== 'record' ? 'h-btn h-btn-white' : 'h-btn h-btn-forest';
+      document.getElementById('tab-analysis').className = tab === 'analysis' ? 'h-btn h-btn-white' : 'h-btn h-btn-forest';
+      document.getElementById('tab-reference').className = tab === 'reference' ? 'h-btn h-btn-white' : 'h-btn h-btn-forest';
+      if (tab === 'analysis') renderAnalysis();
     }
     function setMobileSection(sec) { state.mobileSection = sec; applyMobileSectionVisibility(); saveState(); }
     function applyMobileSectionVisibility() {
       const isM = window.innerWidth < 768;
-      const inEl = document.getElementById('mobile-section-input');
-      const shEl = document.getElementById('mobile-section-sheet');
+      const inEl = document.getElementById('mobile-section-input'), shEl = document.getElementById('mobile-section-sheet');
       if (!isM) { inEl.classList.remove('mobile-hide'); shEl.classList.remove('mobile-hide'); return; }
       const showSh = state.mobileSection === 'sheet';
       inEl.classList.toggle('mobile-hide', showSh); shEl.classList.toggle('mobile-hide', !showSh);
@@ -1042,11 +963,7 @@
     window.addEventListener('resize', applyMobileSectionVisibility);
     function setMobileCol(val) { state.mobileCol = parseInt(val, 10) || 1; renderScoreSheet(); }
     function setSheetView(half) { state.sheetView = half; renderScoreSheet(); }
-    function updateTeamNames() {
-      state.topTeam = document.getElementById('top-team-name').value.trim() || '先攻チーム';
-      state.bottomTeam = document.getElementById('bottom-team-name').value.trim() || 'ヤンキース';
-      saveState(); renderAll();
-    }
+    function updateTeamNames() { state.topTeam = document.getElementById('top-team-name').value.trim() || '先攻チーム'; state.bottomTeam = document.getElementById('bottom-team-name').value.trim() || 'ヤンキース'; saveState(); renderAll(); }
     function updateMeta() {
       state.meta.tournament = document.getElementById('meta-tournament').value.trim();
       state.meta.date = document.getElementById('meta-date').value.trim();
@@ -1060,23 +977,20 @@
     function changeInningOrHalf() {
       state.currentInning = parseInt(document.getElementById('select-inning').value, 10);
       state.currentHalf = document.getElementById('select-half').value;
-      state.sheetView = state.currentHalf;
-      state.draftPitches = [];
+      state.sheetView = state.currentHalf; state.draftPitches = [];
       saveState(); renderAll();
     }
     function selectBatterOrderManually() { state.nextBatter[state.currentHalf] = parseInt(document.getElementById('select-batter-order').value, 10); renderFormHeader(); }
     function goToNextHalfInning() {
       if (state.currentHalf === 'top') state.currentHalf = 'bottom';
       else { state.currentHalf = 'top'; if (state.currentInning < 7) state.currentInning++; }
-      state.sheetView = state.currentHalf;
-      state.draftPitches = [];
+      state.sheetView = state.currentHalf; state.draftPitches = [];
       document.getElementById('select-inning').value = String(state.currentInning);
       document.getElementById('select-half').value = state.currentHalf;
       saveState(); renderAll();
       showToast(`${state.currentInning}回${state.currentHalf === 'top' ? '表' : '裏'}の攻撃に切り替えました`);
     }
 
-    // 投球カウント
     function calcBSFromPitches(pitches) {
       let balls = 0, strikes = 0;
       (pitches || []).forEach(p => {
@@ -1102,14 +1016,10 @@
     }
     function undoPitch() { state.draftPitches.pop(); renderPitchDraft(); renderBSOLamps(); }
     function clearPitches() { state.draftPitches = []; renderPitchDraft(); renderBSOLamps(); }
-    function getDisplayPitches(rec) {
-      if (!rec || !Array.isArray(rec.pitches)) return [];
-      return (rec.result && rec.pitches.length > 0) ? rec.pitches.slice(0, -1) : rec.pitches;
-    }
+    function getDisplayPitches(rec) { return (!rec || !Array.isArray(rec.pitches)) ? [] : ((rec.result && rec.pitches.length > 0) ? rec.pitches.slice(0, -1) : rec.pitches); }
     function renderPitchDraft() {
       const c = document.getElementById('pitch-history-badges');
-      c.innerHTML = state.draftPitches.length === 0
-        ? '<span class="text-2xs text-muted">なし（初球打ちなど）</span>'
+      c.innerHTML = state.draftPitches.length === 0 ? '<span class="text-2xs text-muted">なし（初球打ちなど）</span>'
         : state.draftPitches.map((p, i) => `<span class="pitch-badge ${i === state.draftPitches.length - 1 ? 'last-omitted' : ''}">${PITCH_SYMBOLS[p]}</span>`).join('');
       document.getElementById('preview-pitch-count').textContent = String(state.draftPitches.length === 0 ? 1 : state.draftPitches.length);
     }
@@ -1122,7 +1032,6 @@
         for (let i = 1; i <= 2; i++) document.getElementById(`${p}-o${i}`)?.classList.toggle('on-o', i <= Math.min(outs, 2));
       });
     }
-
     function toggleResultCategory() {
       const cat = document.querySelector('input[name="resultCategory"]:checked').value;
       document.getElementById('result-onbase-panel').classList.toggle('hidden', cat !== 'onbase');
@@ -1138,10 +1047,8 @@
       document.getElementById('fly-detail').classList.toggle('hidden', ot !== 'fly');
     }
 
-    // ステップ3：ランナー
     function setRunnerDest(btn, destVal) {
-      const row = btn.closest('.runner-row');
-      if (!row) return;
+      const row = btn.closest('.runner-row'); if (!row) return;
       row.dataset.dest = destVal;
       row.querySelectorAll('.dest-btn').forEach(b => b.classList.remove('active', 'active-out', 'active-home'));
       if (destVal === 'OUT') btn.classList.add('active-out');
@@ -1153,61 +1060,49 @@
       document.getElementById('btn-undo-runner-action').disabled = runnerUndoStack.length === 0;
       const runners = getActiveRunners(state.currentHalf, state.currentInning);
       const currentBatterOrder = state.nextBatter[state.currentHalf];
-      if (runners.length === 0) {
-        container.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:11px;padding:8px;background:var(--cream);border-radius:6px;">現在、塁上にランナーはいません</div>';
-        return;
-      }
+      if (runners.length === 0) { container.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:11px;padding:8px;background:var(--cream);border-radius:6px;">現在、塁上にランナーはいません</div>'; return; }
       container.innerHTML = runners.map(r => {
         const baseRank = r.advances?.third ? 3 : (r.advances?.second ? 2 : 1);
         const curLbl = baseRank === 3 ? '3塁' : (baseRank === 2 ? '2塁' : '1塁');
         const nextLbl = baseRank === 1 ? '2塁' : (baseRank === 2 ? '3塁' : '本塁');
-        return `
-          <div class="runner-row" data-col="${r.colIdx}" data-order="${r.order}" data-dest="">
-            <div class="flex items-center justify-between"><span class="font-bold text-forest">🏃 ${r.order}番走者 (${curLbl})</span></div>
-            <div class="dest-btn-group">
-              <button type="button" class="dest-btn active" onclick="setRunnerDest(this, '')">待機</button>
-              <button type="button" class="dest-btn" ${baseRank >= 2 ? 'disabled style="opacity:0.4;"' : ''} onclick="setRunnerDest(this, '2')">2塁</button>
-              <button type="button" class="dest-btn" ${baseRank >= 3 ? 'disabled style="opacity:0.4;"' : ''} onclick="setRunnerDest(this, '3')">3塁</button>
-              <button type="button" class="dest-btn" onclick="setRunnerDest(this, 'H')">本塁</button>
-              <button type="button" class="dest-btn" onclick="setRunnerDest(this, 'OUT')">アウト</button>
-            </div>
-            <div class="flex items-center gap-1-5">
-              <select class="runner-reason" style="border:1px solid var(--gridline);border-radius:4px;padding:2px 4px;background:#fff;font-size:10.5px;font-weight:700;">
-                <option value="${currentBatterOrder}">${currentBatterOrder}番打者</option>
-                <option value="S">S (盗塁)</option><option value="PO">牽制</option>
-                <option value="PB">PB</option><option value="WP">WP</option><option value="E">E</option>
-              </select>
-              <input type="text" class="runner-memo flex-1" placeholder="メモ（任意）" style="border:1px solid var(--gridline);border-radius:4px;padding:2px 6px;background:#fff;font-size:10.5px;">
-            </div>
-            <div class="quick-runner-actions">
-              <button type="button" class="btn-quick-steal" onclick="quickRunnerSteal(${r.colIdx}, ${r.order})">盗塁(S)→${nextLbl} 即記録</button>
-              <button type="button" class="btn-quick-out" onclick="quickRunnerOut(${r.colIdx}, ${r.order})">盗塁死/走塁死 即記録</button>
-            </div>
-          </div>`;
+        return `<div class="runner-row" data-col="${r.colIdx}" data-order="${r.order}" data-dest="">
+          <div class="flex items-center justify-between"><span class="font-bold text-forest">🏃 ${r.order}番走者 (${curLbl})</span></div>
+          <div class="dest-btn-group">
+            <button type="button" class="dest-btn active" onclick="setRunnerDest(this, '')">待機</button>
+            <button type="button" class="dest-btn" ${baseRank >= 2 ? 'disabled style="opacity:0.4;"' : ''} onclick="setRunnerDest(this, '2')">2塁</button>
+            <button type="button" class="dest-btn" ${baseRank >= 3 ? 'disabled style="opacity:0.4;"' : ''} onclick="setRunnerDest(this, '3')">3塁</button>
+            <button type="button" class="dest-btn" onclick="setRunnerDest(this, 'H')">本塁</button>
+            <button type="button" class="dest-btn" onclick="setRunnerDest(this, 'OUT')">アウト</button>
+          </div>
+          <div class="flex items-center gap-1-5">
+            <select class="runner-reason" style="border:1px solid var(--gridline);border-radius:4px;padding:2px 4px;background:#fff;font-size:10.5px;font-weight:700;">
+              <option value="${currentBatterOrder}">${currentBatterOrder}番打者</option>
+              <option value="S">S (盗塁)</option><option value="PO">牽制</option>
+              <option value="PB">PB</option><option value="WP">WP</option><option value="E">E</option>
+            </select>
+            <input type="text" class="runner-memo flex-1" placeholder="メモ（任意）" style="border:1px solid var(--gridline);border-radius:4px;padding:2px 6px;background:#fff;font-size:10.5px;">
+          </div>
+          <div class="quick-runner-actions">
+            <button type="button" class="btn-quick-steal" onclick="quickRunnerSteal(${r.colIdx}, ${r.order})">盗塁(S)→${nextLbl} 即記録</button>
+            <button type="button" class="btn-quick-out" onclick="quickRunnerOut(${r.colIdx}, ${r.order})">盗塁死/走塁死 即記録</button>
+          </div></div>`;
       }).join('');
     }
     function pushUndo(half, colIdx, order) {
-      const rec = state.records[half]?.[colIdx]?.[order];
-      if (!rec) return;
+      const rec = state.records[half]?.[colIdx]?.[order]; if (!rec) return;
       runnerUndoStack.push({ half, colIdx, order, snapshot: JSON.parse(JSON.stringify(rec)) });
       if (runnerUndoStack.length > 15) runnerUndoStack.shift();
     }
     function quickRunnerSteal(colIdx, order) {
-      const half = state.currentHalf;
-      const rec = state.records[half]?.[colIdx]?.[order];
-      if (!rec) return;
+      const half = state.currentHalf, rec = state.records[half]?.[colIdx]?.[order]; if (!rec) return;
       pushUndo(half, colIdx, order);
       if (!rec.advances) rec.advances = { second: '', third: '', home: '' };
       const br = rec.advances.third ? 3 : (rec.advances.second ? 2 : 1);
-      if (br === 1) rec.advances.second = 'S';
-      else if (br === 2) rec.advances.third = 'S';
-      else { rec.advances.home = 'S'; rec.scored = true; }
+      if (br === 1) rec.advances.second = 'S'; else if (br === 2) rec.advances.third = 'S'; else { rec.advances.home = 'S'; rec.scored = true; }
       saveState(); renderAll(); showToast(`${order}番走者：盗塁(S)を即記録しました`);
     }
     function quickRunnerOut(colIdx, order) {
-      const half = state.currentHalf;
-      const rec = state.records[half]?.[colIdx]?.[order];
-      if (!rec) return;
+      const half = state.currentHalf, rec = state.records[half]?.[colIdx]?.[order]; if (!rec) return;
       pushUndo(half, colIdx, order);
       const outsSoFar = Math.min(getCurrentOuts(half, state.currentInning) + 1, 3);
       const row = document.querySelector(`.runner-row[data-col="${colIdx}"][data-order="${order}"]`);
@@ -1215,29 +1110,20 @@
       const note = reason === 'PO' ? '牽制死' : (reason === 'S' ? '盗塁死' : '走塁死');
       rec.runnerOut = true; rec.runnerOutNumber = outsSoFar;
       rec.memo = rec.memo ? `${rec.memo} / ${note}` : note;
-      saveState(); renderAll();
-      showToast(`${order}番走者：${note}を記録しました`);
+      saveState(); renderAll(); showToast(`${order}番走者：${note}を記録しました`);
     }
     function undoLastRunnerAction() {
-      const last = runnerUndoStack.pop();
-      if (!last) return;
+      const last = runnerUndoStack.pop(); if (!last) return;
       state.records[last.half][last.colIdx][last.order] = last.snapshot;
       saveState(); renderAll(); showToast('直前の走者記録を取り消しました');
     }
 
-    // =========================================================================
-    // 打席記録（7列シフト・HR自動生還・MAX点チェンジ検知）
-    // =========================================================================
     function recordAtBat() {
-      const half = state.currentHalf;
-      const inn = state.currentInning;
-      const order = state.nextBatter[half];
+      const half = state.currentHalf, inn = state.currentInning, order = state.nextBatter[half];
       const targetCol = ensureColumnForAtBat(half, inn, order);
       let outsSoFar = getCurrentOuts(half, inn);
-
       const category = document.querySelector('input[name="resultCategory"]:checked').value;
-      let result = { type: '', code: '', label: '', hitDir: null, hitBase: null };
-      let outNumber = null, initialScored = false;
+      let result = { type: '', code: '', label: '', hitDir: null, hitBase: null }, outNumber = null, initialScored = false;
 
       if (category === 'onbase') {
         const t = document.querySelector('input[name="onbaseType"]:checked').value;
@@ -1263,12 +1149,9 @@
       let rbiCount = isHR ? 1 : 0;
 
       document.querySelectorAll('.runner-row').forEach(row => {
-        const cIdx = parseInt(row.dataset.col, 10);
-        const rOrder = parseInt(row.dataset.order, 10);
-        const rec = state.records[half]?.[cIdx]?.[rOrder];
-        if (!rec) return;
-        const dest = row.dataset.dest || '';
-        const reason = row.querySelector('.runner-reason')?.value || String(order);
+        const cIdx = parseInt(row.dataset.col, 10), rOrder = parseInt(row.dataset.order, 10);
+        const rec = state.records[half]?.[cIdx]?.[rOrder]; if (!rec) return;
+        const dest = row.dataset.dest || '', reason = row.querySelector('.runner-reason')?.value || String(order);
         const memo = (row.querySelector('.runner-memo')?.value || '').trim();
         if (memo) rec.memo = rec.memo ? `${rec.memo} / ${memo}` : memo;
         if (isHR && dest !== 'OUT') {
@@ -1294,31 +1177,22 @@
       };
 
       state.nextBatter[half] = order >= 9 ? 1 : order + 1;
-      state.draftPitches = [];
-      document.getElementById('batter-memo').value = '';
-      state.sheetView = half;
-      state.mobileCol = targetCol;
-
+      state.draftPitches = []; document.getElementById('batter-memo').value = '';
+      state.sheetView = half; state.mobileCol = targetCol;
       saveState(); renderAll();
       const runsNow = getCurrentInningRuns(half, inn);
-      if (state.rules.maxRuns > 0 && runsNow >= state.rules.maxRuns) {
-        showToast(`⚡ 得点上限（${state.rules.maxRuns}点）到達！チェンジです`);
-      } else {
-        showToast(`${formatColLabel(state.columns[half][targetCol - 1])} ${order}番を記録しました`);
-      }
+      if (state.rules.maxRuns > 0 && runsNow >= state.rules.maxRuns) showToast(`⚡ 得点上限（${state.rules.maxRuns}点）到達！チェンジです`);
+      else showToast(`${formatColLabel(state.columns[half][targetCol - 1])} ${order}番を記録しました`);
     }
 
-    // =========================================================================
-    // 描画群
-    // =========================================================================
     function renderAll() {
       renderScoreboard(); renderFormHeader(); renderPitchDraft(); renderBSOLamps();
       renderRunnersAdvanceList(); renderScoreSheet(); renderPitchCounters(); renderAlerts();
+      if (!document.getElementById('view-analysis').classList.contains('hidden')) renderAnalysis();
     }
 
     function renderFormHeader() {
-      const half = state.currentHalf, inn = state.currentInning;
-      const order = state.nextBatter[half];
+      const half = state.currentHalf, inn = state.currentInning, order = state.nextBatter[half];
       document.getElementById('form-inning-label').textContent = `${inn}回${half === 'top' ? '表' : '裏'}`;
       document.getElementById('form-batter-label').textContent = `${order}番打者`;
       document.getElementById('select-batter-order').value = String(order);
@@ -1326,33 +1200,27 @@
       document.getElementById('select-batter-slot').innerHTML = slots.map((p, idx) =>
         `<option value="${idx}" ${idx === slots.length - 1 ? 'selected' : ''}>${escapeHtml(p.name || `${order}番 選手`)} [${idx === 0 ? '先発' : escapeHtml(p.inning) + '回〜'}]</option>`
       ).join('');
-
-      const outs = getCurrentOuts(half, inn);
-      const runs = getCurrentInningRuns(half, inn);
+      const outs = getCurrentOuts(half, inn), runs = getCurrentInningRuns(half, inn);
       const isMaxRuns = state.rules.maxRuns > 0 && runs >= state.rules.maxRuns;
       const isChange = outs >= 3 || isMaxRuns;
       const banner = document.getElementById('three-outs-banner');
       banner.classList.toggle('hidden', !isChange);
-      if (isChange) {
-        document.getElementById('three-outs-banner-text').textContent = isMaxRuns
-          ? `⚡ 得点上限（${state.rules.maxRuns}点）到達！チェンジ`
-          : '⚡ 3アウト（// チェンジ）！';
-      }
+      if (isChange) document.getElementById('three-outs-banner-text').textContent = isMaxRuns ? `⚡ 得点上限（${state.rules.maxRuns}点）到達！チェンジ` : '⚡ 3アウト（// チェンジ）！';
     }
 
-    function computeTeamStats(half) {
+    function computeTeamStats(half, src = state) {
       const inningRuns = [0,0,0,0,0,0,0];
       let totalRuns = 0, totalHits = 0, totalErrors = 0;
-      (state.columns[half] || []).forEach((col, idx) => {
-        const recs = Object.values(state.records[half]?.[idx + 1] || {});
+      (src.columns?.[half] || []).forEach((col, idx) => {
+        const recs = Object.values(src.records?.[half]?.[idx + 1] || {});
         const runs = recs.filter(r => r.scored).length;
         if (col.inning >= 1 && col.inning <= 7) inningRuns[col.inning - 1] += runs;
         totalRuns += runs;
         totalHits += recs.filter(r => r.result?.type === 'hit').length;
       });
       const oppHalf = half === 'top' ? 'bottom' : 'top';
-      (state.columns[oppHalf] || []).forEach((col, idx) => {
-        totalErrors += Object.values(state.records[oppHalf]?.[idx + 1] || {}).filter(r => r.result?.type === 'error').length;
+      (src.columns?.[oppHalf] || []).forEach((col, idx) => {
+        totalErrors += Object.values(src.records?.[oppHalf]?.[idx + 1] || {}).filter(r => r.result?.type === 'error').length;
       });
       return { inningRuns, totalRuns, totalHits, totalErrors };
     }
@@ -1367,23 +1235,15 @@
     }
 
     function buildScoreCellSVG(rec, svgClass = '') {
-      if (!rec) {
-        return `<svg viewBox="0 0 112 86" class="${svgClass}" style="display:block;width:100%;height:100%;">
-          <line x1="20" y1="0" x2="20" y2="86" stroke="#1E3F2B" stroke-width="0.9" opacity="0.32"/>
-          <polygon points="66,4 108,43 66,82 24,43" fill="none" stroke="#1E3F2B" stroke-width="0.9" opacity="0.28"/>
-        </svg>`;
-      }
+      if (!rec) return `<svg viewBox="0 0 112 86" class="${svgClass}" style="display:block;width:100%;height:100%;"><line x1="20" y1="0" x2="20" y2="86" stroke="#1E3F2B" stroke-width="0.9" opacity="0.32"/><polygon points="66,4 108,43 66,82 24,43" fill="none" stroke="#1E3F2B" stroke-width="0.9" opacity="0.28"/></svg>`;
       const pitches = getDisplayPitches(rec).map((p, i) => `<text x="10" y="${13 + i * 12}" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1E3F2B">${PITCH_SYMBOLS[p] || ''}</text>`).join('');
       const subBadge = (rec.batterSlot > 0) ? `<text x="66" y="13" font-size="8.5" font-weight="800" text-anchor="middle" fill="#D97706">代${rec.batterSlot}</text>` : '';
-
       let brHtml = '';
       if (rec.result) {
         if (rec.result.type === 'hit') {
           const hb = rec.result.hitBase || '1B';
           const hbTag = hb !== '1B' ? `<text x="108" y="61" font-size="8.5" font-weight="800" text-anchor="end" fill="#1E3F2B">${escapeHtml(hb)}</text>` : '';
-          brHtml = `${hbTag}<text x="80" y="79" font-size="14" font-weight="900" fill="#1E3F2B">ℓ</text>
-            <line x1="88" y1="81" x2="96" y2="66" stroke="#C82829" stroke-width="2.4"/>
-            <text x="98" y="79" font-size="14" font-weight="900" fill="#1E3F2B">${escapeHtml(rec.result.hitDir || '')}</text>`;
+          brHtml = `${hbTag}<text x="80" y="79" font-size="14" font-weight="900" fill="#1E3F2B">ℓ</text><line x1="88" y1="81" x2="96" y2="66" stroke="#C82829" stroke-width="2.4"/><text x="98" y="79" font-size="14" font-weight="900" fill="#1E3F2B">${escapeHtml(rec.result.hitDir || '')}</text>`;
         } else if (rec.result.type === 'walk' || rec.result.type === 'hbp') {
           brHtml = `<text x="108" y="79" font-size="12.5" font-weight="900" text-anchor="end" fill="#1E5AA8">${escapeHtml(rec.result.code)}</text>`;
         } else if (rec.result.type === 'fly') {
@@ -1392,11 +1252,9 @@
           brHtml = `<text x="108" y="79" font-size="12.5" font-weight="900" text-anchor="end" fill="#1E3F2B">${escapeHtml(rec.result.code)}</text>`;
         }
       }
-
       let centerHtml = '';
-      if (rec.scored) {
-        centerHtml = `<circle cx="66" cy="43" r="11" fill="none" stroke="#C82829" stroke-width="2.8"/>`;
-      } else if (rec.runnerOut) {
+      if (rec.scored) centerHtml = `<circle cx="66" cy="43" r="11" fill="none" stroke="#C82829" stroke-width="2.8"/>`;
+      else if (rec.runnerOut) {
         const rn = rec.runnerOutNumber === 1 ? 'I' : (rec.runnerOutNumber === 2 ? 'II' : 'III');
         centerHtml = `<text x="66" y="48" font-size="16" font-weight="900" text-anchor="middle" fill="#1E3F2B">${rn}</text>`;
         if (rec.runnerOutNumber === 3) centerHtml += `<line x1="92" y1="84" x2="106" y2="62" stroke="#C82829" stroke-width="1.8"/><line x1="97" y1="84" x2="111" y2="62" stroke="#C82829" stroke-width="1.8"/>`;
@@ -1405,7 +1263,6 @@
         centerHtml = `<text x="66" y="48" font-size="16" font-weight="900" text-anchor="middle" fill="#1E3F2B">${rn}</text>`;
         if (rec.outNumber === 3) centerHtml += `<line x1="92" y1="84" x2="106" y2="62" stroke="#C82829" stroke-width="1.8"/><line x1="97" y1="84" x2="111" y2="62" stroke="#C82829" stroke-width="1.8"/>`;
       }
-
       let s2 = rec.advances?.second || '', s3 = rec.advances?.third || '', sH = rec.advances?.home || '';
       if (rec.runnerOut) {
         const tag = (rec.memo && rec.memo.includes('牽制')) ? '牽死' : ((rec.memo && rec.memo.includes('盗塁')) ? '盗死' : '走死');
@@ -1426,16 +1283,9 @@
     }
 
     function renderScoreSheet() {
-      const half = state.sheetView;
-      const cols = state.columns[half] || createDefaultColumns();
-      document.getElementById('scoresheet-thead-row').innerHTML =
-        `<th class="player-col-head">打順・選手名（交代最大4行）</th>` +
-        cols.map(c => `<th style="width:122px;" class="${c.lap > 1 ? 'col-lap2' : ''}">${escapeHtml(formatColLabel(c))}</th>`).join('');
-
-      document.getElementById('mobile-col-select').innerHTML = cols.map((c, i) =>
-        `<option value="${i + 1}" ${state.mobileCol === i + 1 ? 'selected' : ''}>${escapeHtml(formatColLabel(c))}</option>`
-      ).join('');
-
+      const half = state.sheetView, cols = state.columns[half] || createDefaultColumns();
+      document.getElementById('scoresheet-thead-row').innerHTML = `<th class="player-col-head">打順・選手名（交代最大4行）</th>` + cols.map(c => `<th style="width:122px;" class="${c.lap > 1 ? 'col-lap2' : ''}">${escapeHtml(formatColLabel(c))}</th>`).join('');
+      document.getElementById('mobile-col-select').innerHTML = cols.map((c, i) => `<option value="${i + 1}" ${state.mobileCol === i + 1 ? 'selected' : ''}>${escapeHtml(formatColLabel(c))}</option>`).join('');
       let html = '';
       for (let order = 1; order <= 9; order++) {
         const entries = state.players[half][order - 1] || [createDefaultPlayerEntry(order, true)];
@@ -1485,29 +1335,23 @@
     }
 
     function updatePlayerField(h, oIdx, sIdx, f, v) { state.players[h][oIdx][sIdx][f] = v.trim(); saveState(); renderFormHeader(); }
-    function addPlayerRow(h, oIdx) {
-      if (state.players[h][oIdx].length >= MAX_PLAYERS_PER_ORDER) return;
-      state.players[h][oIdx].push({ name: '', number: '', pos: '', inning: String(state.currentInning) });
-      saveState(); renderScoreSheet(); renderFormHeader();
-    }
+    function addPlayerRow(h, oIdx) { if (state.players[h][oIdx].length >= MAX_PLAYERS_PER_ORDER) return; state.players[h][oIdx].push({ name: '', number: '', pos: '', inning: String(state.currentInning) }); saveState(); renderScoreSheet(); renderFormHeader(); }
     function removePlayerRow(h, oIdx, sIdx) { state.players[h][oIdx].splice(sIdx, 1); saveState(); renderScoreSheet(); renderFormHeader(); }
 
-    // 投球数集計（列メタの inning で合算）
-    function calcAutoPitchData(attackHalf) {
+    function calcAutoPitchData(attackHalf, src = state) {
       const perInning = [0,0,0,0,0,0,0];
-      (state.columns[attackHalf] || []).forEach((col, idx) => {
-        const recs = Object.values(state.records[attackHalf]?.[idx + 1] || {});
+      (src.columns?.[attackHalf] || []).forEach((col, idx) => {
+        const recs = Object.values(src.records?.[attackHalf]?.[idx + 1] || {});
         const cnt = recs.reduce((acc, r) => acc + (getDisplayPitches(r).length + 1), 0);
         if (col.inning >= 1 && col.inning <= 7) perInning[col.inning - 1] += cnt;
       });
       return perInning;
     }
-    function calcPitchData(attackHalf) {
+    function calcPitchData(attackHalf, src = state) {
       const pitcherSide = attackHalf === 'bottom' ? 'top' : 'bottom';
-      const ovs = state.pitchOverrides?.[pitcherSide] || {};
-      const auto = calcAutoPitchData(attackHalf);
-      const perInning = [], isOverridden = [];
-      let sum = 0;
+      const ovs = src.pitchOverrides?.[pitcherSide] || {};
+      const auto = calcAutoPitchData(attackHalf, src);
+      const perInning = [], isOverridden = []; let sum = 0;
       for (let i = 1; i <= 7; i++) {
         const has = ovs[i] !== undefined && ovs[i] !== '' && !isNaN(Number(ovs[i]));
         const val = has ? Math.max(0, Number(ovs[i])) : auto[i - 1];
@@ -1537,9 +1381,7 @@
       ['top', 'bottom'].forEach(h => {
         for (let i = 1; i <= 7; i++) {
           const runs = getCurrentInningRuns(h, i);
-          if (state.rules.maxRuns > 0 && runs >= state.rules.maxRuns) {
-            alerts.push(`<span class="alert-pill">⚠️ ${i}回${h === 'top' ? '表' : '裏'}：得点上限(${state.rules.maxRuns}点)到達</span>`);
-          }
+          if (state.rules.maxRuns > 0 && runs >= state.rules.maxRuns) alerts.push(`<span class="alert-pill">⚠️ ${i}回${h === 'top' ? '表' : '裏'}：得点上限(${state.rules.maxRuns}点)到達</span>`);
         }
       });
       if (calcPitchData('bottom').sum >= state.rules.maxPitches) alerts.push(`<span class="alert-pill">⚠️ ${escapeHtml(state.topTeam)}投球数上限(${state.rules.maxPitches}球)到達</span>`);
@@ -1549,8 +1391,167 @@
     }
 
     // =========================================================================
-    // PDF印刷（state.columns と完全連動）
+    // 試合分析ロジック（現在の試合 ＆ 複数JSON合算）
     // =========================================================================
+    function setAnalysisSide(s) {
+      analysisSide = s;
+      document.getElementById('ana-side-our').classList.toggle('active', s === 'our');
+      document.getElementById('ana-side-opp').classList.toggle('active', s === 'opp');
+      renderAnalysis();
+    }
+    function fmtRate(num, den) {
+      if (!den || den <= 0) return '-';
+      const v = num / den;
+      return v.toFixed(3).replace(/^0/, '');
+    }
+    function exportScoreJson() {
+      const payload = { schema: 'yankees_score_7col_v2', exportedAt: new Date().toISOString(), ...state };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const dt = (state.meta.date || new Date().toISOString().slice(0, 10)).replace(/\//g, '-');
+      a.download = `スコア_${dt}_${state.bottomTeam}_vs_${state.topTeam}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('試合データをJSONで書き出しました');
+    }
+    function importAnalysisJson(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      Promise.all(files.map(f => f.text().then(t => ({ name: f.name, data: JSON.parse(t) })))).then(items => {
+        loadedGames.push(...items);
+        document.getElementById('ana-game-filter').value = 'all';
+        document.getElementById('btn-clear-loaded').classList.remove('hidden');
+        renderAnalysis();
+        showToast(`${items.length}件のJSONを追加集計しました`);
+      }).catch(() => showToast('JSONの読み込みに失敗しました'));
+      e.target.value = '';
+    }
+    function clearLoadedGames() {
+      loadedGames = [];
+      document.getElementById('ana-game-filter').value = 'current';
+      document.getElementById('btn-clear-loaded').classList.add('hidden');
+      renderAnalysis();
+      showToast('読込済みJSONを解除しました');
+    }
+
+    function renderAnalysis() {
+      const filter = document.getElementById('ana-game-filter').value;
+      const games = filter === 'all' ? [{ name: '現在の試合', data: state }, ...loadedGames] : [{ name: '現在の試合', data: state }];
+      const infoEl = document.getElementById('ana-loaded-info');
+      if (loadedGames.length > 0) {
+        infoEl.classList.remove('hidden');
+        infoEl.textContent = `集計対象: ${games.length}試合（現在の試合 + JSON ${loadedGames.length}件: ${loadedGames.map(g => g.name).join(', ')}）`;
+      } else infoEl.classList.add('hidden');
+
+      const playerMap = new Map();
+      const spray = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+      const outcomes = { hit: 0, walk: 0, hbp: 0, error: 0, so: 0, grounder: 0, fly: 0 };
+      const innRuns = [0,0,0,0,0,0,0], innPitches = [0,0,0,0,0,0,0];
+      const memos = [];
+      let totalPA = 0, totalAB = 0, totalH = 0, totalTB = 0, totalBB = 0, totalHBP = 0, totalR = 0, totalRBI = 0, totalSB = 0, totalCS = 0, totalSO = 0, totalPitches = 0;
+
+      games.forEach(g => {
+        const d = g.data;
+        const ourSide = d.ourSide || 'bottom';
+        const side = analysisSide === 'our' ? ourSide : (ourSide === 'bottom' ? 'top' : 'bottom');
+        const oppSide = side === 'top' ? 'bottom' : 'top';
+        const cols = d.columns?.[side] || createDefaultColumns();
+        const pitchData = calcPitchData(oppSide, d);
+        for (let i = 0; i < 7; i++) innPitches[i] += pitchData.perInning[i] || 0;
+        totalPitches += pitchData.sum || 0;
+
+        for (let order = 1; order <= 9; order++) {
+          const entries = d.players?.[side]?.[order - 1] || [createDefaultPlayerEntry(order, true)];
+          cols.forEach((col, cIdx) => {
+            const rec = d.records?.[side]?.[cIdx + 1]?.[order];
+            if (!rec) return;
+            const pObj = entries[rec.batterSlot || 0] || entries[0] || { name: `${order}番 選手` };
+            const pName = (pObj.name || `${order}番 選手`).trim();
+            const key = filter === 'all' ? pName : `${order}__${pName}`;
+            if (!playerMap.has(key)) playerMap.set(key, { order, name: pName, pa: 0, ab: 0, h1: 0, h2: 0, h3: 0, hr: 0, bb: 0, hbp: 0, so: 0, rbi: 0, runs: 0, sb: 0, cs: 0 });
+            const st = playerMap.get(key);
+            st.pa++; totalPA++;
+            const rt = rec.result?.type;
+            if (rt === 'hit') {
+              st.ab++; totalAB++; totalH++; outcomes.hit++;
+              const hb = rec.result.hitBase || '1B';
+              if (hb === '2B') { st.h2++; totalTB += 2; }
+              else if (hb === '3B') { st.h3++; totalTB += 3; }
+              else if (hb === 'HR') { st.hr++; totalTB += 4; }
+              else { st.h1++; totalTB += 1; }
+              const dir = parseInt(rec.result.hitDir, 10);
+              if (dir >= 1 && dir <= 9) spray[dir]++;
+            } else if (rt === 'walk') { st.bb++; totalBB++; outcomes.walk++; }
+            else if (rt === 'hbp') { st.hbp++; totalHBP++; outcomes.hbp++; }
+            else if (rt === 'error') { st.ab++; totalAB++; outcomes.error++; }
+            else if (rt === 'sk' || rt === 'k') { st.ab++; totalAB++; st.so++; totalSO++; outcomes.so++; }
+            else if (rt === 'grounder') { st.ab++; totalAB++; outcomes.grounder++; }
+            else if (rt === 'fly') { st.ab++; totalAB++; outcomes.fly++; }
+
+            if (rec.scored) { st.runs++; totalR++; if (col.inning >= 1 && col.inning <= 7) innRuns[col.inning - 1]++; }
+            if (rec.rbi) { st.rbi += rec.rbi; totalRBI += rec.rbi; }
+            ['second','third','home'].forEach(k => { if (rec.advances?.[k] === 'S') { st.sb++; totalSB++; } });
+            if (rec.runnerOut) { st.cs++; totalCS++; }
+            if (rec.memo && rec.memo.trim()) memos.push({ game: g.name, col: formatColLabel(col), player: pName, text: rec.memo.trim() });
+          });
+        }
+      });
+
+      const obp = (totalH + totalBB + totalHBP) / Math.max(1, totalAB + totalBB + totalHBP);
+      const slg = totalTB / Math.max(1, totalAB);
+      document.getElementById('ana-kpi-grid').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">チーム打率</div><div class="kpi-val">${fmtRate(totalH, totalAB)}</div><div class="kpi-sub">${totalH}安打 / ${totalAB}打数</div></div>
+        <div class="kpi-card"><div class="kpi-label">出塁率 (OBP)</div><div class="kpi-val">${fmtRate(totalH + totalBB + totalHBP, totalAB + totalBB + totalHBP)}</div><div class="kpi-sub">四死球 ${totalBB + totalHBP}</div></div>
+        <div class="kpi-card"><div class="kpi-label">OPS</div><div class="kpi-val">${totalAB > 0 ? (obp + slg).toFixed(3).replace(/^0/, '') : '-'}</div><div class="kpi-sub">長打率 ${fmtRate(totalTB, totalAB)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">得点 / 盗塁</div><div class="kpi-val">${totalR} / ${totalSB}</div><div class="kpi-sub">打点 ${totalRBI}・走塁死 ${totalCS}</div></div>
+        <div class="kpi-card"><div class="kpi-label">守備時 総投球数</div><div class="kpi-val">${totalPitches}</div><div class="kpi-sub">三振(打) ${totalSO}・打席 ${totalPA}</div></div>`;
+
+      const rows = Array.from(playerMap.values()).sort((a, b) => a.order - b.order);
+      document.getElementById('ana-batting-body').innerHTML = rows.length ? rows.map(r => {
+        const h = r.h1 + r.h2 + r.h3 + r.hr;
+        const tb = r.h1 + r.h2 * 2 + r.h3 * 3 + r.hr * 4;
+        const rObp = (r.ab + r.bb + r.hbp) > 0 ? (h + r.bb + r.hbp) / (r.ab + r.bb + r.hbp) : 0;
+        const rSlg = r.ab > 0 ? tb / r.ab : 0;
+        const ops = r.ab > 0 ? (rObp + rSlg).toFixed(3).replace(/^0/, '') : '-';
+        return `<tr>
+          <td class="left">${escapeHtml(r.name)}</td><td>${r.pa}</td><td>${r.ab}</td><td>${h}</td>
+          <td>${r.h1}</td><td>${r.h2}</td><td>${r.h3}</td><td>${r.hr}</td>
+          <td class="text-forest font-black">${fmtRate(h, r.ab)}</td><td>${fmtRate(h + r.bb + r.hbp, r.ab + r.bb + r.hbp)}</td>
+          <td>${fmtRate(tb, r.ab)}</td><td class="text-accent font-black">${ops}</td>
+          <td>${r.bb}</td><td>${r.hbp}</td><td>${r.so}</td><td>${r.rbi}</td><td>${r.runs}</td><td>${r.sb}</td><td>${r.cs}</td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="19" style="padding:14px;color:var(--muted);">まだ打席データがありません</td></tr>`;
+
+      const sprayOrder = [7,8,9,5,6,4,1,2,3];
+      const maxSpray = Math.max(1, ...Object.values(spray));
+      document.getElementById('ana-spray-grid').innerHTML = sprayOrder.map(num => {
+        const p = POSITIONS.find(x => x.num === num);
+        const cnt = spray[num];
+        return `<div class="spray-cell"><div class="dir-name">${num} ${p.short}</div><div class="dir-cnt">${cnt}</div><div class="dir-bar"><div class="dir-bar-fill" style="width:${Math.round((cnt / maxSpray) * 100)}%"></div></div></div>`;
+      }).join('');
+
+      const maxInnR = Math.max(1, ...innRuns), maxInnP = Math.max(1, ...innPitches);
+      document.getElementById('ana-inning-bars').innerHTML = [0,1,2,3,4,5,6].map(i => `
+        <div class="bar-row"><span style="width:28px;font-weight:900;">${i + 1}回</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((innRuns[i] / maxInnR) * 100)}%"></div></div><span style="width:34px;text-align:right;font-weight:700;">${innRuns[i]}点</span>
+          <div class="bar-track"><div class="bar-fill accent" style="width:${Math.round((innPitches[i] / maxInnP) * 100)}%"></div></div><span style="width:38px;text-align:right;font-weight:700;">${innPitches[i]}球</span>
+        </div>`).join('');
+
+      const oLabels = [['hit','安打'],['walk','四球'],['hbp','死球'],['error','失策'],['so','三振'],['grounder','ゴロ'],['fly','フライ']];
+      const maxO = Math.max(1, ...Object.values(outcomes));
+      document.getElementById('ana-outcome-bars').innerHTML = oLabels.map(([k, lbl]) => `
+        <div class="bar-row"><span style="width:48px;font-weight:900;">${lbl}</span>
+          <div class="bar-track"><div class="bar-fill ${k === 'hit' ? 'accent' : ''}" style="width:${Math.round((outcomes[k] / maxO) * 100)}%"></div></div>
+          <span style="width:36px;text-align:right;font-weight:700;">${outcomes[k]}</span>
+        </div>`).join('');
+
+      document.getElementById('ana-memo-list').innerHTML = memos.length ? memos.map(m =>
+        `<div class="memo-item"><b>${escapeHtml(m.col)} ${escapeHtml(m.player)}</b>: ${escapeHtml(m.text)} <span class="text-muted text-2xs">(${escapeHtml(m.game)})</span></div>`
+      ).join('') : `<div class="text-xs text-muted">メモはありません</div>`;
+    }
+
+    // PDF印刷
     function printScorebook() { renderPrintPages(); window.print(); }
     function aggregatePlayerBatting(side) {
       const rows = [];
@@ -1565,11 +1566,8 @@
             if (rt === 'hit') { st.ab++; const hb = rec.result.hitBase || '1B'; if (hb === '2B') st.h2++; else if (hb === '3B') st.h3++; else if (hb === 'HR') st.hr++; else st.h1++; }
             else if (rt === 'walk') st.bb++; else if (rt === 'hbp') st.hbp++;
             else if (rt === 'sk' || rt === 'k') { st.ab++; st.so++; } else if (rt) st.ab++;
-            if (rec.scored) st.runs++;
-            if (rec.rbi) st.rbi += rec.rbi;
-            if (rec.advances?.second === 'S') st.sb++;
-            if (rec.advances?.third === 'S') st.sb++;
-            if (rec.advances?.home === 'S') st.sb++;
+            if (rec.scored) st.runs++; if (rec.rbi) st.rbi += rec.rbi;
+            if (rec.advances?.second === 'S') st.sb++; if (rec.advances?.third === 'S') st.sb++; if (rec.advances?.home === 'S') st.sb++;
             if (rec.runnerOut) st.cs++;
           }
           if (sIdx === 0 || st.name || st.pa > 0) rows.push(st);
@@ -1577,98 +1575,32 @@
       }
       return rows;
     }
-
     function renderPrintPages() {
       const tStats = computeTeamStats('top'), bStats = computeTeamStats('bottom');
-      const ourSide = state.ourSide || 'bottom';
-      const oppSide = ourSide === 'bottom' ? 'top' : 'bottom';
-      const ourName = ourSide === 'bottom' ? state.bottomTeam : state.topTeam;
-      const oppName = oppSide === 'bottom' ? state.bottomTeam : state.topTeam;
+      const ourSide = state.ourSide || 'bottom', oppSide = ourSide === 'bottom' ? 'top' : 'bottom';
+      const ourName = ourSide === 'bottom' ? state.bottomTeam : state.topTeam, oppName = oppSide === 'bottom' ? state.bottomTeam : state.topTeam;
       const ourPitch = calcPitchData(oppSide), oppPitch = calcPitchData(ourSide);
-
       const batRows = aggregatePlayerBatting(ourSide).slice(0, 14);
-      const batHtml = batRows.map(r => `<tr class="pb-bat-row" style="text-align:center;">
-        <td>${escapeHtml(r.number)}</td><td style="text-align:left;padding-left:3px;font-weight:700;">${escapeHtml(r.name)}</td>
-        <td>${r.pa||''}</td><td>${r.ab||''}</td><td>${r.h1||''}</td><td>${r.h2||''}</td><td>${r.h3||''}</td><td>${r.hr||''}</td>
-        <td>${r.bb||''}</td><td>${r.hbp||''}</td><td>${r.runs||''}</td><td>${r.rbi||''}</td><td>${r.sb||''}</td><td>${r.cs||''}</td><td>${r.so||''}</td>
-        <td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('') +
-        Array.from({ length: Math.max(0, 14 - batRows.length) }).map(() => `<tr class="pb-bat-row">${'<td></td>'.repeat(22)}</tr>`).join('');
-
-      document.getElementById('print-page-1').innerHTML = `
-        <div style="font-size:9.5pt;font-weight:900;color:#1E3F2B;display:flex;justify-content:space-between;">
-          <span>${escapeHtml(ourName)}｜打撃成績・投手成績・試合分析（左ページ）</span>
-          <span style="font-size:7.5pt;">大会名：${escapeHtml(state.meta.tournament)} ／ ${escapeHtml(state.meta.date)}</span>
-        </div>
-        <table class="pb-table">
-          <thead>
-            <tr class="pb-header-bg"><th rowspan="2" style="width:24px;">背</th><th rowspan="2" style="width:128px;">選手名</th><th rowspan="2">打席</th><th rowspan="2">打数</th><th colspan="4">安打</th><th rowspan="2">四</th><th rowspan="2">死</th><th rowspan="2">得</th><th rowspan="2">打点</th><th rowspan="2">盗</th><th rowspan="2">盗刺</th><th rowspan="2">三振</th><th rowspan="2">犠打</th><th rowspan="2">犠飛</th><th rowspan="2">残</th><th rowspan="2">失</th><th rowspan="2">併</th><th rowspan="2">補</th><th rowspan="2">刺</th></tr>
-            <tr class="pb-sub-bg"><th>単</th><th>二</th><th>三</th><th>本</th></tr>
-          </thead>
-          <tbody>${batHtml}</tbody>
-        </table>
-        <table class="pb-table">
-          <thead><tr class="pb-header-bg"><th style="width:32px;">投手</th><th style="width:96px;">自チーム投手(${escapeHtml(ourName)})</th><th>1回</th><th>2回</th><th>3回</th><th>4回</th><th>5回</th><th>6回</th><th>7回</th><th>計</th></tr></thead>
-          <tbody>
-            <tr class="pb-pitch-row" style="text-align:center;"><td class="pb-sub-bg">先発</td><td></td>${ourPitch.perInning.map(v => `<td>${v||''}</td>`).join('')}<td style="font-weight:900;">${ourPitch.sum}</td></tr>
-            <tr class="pb-pitch-row"><td class="pb-sub-bg" style="text-align:center;">2番手</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr class="pb-pitch-row"><td class="pb-sub-bg" style="text-align:center;">3番手</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr class="pb-pitch-row"><td class="pb-sub-bg" style="text-align:center;">4番手</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          </tbody>
-        </table>
-        <table class="pb-table">
-          <thead><tr class="pb-sub-bg"><th style="width:32px;">投手</th><th style="width:120px;">相手投手(${escapeHtml(oppName)})</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>計</th></tr></thead>
-          <tbody><tr class="pb-pitch-row" style="text-align:center;"><td class="pb-sub-bg">先発</td><td></td>${oppPitch.perInning.map(v => `<td>${v||''}</td>`).join('')}<td style="font-weight:900;">${oppPitch.sum}</td></tr></tbody>
-        </table>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
-          <div class="pb-analysis-box"><b>試合分析(${escapeHtml(ourName)})</b><br>投球上限:${state.rules.maxPitches}球 ／ 得点上限:${state.rules.maxRuns}点 ／ 記録者:${escapeHtml(state.meta.scorer)}</div>
-          <div class="pb-analysis-box"><b>対戦チーム分析(${escapeHtml(oppName)})</b><br>球場:${escapeHtml(state.meta.stadium)} ／ 監督:${escapeHtml(state.meta.manager)}</div>
-        </div>
-        <table class="pb-table">
-          <tr class="pb-sub-bg" style="text-align:center;"><td style="width:130px;">チーム名</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>計</td><td>H/E</td></tr>
-          <tr style="text-align:center;font-weight:700;"><td style="text-align:left;padding-left:4px;">先:${escapeHtml(state.topTeam)}</td>${[...tStats.inningRuns,'','',''].map(r => `<td>${r}</td>`).join('')}<td>${tStats.totalRuns}</td><td>${tStats.totalHits}/${tStats.totalErrors}</td></tr>
-          <tr style="text-align:center;font-weight:700;"><td style="text-align:left;padding-left:4px;">後:${escapeHtml(state.bottomTeam)}</td>${[...bStats.inningRuns,'','',''].map(r => `<td>${r}</td>`).join('')}<td>${bStats.totalRuns}</td><td>${bStats.totalHits}/${bStats.totalErrors}</td></tr>
-        </table>`;
-
+      const batHtml = batRows.map(r => `<tr class="pb-bat-row" style="text-align:center;"><td>${escapeHtml(r.number)}</td><td style="text-align:left;padding-left:3px;font-weight:700;">${escapeHtml(r.name)}</td><td>${r.pa||''}</td><td>${r.ab||''}</td><td>${r.h1||''}</td><td>${r.h2||''}</td><td>${r.h3||''}</td><td>${r.hr||''}</td><td>${r.bb||''}</td><td>${r.hbp||''}</td><td>${r.runs||''}</td><td>${r.rbi||''}</td><td>${r.sb||''}</td><td>${r.cs||''}</td><td>${r.so||''}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('') + Array.from({ length: Math.max(0, 14 - batRows.length) }).map(() => `<tr class="pb-bat-row">${'<td></td>'.repeat(22)}</tr>`).join('');
+      document.getElementById('print-page-1').innerHTML = `<div style="font-size:9.5pt;font-weight:900;color:#1E3F2B;display:flex;justify-content:space-between;"><span>${escapeHtml(ourName)}｜打撃成績・投手成績・試合分析（左ページ）</span><span style="font-size:7.5pt;">大会名：${escapeHtml(state.meta.tournament)} ／ ${escapeHtml(state.meta.date)}</span></div><table class="pb-table"><thead><tr class="pb-header-bg"><th rowspan="2" style="width:24px;">背</th><th rowspan="2" style="width:128px;">選手名</th><th rowspan="2">打席</th><th rowspan="2">打数</th><th colspan="4">安打</th><th rowspan="2">四</th><th rowspan="2">死</th><th rowspan="2">得</th><th rowspan="2">打点</th><th rowspan="2">盗</th><th rowspan="2">盗刺</th><th rowspan="2">三振</th><th rowspan="2">犠打</th><th rowspan="2">犠飛</th><th rowspan="2">残</th><th rowspan="2">失</th><th rowspan="2">併</th><th rowspan="2">補</th><th rowspan="2">刺</th></tr><tr class="pb-sub-bg"><th>単</th><th>二</th><th>三</th><th>本</th></tr></thead><tbody>${batHtml}</tbody></table><table class="pb-table"><thead><tr class="pb-header-bg"><th style="width:32px;">投手</th><th style="width:96px;">自チーム投手(${escapeHtml(ourName)})</th><th>1回</th><th>2回</th><th>3回</th><th>4回</th><th>5回</th><th>6回</th><th>7回</th><th>計</th></tr></thead><tbody><tr class="pb-pitch-row" style="text-align:center;"><td class="pb-sub-bg">先発</td><td></td>${ourPitch.perInning.map(v => `<td>${v||''}</td>`).join('')}<td style="font-weight:900;">${ourPitch.sum}</td></tr><tr class="pb-pitch-row"><td class="pb-sub-bg" style="text-align:center;">2番手</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table><table class="pb-table"><thead><tr class="pb-sub-bg"><th style="width:32px;">投手</th><th style="width:120px;">相手投手(${escapeHtml(oppName)})</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>計</th></tr></thead><tbody><tr class="pb-pitch-row" style="text-align:center;"><td class="pb-sub-bg">先発</td><td></td>${oppPitch.perInning.map(v => `<td>${v||''}</td>`).join('')}<td style="font-weight:900;">${oppPitch.sum}</td></tr></tbody></table><table class="pb-table"><tr class="pb-sub-bg" style="text-align:center;"><td style="width:130px;">チーム名</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>計</td><td>H/E</td></tr><tr style="text-align:center;font-weight:700;"><td style="text-align:left;padding-left:4px;">先:${escapeHtml(state.topTeam)}</td>${[...tStats.inningRuns,'','',''].map(r => `<td>${r}</td>`).join('')}<td>${tStats.totalRuns}</td><td>${tStats.totalHits}/${tStats.totalErrors}</td></tr><tr style="text-align:center;font-weight:700;"><td style="text-align:left;padding-left:4px;">後:${escapeHtml(state.bottomTeam)}</td>${[...bStats.inningRuns,'','',''].map(r => `<td>${r}</td>`).join('')}<td>${bStats.totalRuns}</td><td>${bStats.totalHits}/${bStats.totalErrors}</td></tr></table>`;
       const buildBlock = (side, title) => {
         const cols = state.columns[side] || createDefaultColumns();
         let rows = '';
         for (let order = 1; order <= 9; order++) {
           const entries = state.players[side][order - 1] || [];
-          rows += `<tr class="pb-sheet-row">
-            <td style="width:24px;text-align:center;">${entries.map(p => escapeHtml(p.pos)).filter(Boolean).join('<br>')}</td>
-            <td style="width:18px;text-align:center;font-weight:900;" class="pb-gray-bg">${order}</td>
-            <td style="width:160px;vertical-align:top;padding:1px 3px;">${entries.map(p => `<div style="font-size:6.8pt;line-height:1.1;">${escapeHtml(p.name)}</div>`).join('')}</td>
-            <td style="width:22px;text-align:center;vertical-align:top;">${entries.map(p => `<div style="font-size:6.2pt;">${escapeHtml(p.number)}</div>`).join('')}</td>
-            ${cols.map((_, i) => `<td style="padding:0;">${buildScoreCellSVG(state.records[side]?.[i + 1]?.[order] || null, 'pb-cell-svg')}</td>`).join('')}
-          </tr>`;
+          rows += `<tr class="pb-sheet-row"><td style="width:24px;text-align:center;">${entries.map(p => escapeHtml(p.pos)).filter(Boolean).join('<br>')}</td><td style="width:18px;text-align:center;font-weight:900;" class="pb-gray-bg">${order}</td><td style="width:160px;vertical-align:top;padding:1px 3px;">${entries.map(p => `<div style="font-size:6.8pt;line-height:1.1;">${escapeHtml(p.name)}</div>`).join('')}</td><td style="width:22px;text-align:center;vertical-align:top;">${entries.map(p => `<div style="font-size:6.2pt;">${escapeHtml(p.number)}</div>`).join('')}</td>${cols.map((_, i) => `<td style="padding:0;">${buildScoreCellSVG(state.records[side]?.[i + 1]?.[order] || null, 'pb-cell-svg')}</td>`).join('')}</tr>`;
         }
-        return `<table class="pb-table">
-          <thead><tr class="pb-header-bg"><th style="width:24px;">守</th><th style="width:18px;">打</th><th style="width:160px;">選手名（${escapeHtml(title)}）</th><th style="width:22px;">背</th>${cols.map(c => `<th>${escapeHtml(formatColLabel(c))}</th>`).join('')}</tr></thead>
-          <tbody>${rows}</tbody>
-        </table>`;
+        return `<table class="pb-table"><thead><tr class="pb-header-bg"><th style="width:24px;">守</th><th style="width:18px;">打</th><th style="width:160px;">選手名（${escapeHtml(title)}）</th><th style="width:22px;">背</th>${cols.map(c => `<th>${escapeHtml(formatColLabel(c))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
       };
-
-      document.getElementById('print-page-2').innerHTML = `
-        <table class="pb-table" style="margin-bottom:4px;">
-          <tr><td class="pb-sub-bg" style="width:48px;">大会名</td><td>${escapeHtml(state.meta.tournament)}</td><td class="pb-sub-bg" style="width:42px;">試合日</td><td style="width:84px;">${escapeHtml(state.meta.date)}</td><td class="pb-sub-bg" style="width:42px;">球場</td><td>${escapeHtml(state.meta.stadium)}</td><td class="pb-sub-bg" style="width:42px;">監督</td><td style="width:84px;">${escapeHtml(state.meta.manager)}</td></tr>
-        </table>
-        ${buildBlock('top', `先攻：${state.topTeam}`)}
-        ${buildBlock('bottom', `後攻：${state.bottomTeam}`)}`;
+      document.getElementById('print-page-2').innerHTML = `<table class="pb-table" style="margin-bottom:4px;"><tr><td class="pb-sub-bg" style="width:48px;">大会名</td><td>${escapeHtml(state.meta.tournament)}</td><td class="pb-sub-bg" style="width:42px;">試合日</td><td style="width:84px;">${escapeHtml(state.meta.date)}</td><td class="pb-sub-bg" style="width:42px;">球場</td><td>${escapeHtml(state.meta.stadium)}</td><td class="pb-sub-bg" style="width:42px;">監督</td><td style="width:84px;">${escapeHtml(state.meta.manager)}</td></tr></table>${buildBlock('top', `先攻：${state.topTeam}`)}${buildBlock('bottom', `後攻：${state.bottomTeam}`)}`;
     }
 
-    // =========================================================================
     // モーダル制御
-    // =========================================================================
     function openEditModal(half, colIdx, order) {
       const rec = state.records[half]?.[colIdx]?.[order];
       if (!rec) {
         const col = state.columns[half]?.[colIdx - 1];
-        if (col) {
-          state.currentHalf = half; state.currentInning = col.inning; state.nextBatter[half] = order;
-          document.getElementById('select-inning').value = String(col.inning);
-          document.getElementById('select-half').value = half;
-          renderAll(); showToast(`${formatColLabel(col)} ${order}番を入力対象にしました`);
-        }
+        if (col) { state.currentHalf = half; state.currentInning = col.inning; state.nextBatter[half] = order; document.getElementById('select-inning').value = String(col.inning); document.getElementById('select-half').value = half; renderAll(); showToast(`${formatColLabel(col)} ${order}番を入力対象にしました`); }
         return;
       }
       editingTarget = { half, colIdx, order };
@@ -1685,8 +1617,7 @@
     function closeEditModal() { document.getElementById('edit-modal').classList.remove('open'); editingTarget = null; }
     function saveCellEdit() {
       if (!editingTarget) return;
-      const { half, colIdx, order } = editingTarget;
-      const rec = state.records[half][colIdx][order];
+      const { half, colIdx, order } = editingTarget, rec = state.records[half][colIdx][order];
       rec.advances = { second: document.getElementById('edit-second').value.trim(), third: document.getElementById('edit-third').value.trim(), home: document.getElementById('edit-home').value.trim() };
       rec.memo = document.getElementById('edit-memo').value.trim();
       rec.scored = document.getElementById('edit-scored').checked;
@@ -1695,96 +1626,32 @@
       else rec.runnerOutNumber = null;
       saveState(); renderAll(); closeEditModal(); showToast('マス目を更新しました');
     }
-    function deleteCellRecord() {
-      if (!editingTarget) return;
-      delete state.records[editingTarget.half][editingTarget.colIdx][editingTarget.order];
-      saveState(); renderAll(); closeEditModal(); showToast('削除しました');
-    }
-
-    function openSettingsModal() {
-      document.getElementById('setting-max-pitches').value = state.rules.maxPitches;
-      document.getElementById('setting-max-time').value = state.rules.maxTime;
-      document.getElementById('setting-max-runs').value = state.rules.maxRuns;
-      document.getElementById('settings-modal').classList.add('open');
-    }
+    function deleteCellRecord() { if (!editingTarget) return; delete state.records[editingTarget.half][editingTarget.colIdx][editingTarget.order]; saveState(); renderAll(); closeEditModal(); showToast('削除しました'); }
+    function openSettingsModal() { document.getElementById('setting-max-pitches').value = state.rules.maxPitches; document.getElementById('setting-max-time').value = state.rules.maxTime; document.getElementById('setting-max-runs').value = state.rules.maxRuns; document.getElementById('settings-modal').classList.add('open'); }
     function closeSettingsModal() { document.getElementById('settings-modal').classList.remove('open'); }
-    function saveSettings() {
-      state.rules.maxPitches = parseInt(document.getElementById('setting-max-pitches').value, 10) || 60;
-      state.rules.maxTime = parseInt(document.getElementById('setting-max-time').value, 10) || 70;
-      state.rules.maxRuns = parseInt(document.getElementById('setting-max-runs').value, 10) || 5;
-      saveState(); renderAll(); closeSettingsModal(); showToast('ルールを保存しました');
-    }
-
+    function saveSettings() { state.rules.maxPitches = parseInt(document.getElementById('setting-max-pitches').value, 10) || 60; state.rules.maxTime = parseInt(document.getElementById('setting-max-time').value, 10) || 70; state.rules.maxRuns = parseInt(document.getElementById('setting-max-runs').value, 10) || 5; saveState(); renderAll(); closeSettingsModal(); showToast('ルールを保存しました'); }
     function openPitchEditModal() {
       const tA = calcAutoPitchData('bottom'), bA = calcAutoPitchData('top');
-      const sec = (side, lbl, name, arr) => `<div style="background:var(--cream);border:1px solid var(--gridline);border-radius:8px;padding:8px;">
-        <div style="font-weight:900;color:var(--forest);margin-bottom:6px;">${lbl}：${escapeHtml(name)}</div>
-        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;">
-          ${[1,2,3,4,5,6,7].map(i => `<div style="text-align:center;"><div style="font-size:10px;font-weight:700;">${i}回</div><input type="number" id="ov-${side}-${i}" value="${state.pitchOverrides[side][i] ?? ''}" placeholder="${arr[i-1]}" class="modal-input text-center" style="padding:3px 2px;"></div>`).join('')}
-        </div></div>`;
+      const sec = (side, lbl, name, arr) => `<div style="background:var(--cream);border:1px solid var(--gridline);border-radius:8px;padding:8px;"><div style="font-weight:900;color:var(--forest);margin-bottom:6px;">${lbl}：${escapeHtml(name)}</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;">${[1,2,3,4,5,6,7].map(i => `<div style="text-align:center;"><div style="font-size:10px;font-weight:700;">${i}回</div><input type="number" id="ov-${side}-${i}" value="${state.pitchOverrides[side][i] ?? ''}" placeholder="${arr[i-1]}" class="modal-input text-center" style="padding:3px 2px;"></div>`).join('')}</div></div>`;
       document.getElementById('pitch-edit-body').innerHTML = sec('top', '先攻', state.topTeam, tA) + sec('bottom', '後攻', state.bottomTeam, bA);
       document.getElementById('pitch-edit-modal').classList.add('open');
     }
     function closePitchEditModal() { document.getElementById('pitch-edit-modal').classList.remove('open'); }
-    function savePitchOverrides() {
-      ['top', 'bottom'].forEach(side => {
-        state.pitchOverrides[side] = {};
-        for (let i = 1; i <= 7; i++) {
-          const v = document.getElementById(`ov-${side}-${i}`).value.trim();
-          if (v !== '' && !isNaN(Number(v))) state.pitchOverrides[side][i] = Math.max(0, parseInt(v, 10));
-        }
-      });
-      saveState(); renderAll(); closePitchEditModal(); showToast('球数を保存しました');
-    }
+    function savePitchOverrides() { ['top', 'bottom'].forEach(side => { state.pitchOverrides[side] = {}; for (let i = 1; i <= 7; i++) { const v = document.getElementById(`ov-${side}-${i}`).value.trim(); if (v !== '' && !isNaN(Number(v))) state.pitchOverrides[side][i] = Math.max(0, parseInt(v, 10)); } }); saveState(); renderAll(); closePitchEditModal(); showToast('球数を保存しました'); }
     function resetAllPitchOverrides() { state.pitchOverrides = { top: {}, bottom: {} }; saveState(); renderAll(); closePitchEditModal(); }
-
-    function toggleTimer() {
-      const btn = document.getElementById('timer-btn');
-      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; btn.textContent = '再開'; }
-      else { timerInterval = setInterval(() => { state.elapsedSeconds++; updateTimerDisplay(); if (state.elapsedSeconds % 60 === 0) renderAlerts(); }, 1000); btn.textContent = '停止'; }
-    }
-    function updateTimerDisplay() {
-      document.getElementById('timer-display').textContent = `${String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0')}:${String(state.elapsedSeconds % 60).padStart(2, '0')}`;
-    }
-    function openTimerEditModal() {
-      document.getElementById('edit-timer-min').value = Math.floor(state.elapsedSeconds / 60);
-      document.getElementById('edit-timer-sec').value = state.elapsedSeconds % 60;
-      document.getElementById('timer-modal').classList.add('open');
-    }
+    function toggleTimer() { const btn = document.getElementById('timer-btn'); if (timerInterval) { clearInterval(timerInterval); timerInterval = null; btn.textContent = '再開'; } else { timerInterval = setInterval(() => { state.elapsedSeconds++; updateTimerDisplay(); if (state.elapsedSeconds % 60 === 0) renderAlerts(); }, 1000); btn.textContent = '停止'; } }
+    function updateTimerDisplay() { document.getElementById('timer-display').textContent = `${String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0')}:${String(state.elapsedSeconds % 60).padStart(2, '0')}`; }
+    function openTimerEditModal() { document.getElementById('edit-timer-min').value = Math.floor(state.elapsedSeconds / 60); document.getElementById('edit-timer-sec').value = state.elapsedSeconds % 60; document.getElementById('timer-modal').classList.add('open'); }
     function closeTimerEditModal() { document.getElementById('timer-modal').classList.remove('open'); }
-    function saveTimerEdit(start) {
-      state.elapsedSeconds = (parseInt(document.getElementById('edit-timer-min').value, 10) || 0) * 60 + Math.min(59, parseInt(document.getElementById('edit-timer-sec').value, 10) || 0);
-      updateTimerDisplay(); saveState(); closeTimerEditModal(); if (start && !timerInterval) toggleTimer();
-    }
-
-    function openRosterModal() {
-      draftRoster = (state.roster || []).map(r => ({ ...r }));
-      if (draftRoster.length === 0) draftRoster.push({ name: '', number: '' });
-      renderRosterList(); document.getElementById('roster-modal').classList.add('open');
-    }
+    function saveTimerEdit(start) { state.elapsedSeconds = (parseInt(document.getElementById('edit-timer-min').value, 10) || 0) * 60 + Math.min(59, parseInt(document.getElementById('edit-timer-sec').value, 10) || 0); updateTimerDisplay(); saveState(); closeTimerEditModal(); if (start && !timerInterval) toggleTimer(); }
+    function openRosterModal() { draftRoster = (state.roster || []).map(r => ({ ...r })); if (draftRoster.length === 0) draftRoster.push({ name: '', number: '' }); renderRosterList(); document.getElementById('roster-modal').classList.add('open'); }
     function closeRosterModal() { document.getElementById('roster-modal').classList.remove('open'); }
-    function renderRosterList() {
-      document.getElementById('roster-list').innerHTML = draftRoster.map((r, i) => `<div class="flex items-center gap-1-5"><input type="text" value="${escapeHtml(r.number||'')}" placeholder="#" onchange="draftRoster[${i}].number=this.value.trim()" class="modal-input text-center" style="width:52px;"><input type="text" value="${escapeHtml(r.name||'')}" placeholder="選手名" onchange="draftRoster[${i}].name=this.value.trim()" class="modal-input flex-1"><button type="button" onclick="draftRoster.splice(${i},1);renderRosterList();" class="modal-btn modal-btn-danger">×</button></div>`).join('');
-    }
+    function renderRosterList() { document.getElementById('roster-list').innerHTML = draftRoster.map((r, i) => `<div class="flex items-center gap-1-5"><input type="text" value="${escapeHtml(r.number||'')}" placeholder="#" onchange="draftRoster[${i}].number=this.value.trim()" class="modal-input text-center" style="width:52px;"><input type="text" value="${escapeHtml(r.name||'')}" placeholder="選手名" onchange="draftRoster[${i}].name=this.value.trim()" class="modal-input flex-1"><button type="button" onclick="draftRoster.splice(${i},1);renderRosterList();" class="modal-btn modal-btn-danger">×</button></div>`).join(''); }
     function addRosterRow() { draftRoster.push({ name: '', number: '' }); renderRosterList(); }
     function saveRosterModal() { state.roster = draftRoster.filter(r => r.name && r.name.trim()); saveState(); closeRosterModal(); showToast('名簿を保存しました'); }
-
-    function openPlayerEditModal() {}
-    function closePlayerEditModal() { document.getElementById('player-edit-modal').classList.remove('open'); }
-
     function openResetModal() { document.getElementById('reset-modal').classList.add('open'); }
     function closeResetModal() { document.getElementById('reset-modal').classList.remove('open'); }
-    function confirmReset() {
-      safeRemoveStorage(STORAGE_KEY);
-      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; document.getElementById('timer-btn').textContent = '開始'; }
-      runnerUndoStack = [];
-      state.columns = { top: createDefaultColumns(), bottom: createDefaultColumns() };
-      state.records = { top: {}, bottom: {} };
-      state.nextBatter = { top: 1, bottom: 1 };
-      state.currentInning = 1; state.currentHalf = 'top'; state.sheetView = 'top'; state.mobileCol = 1;
-      state.draftPitches = []; state.pitchOverrides = { top: {}, bottom: {} }; state.elapsedSeconds = 0;
-      syncInputsFromState(); closeResetModal(); renderAll(); showToast('リセットしました');
-    }
+    function confirmReset() { safeRemoveStorage(STORAGE_KEY); if (timerInterval) { clearInterval(timerInterval); timerInterval = null; document.getElementById('timer-btn').textContent = '開始'; } runnerUndoStack = []; state.columns = { top: createDefaultColumns(), bottom: createDefaultColumns() }; state.records = { top: {}, bottom: {} }; state.nextBatter = { top: 1, bottom: 1 }; state.currentInning = 1; state.currentHalf = 'top'; state.sheetView = 'top'; state.mobileCol = 1; state.draftPitches = []; state.pitchOverrides = { top: {}, bottom: {} }; state.elapsedSeconds = 0; syncInputsFromState(); closeResetModal(); renderAll(); showToast('リセットしました'); }
 
     window.addEventListener('DOMContentLoaded', init);
   </script>
