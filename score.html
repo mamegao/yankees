@@ -256,6 +256,19 @@
     .ref-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .ref-table th, .ref-table td { border: 1px solid var(--gridline); padding: 7px 8px; text-align: left; }
     .ref-table th { background: var(--cream); color: var(--forest); width: 115px; font-weight: 900; }
+    .ref-stack { display: flex; flex-direction: column; gap: 12px; }
+    .ref-pos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .ref-pos-card { border: 1px solid var(--gridline); border-radius: 8px; padding: 8px 10px; background: #fff; display: flex; align-items: center; gap: 8px; }
+    .ref-pos-num { width: 26px; height: 26px; border-radius: 999px; background: var(--forest); color: #fff; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .ref-pos-card.highlight { border-color: var(--accent); background: #FFF7ED; }
+    .ref-pos-card.highlight .ref-pos-num { background: var(--accent); }
+    .ref-sym-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; padding: 2px 6px; border-radius: 5px; background: var(--forest); color: #fff; font-weight: 900; font-size: 12px; }
+    .ref-sym-badge.soft { background: var(--accent-soft); color: #9A3412; border: 1px solid var(--accent); }
+    .ref-sym-badge.red { background: #FEF2F2; color: var(--red); border: 1px solid #FCA5A5; }
+    .ref-sym-badge.blue { background: #EFF6FF; color: var(--penblue); border: 1px solid #93C5FD; }
+    .ref-cell-demo { display: flex; justify-content: center; padding: 6px; background: var(--cream); border-radius: 8px; border: 1px solid var(--gridline); }
+    .ref-tips-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .ref-tip-card { background: #FFFBEB; border: 1px solid #F59E0B; border-radius: 8px; padding: 8px 10px; font-size: 12px; }
     .toast { position: fixed; bottom: 18px; right: 16px; z-index: 60; background: var(--forest); color: #fff; padding: 8px 14px; border-radius: 10px; border-left: 4px solid var(--accent); font-size: 12px; font-weight: 700; box-shadow: var(--shadow-md); }
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 50; display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal-overlay.open { display: flex; }
@@ -682,20 +695,110 @@
       </div>
     </div>
 
-    <!-- タブ3：早見表 -->
+    <!-- タブ3：記号早見表（スコアの付け方講座ベース） -->
     <div id="view-reference" class="hidden">
-      <div class="ref-grid">
+      <div class="ref-stack">
         <section class="panel-card-soft">
-          <h2 class="sheet-title" style="margin-bottom:8px;">🏟️ 守備位置番号（1〜9）</h2>
-          <p class="text-xs text-muted" style="margin:0 0 8px;">1:投 2:捕 3:一 4:二 5:三 <b>6:遊</b> 7:左 8:中 9:右</p>
+          <h2 class="sheet-title" style="margin-bottom:6px;">📘 少年野球 スコア記号早見表（基本だけ覚えればOK）</h2>
+          <p class="text-xs text-muted" style="margin:0;">1マス＝1打席。<strong>右下（1塁）→ 右上（2塁）→ 左上（3塁）→ 左下（本塁）</strong>の反時計まわりに進塁を記録し、最後の結果になった1球はカウント欄に書きません。</p>
         </section>
+
+        <div class="ref-grid">
+          <section class="panel-card-soft">
+            <h3 class="sheet-title" style="margin-bottom:8px;">📐 1マスの見方（3ステップ）</h3>
+            <div class="ref-cell-demo" style="margin-bottom:8px;">
+              <svg viewBox="0 0 220 130" style="width:100%;max-width:300px;height:auto;display:block;">
+                <rect x="2" y="2" width="38" height="126" fill="#F3ECE0" stroke="#1E3F2B" stroke-width="1.5"/>
+                <rect x="40" y="2" width="178" height="126" fill="#FFFDF8" stroke="#1E3F2B" stroke-width="1.5"/>
+                <polygon points="129,12 204,65 129,118 54,65" fill="#F7F3EA" stroke="#1E3F2B" stroke-width="1.5"/>
+                <text x="21" y="56" font-size="10" font-weight="900" text-anchor="middle" fill="#1E3F2B">ボール</text>
+                <text x="21" y="70" font-size="10" font-weight="900" text-anchor="middle" fill="#1E3F2B">カウント</text>
+                <text x="196" y="18" font-size="11" font-weight="900" text-anchor="end" fill="#B45309">2塁</text>
+                <text x="62" y="18" font-size="11" font-weight="900" text-anchor="start" fill="#B45309">3塁</text>
+                <text x="62" y="121" font-size="11" font-weight="900" text-anchor="start" fill="#B45309">本塁</text>
+                <text x="196" y="121" font-size="11" font-weight="900" text-anchor="end" fill="#B45309">1塁</text>
+                <text x="129" y="61" font-size="11" font-weight="900" text-anchor="middle" fill="#1E3F2B">アウト数</text>
+                <text x="129" y="76" font-size="11" font-weight="900" text-anchor="middle" fill="#C82829">・得点(○)</text>
+              </svg>
+            </div>
+            <table class="ref-table">
+              <tr><th>① 左の細い欄</th><td>1球ごとのカウントを上から順に記入（<strong>結果になった最後の1球は書かない</strong>）。</td></tr>
+              <tr><th>② 右下（1塁角）</th><td>出塁・アウトの基本記号（<code>ℓ/8</code>, <code>B</code>, <code>DB</code>, <code>6E</code>, <code>SK</code>, <code>K</code>, <code>6-3</code>, <code>9⌒</code>）。</td></tr>
+              <tr><th>③ 4つの角</th><td>進塁した塁の角に「進ませた打者の打順」または <code>S</code> / <code>PB</code>。</td></tr>
+              <tr><th>④ まんなか</th><td>アウト数（<code>I</code>・<code>II</code>・<code>III</code>／3つ目の後は <code>//</code> でチェンジ）、得点時は赤い <b>○</b>。</td></tr>
+            </table>
+          </section>
+
+          <section class="panel-card-soft">
+            <h3 class="sheet-title" style="margin-bottom:8px;">🏟️ 守備位置番号（1〜9）</h3>
+            <div class="ref-pos-grid" style="margin-bottom:8px;">
+              <div class="ref-pos-card"><span class="ref-pos-num">1</span><div><strong>投手</strong><div class="text-2xs text-muted">ピッチャー</div></div></div>
+              <div class="ref-pos-card"><span class="ref-pos-num">2</span><div><strong>捕手</strong><div class="text-2xs text-muted">キャッチャー</div></div></div>
+              <div class="ref-pos-card"><span class="ref-pos-num">3</span><div><strong>一塁手</strong><div class="text-2xs text-muted">ファースト</div></div></div>
+              <div class="ref-pos-card"><span class="ref-pos-num">4</span><div><strong>二塁手</strong><div class="text-2xs text-muted">セカンド</div></div></div>
+              <div class="ref-pos-card"><span class="ref-pos-num">5</span><div><strong>三塁手</strong><div class="text-2xs text-muted">サード</div></div></div>
+              <div class="ref-pos-card highlight"><span class="ref-pos-num">6</span><div><strong>遊撃手</strong><div class="text-2xs text-muted">ショート</div></div></div>
+              <div class="ref-pos-card"><span class="ref-pos-num">7</span><div><strong>左翼手</strong><div class="text-2xs text-muted">レフト</div></div></div>
+              <div class="ref-pos-card"><span class="ref-pos-num">8</span><div><strong>中堅手</strong><div class="text-2xs text-muted">センター</div></div></div>
+              <div class="ref-pos-card"><span class="ref-pos-num">9</span><div><strong>右翼手</strong><div class="text-2xs text-muted">ライト</div></div></div>
+            </div>
+            <div class="ref-tip-card"><strong>ポイント：</strong>ショートは「6」。2塁(4)と3塁(5)の間ではなく、内野の最後の番号です。</div>
+          </section>
+        </div>
+
+        <div class="ref-grid">
+          <section class="panel-card-soft">
+            <h3 class="sheet-title" style="margin-bottom:8px;">⚾ 記号1：ボールカウント（左の欄）</h3>
+            <table class="ref-table">
+              <tr><th><span class="ref-sym-badge">○</span></th><td>見逃しストライク</td></tr>
+              <tr><th><span class="ref-sym-badge">⊕</span></th><td>空振りストライク</td></tr>
+              <tr><th><span class="ref-sym-badge">V</span></th><td>ファウル（何球目でも書く）</td></tr>
+              <tr><th><span class="ref-sym-badge">ー</span></th><td>ボール（横線1本）</td></tr>
+            </table>
+          </section>
+
+          <section class="panel-card-soft">
+            <h3 class="sheet-title" style="margin-bottom:8px;">🏃 記号2：塁に出たとき（右下）</h3>
+            <table class="ref-table">
+              <tr><th><span class="ref-sym-badge red">ℓ/8</span></th><td>ヒット（<code>ℓ</code>は1塁着印＋赤斜線＋方向番号。例: 8=中前）</td></tr>
+              <tr><th><span class="ref-sym-badge blue">B</span></th><td>四球（フォアボール）</td></tr>
+              <tr><th><span class="ref-sym-badge blue">DB</span></th><td>死球（デッドボール）</td></tr>
+              <tr><th><span class="ref-sym-badge soft">6E</span></th><td>エラー（守備番号＋E。例: 6E=遊撃失策）</td></tr>
+            </table>
+          </section>
+        </div>
+
+        <div class="ref-grid">
+          <section class="panel-card-soft">
+            <h3 class="sheet-title" style="margin-bottom:8px;">✖ 記号3：アウトになったとき</h3>
+            <table class="ref-table">
+              <tr><th><span class="ref-sym-badge">SK</span></th><td>空振り三振（振ってストライク3つ）</td></tr>
+              <tr><th><span class="ref-sym-badge">K</span></th><td>見逃し三振（振らずにストライク3つ）</td></tr>
+              <tr><th><span class="ref-sym-badge">6-3</span></th><td>ゴロ（捕った人→送球を受けた人。例: 遊ゴロ）</td></tr>
+              <tr><th><span class="ref-sym-badge">9⌒</span></th><td>フライ（捕った人の番号に「⌒」。例: 右飛）</td></tr>
+              <tr><th><span class="ref-sym-badge soft">I/II/III</span></th><td>何人目のアウトか（まん中）。3つ目の後は <code>//</code> でチェンジ</td></tr>
+            </table>
+          </section>
+
+          <section class="panel-card-soft">
+            <h3 class="sheet-title" style="margin-bottom:8px;">🚩 記号4：進塁・得点・球数目安</h3>
+            <table class="ref-table">
+              <tr><th><span class="ref-sym-badge soft">3</span></th><td>進ませた打者の打順（その塁の角に記入）</td></tr>
+              <tr><th><span class="ref-sym-badge soft">S</span></th><td>盗塁（パスボールなら <code>PB</code>）</td></tr>
+              <tr><th><span class="ref-sym-badge red">○</span></th><td>得点（ホームインしたら中央に赤い○）</td></tr>
+              <tr><th>球数計算</th><td>打者1人ごとに「カウント欄の記号数＋1球」。目安: 投球60球・70分・1回5点</td></tr>
+            </table>
+          </section>
+        </div>
+
         <section class="panel-card-soft">
-          <h2 class="sheet-title" style="margin-bottom:8px;">📝 記号ルール</h2>
-          <table class="ref-table">
-            <tr><th>自チーム名簿</th><td>同一階層の <code>yankees-roster.json</code> を自動読込し、自チームスコアの選手名プルダウンに反映します。</td></tr>
-            <tr><th>JSON保存/読込</th><td>ヘッダーの「JSON保存」「JSON読込」で試合データをJSONファイルとしてやり取りできます。</td></tr>
-            <tr><th>得点</th><td>中央に赤い <b>○</b></td></tr>
-          </table>
+          <h3 class="sheet-title" style="margin-bottom:8px;">💡 現場で続けるコツ＆アプリ連携</h3>
+          <div class="ref-tips-grid">
+            <div class="ref-tip-card"><strong>赤ペン＆鉛筆併用：</strong>ヒットの斜線と得点の○は赤、書き直し前提の記録は鉛筆が安心。</div>
+            <div class="ref-tip-card"><strong>迷ったらメモ：</strong>難しいプレーはメモ欄（黄色ハイライト）へ残し、試合後に確認。</div>
+            <div class="ref-tip-card"><strong>自チーム名簿：</strong>同一階層の <code>yankees-roster.json</code> を自動読込し、自チーム打順プルダウンに反映。</div>
+            <div class="ref-tip-card"><strong>JSON保存/読込：</strong>ヘッダーから試合JSONを保存・読込でき、試合分析タブで複数試合の合算集計が可能。</div>
+          </div>
         </section>
       </div>
     </div>
