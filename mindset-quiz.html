@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>学童野球 声掛けガイド 確認アプリ</title>
+  <title>学童野球 声掛けクイズ</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Noto Sans JP -->
@@ -64,8 +64,8 @@
 
   <!-- ヘッダー -->
   <header class="bg-baseball-green text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-3">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
         <!-- 野球ボールアイコン（インラインSVG） -->
         <div class="w-9 h-9 rounded-full bg-baseball-cream text-baseball-green flex items-center justify-center shadow-inner flex-shrink-0">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -74,18 +74,25 @@
             <path d="M18.5 6.5c-2 2.5-2 8.5 0 11" stroke="#c87528" stroke-dasharray="2 1.5"/>
           </svg>
         </div>
-        <div>
-          <p class="text-[11px] text-baseball-amberSoft/90 font-medium tracking-wider">保護者・コーチ向け</p>
-          <h1 class="text-base sm:text-lg font-bold leading-tight">学童野球 声掛けクイズ</h1>
+        <div class="min-w-0">
+          <p class="text-[11px] text-baseball-amberSoft/90 font-medium tracking-wider truncate">保護者・コーチ向け</p>
+          <h1 class="text-base sm:text-lg font-bold leading-tight truncate">学童野球 声掛けクイズ</h1>
         </div>
       </div>
-      <!-- PC用ナビゲーションタブ -->
-      <nav class="hidden md:flex items-center gap-1" id="desktop-nav">
-        <button data-tab="quiz" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">シーン別クイズ</button>
-        <button data-tab="home" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">資料の5か条</button>
-        <button data-tab="game" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">声掛けリスト</button>
-        <button data-tab="checklist" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">試合後のチェック</button>
-      </nav>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <!-- PC用ナビゲーションタブ -->
+        <nav class="hidden md:flex items-center gap-1" id="desktop-nav">
+          <button data-tab="quiz" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">シーン別クイズ</button>
+          <button data-tab="home" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">資料の5か条</button>
+          <button data-tab="game" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">声掛けリスト</button>
+          <button data-tab="checklist" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">試合後のチェック</button>
+        </nav>
+        <!-- ポータルに戻るボタン -->
+        <a href="./index.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 transition whitespace-nowrap">
+          <span>←</span>
+          <span>ポータル</span>
+        </a>
+      </div>
     </div>
   </header>
 
@@ -95,7 +102,7 @@
     <!-- ==========================================
          タブ1: ホーム・5か条
          ========================================== -->
-    <section id="tab-home" class="tab-content fade-in space-y-6">
+    <section id="tab-home" class="tab-content hidden fade-in space-y-6">
       <!-- ヒーローメッセージ -->
       <div class="bg-gradient-to-br from-baseball-green to-baseball-navy text-white rounded-2xl p-6 shadow-md relative overflow-hidden">
         <div class="absolute -right-6 -bottom-6 opacity-10">
@@ -310,7 +317,7 @@
     <!-- ==========================================
          タブ3: シーン別声掛けクイズ
          ========================================== -->
-    <section id="tab-quiz" class="tab-content hidden fade-in space-y-5">
+    <section id="tab-quiz" class="tab-content fade-in space-y-5">
       <!-- コース選択画面 -->
       <div id="quiz-menu-area" class="space-y-4">
         <!-- ヒーローメッセージ（クイズ主役・元資料リスペクト） -->
