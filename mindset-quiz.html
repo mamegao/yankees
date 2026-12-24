@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学童野球 声掛けガイド 確認アプリ</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            baseball: {
+              green: '#1e4d3b',      // 深い芝生グリーン
+              greenLight: '#2c6b53', // 明るめのグリーン
+              greenSoft: '#e8f1ed',  // 薄いグリーン背景
+              cream: '#faf6ef',      // 温かみのあるオフホワイト/クリーム背景
+              card: '#ffffff',
+              navy: '#1e2d40',       // 信頼感のあるネイビー
+              amber: '#c87528',      // 落ち着いたオレンジ/アンバー
+              amberSoft: '#fdf3e7',  // 薄いアンバー背景
+              redSoft: '#fdf0f0',    // 注意・避けたい言葉用の淡い赤
+              redText: '#9f2a2a',
+              border: '#e5ddd0',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #faf6ef;
+      color: #1e2d40;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* スクロールバー非表示（横スクロールフィルター用） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* フェードインアニメーション */
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col pb-20 md:pb-8">
+
+  <!-- ヘッダー -->
+  <header class="bg-baseball-green text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- 野球ボールアイコン（インラインSVG） -->
+        <div class="w-9 h-9 rounded-full bg-baseball-cream text-baseball-green flex items-center justify-center shadow-inner flex-shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M5.5 6.5c2 2.5 2 8.5 0 11" stroke="#c87528" stroke-dasharray="2 1.5"/>
+            <path d="M18.5 6.5c-2 2.5-2 8.5 0 11" stroke="#c87528" stroke-dasharray="2 1.5"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-[11px] text-baseball-amberSoft/90 font-medium tracking-wider">保護者・コーチ向け</p>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">学童野球 声掛けクイズ</h1>
+        </div>
+      </div>
+      <!-- PC用ナビゲーションタブ -->
+      <nav class="hidden md:flex items-center gap-1" id="desktop-nav">
+        <button data-tab="quiz" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">シーン別クイズ</button>
+        <button data-tab="home" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">資料の5か条</button>
+        <button data-tab="game" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">声掛けリスト</button>
+        <button data-tab="checklist" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition">試合後のチェック</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
+
+    <!-- ==========================================
+         タブ1: ホーム・5か条
+         ========================================== -->
+    <section id="tab-home" class="tab-content fade-in space-y-6">
+      <!-- ヒーローメッセージ -->
+      <div class="bg-gradient-to-br from-baseball-green to-baseball-navy text-white rounded-2xl p-6 shadow-md relative overflow-hidden">
+        <div class="absolute -right-6 -bottom-6 opacity-10">
+          <svg class="w-40 h-40" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="10"/>
+          </svg>
+        </div>
+        <div class="relative z-10">
+          <span class="inline-block bg-baseball-amber text-white text-xs font-bold px-3 py-1 rounded-full mb-3">チーム共通の指針</span>
+          <h2 class="text-2xl sm:text-3xl font-black leading-snug mb-3">
+            選手を変えるのは、<br>言葉の力。
+          </h2>
+          <p class="text-sm sm:text-base text-gray-100 leading-relaxed mb-4">
+            指摘するより、認めて伸ばす。失敗を責めるより、挑戦を称える。指導者と保護者が同じ方向を向き、子どもたちの「自分で考え、挑戦する力」を育てます。
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/15">
+              <p class="font-bold text-baseball-amberSoft">◎ 褒められれば・認められれば</p>
+              <p class="text-gray-100 mt-0.5">自信につながり、次の挑戦につながります。</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/15">
+              <p class="font-bold text-red-200">△ 失敗を責め・指摘ばかりでは</p>
+              <p class="text-gray-100 mt-0.5">失敗を恐れ、自分で考えることをやめてしまいます。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- チームで共有したい「声掛け 5か条」 -->
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-1.5 h-6 bg-baseball-amber rounded-full"></div>
+          <h3 class="text-lg sm:text-xl font-bold text-baseball-navy">チームで共有したい「声掛け 5か条」</h3>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- 01 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-baseball-border flex gap-3.5 items-start">
+            <span class="text-2xl font-black text-baseball-amber leading-none pt-0.5">01</span>
+            <div>
+              <h4 class="font-bold text-baseball-navy text-base leading-snug">否定する言葉より、認める言葉を使おう。</h4>
+              <p class="text-xs sm:text-sm text-gray-600 mt-1">できなかったことだけでなく、できたことを見つけよう。</p>
+            </div>
+          </div>
+          <!-- 02 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-baseball-border flex gap-3.5 items-start">
+            <span class="text-2xl font-black text-baseball-amber leading-none pt-0.5">02</span>
+            <div>
+              <h4 class="font-bold text-baseball-navy text-base leading-snug">結果だけでなく、挑戦する姿勢を称えよう。</h4>
+              <p class="text-xs sm:text-sm text-gray-600 mt-1">ヒットや勝利だけが成長ではない。</p>
+            </div>
+          </div>
+          <!-- 03 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-baseball-border flex gap-3.5 items-start">
+            <span class="text-2xl font-black text-baseball-amber leading-none pt-0.5">03</span>
+            <div>
+              <h4 class="font-bold text-baseball-navy text-base leading-snug">失敗できる環境が、挑戦できる選手を育てる。</h4>
+              <p class="text-xs sm:text-sm text-gray-600 mt-1">失敗を責めず、次の挑戦を応援しよう。</p>
+            </div>
+          </div>
+          <!-- 04 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-baseball-border flex gap-3.5 items-start">
+            <span class="text-2xl font-black text-baseball-amber leading-none pt-0.5">04</span>
+            <div>
+              <h4 class="font-bold text-baseball-navy text-base leading-snug">他人と比較せず、一人ひとりの成長を認めよう。</h4>
+              <p class="text-xs sm:text-sm text-gray-600 mt-1">成長のスピードは選手それぞれ違う。</p>
+            </div>
+          </div>
+          <!-- 05 -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-baseball-border flex gap-3.5 items-start sm:col-span-2">
+            <span class="text-2xl font-black text-baseball-amber leading-none pt-0.5">05</span>
+            <div>
+              <h4 class="font-bold text-baseball-navy text-base leading-snug">子どもたちが安心して野球に取り組める環境をつくろう。</h4>
+              <p class="text-xs sm:text-sm text-gray-600 mt-1">指導者と保護者が同じ方向を向こう。</p>
+            </div>
+          </div>
+        </div>
+        <p class="text-center text-xs sm:text-sm font-bold text-baseball-green mt-4 bg-baseball-greenSoft py-2.5 px-4 rounded-xl">
+          言葉が変われば、意識が変わる。意識が変われば、行動が変わる。行動が変われば、チームが変わる。
+        </p>
+      </div>
+
+      <!-- 自己肯定感・自己効力感と大人の姿勢 -->
+      <div class="bg-baseball-amberSoft border border-baseball-amber/30 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-baseball-amber flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <h3 class="text-base sm:text-lg font-bold text-baseball-navy">さらに大切にしたいこと</h3>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-white rounded-xl p-4 border border-baseball-border/60">
+            <h4 class="font-bold text-baseball-green text-sm sm:text-base">自己肯定感</h4>
+            <p class="text-xs sm:text-sm text-gray-700 mt-1">自分には価値があると思えること。</p>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-baseball-border/60">
+            <h4 class="font-bold text-baseball-green text-sm sm:text-base">自己効力感</h4>
+            <p class="text-xs sm:text-sm text-gray-700 mt-1">努力すれば、自分ならできると思えること。</p>
+          </div>
+        </div>
+        <div class="bg-white/80 rounded-xl p-4 border-l-4 border-baseball-amber space-y-2">
+          <p class="text-sm font-bold text-baseball-navy">必要なのは「失敗しない自信」ではなく、「失敗しても乗り越えられる自信」。</p>
+          <p class="text-xs sm:text-sm text-gray-700">大人が感情的になったときは、素直に謝ろう。振り返る姿勢も、子どもへの教育です。</p>
+        </div>
+      </div>
+
+      <!-- 指導者と保護者の役割分担 -->
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-1.5 h-6 bg-baseball-green rounded-full"></div>
+          <h3 class="text-lg sm:text-xl font-bold text-baseball-navy">指導者と保護者の役割</h3>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-baseball-border overflow-hidden">
+          <div class="grid grid-cols-2 text-center font-bold text-sm">
+            <div class="bg-baseball-green text-white py-3 px-2">指導者</div>
+            <div class="bg-baseball-navy text-white py-3 px-2">保護者</div>
+          </div>
+          <div class="divide-y divide-baseball-border text-xs sm:text-sm">
+            <div class="grid grid-cols-2 divide-x divide-baseball-border">
+              <div class="p-3 sm:p-4 text-center">技術・戦術を教える</div>
+              <div class="p-3 sm:p-4 text-center bg-baseball-cream/40">安心できる居場所をつくる</div>
+            </div>
+            <div class="grid grid-cols-2 divide-x divide-baseball-border">
+              <div class="p-3 sm:p-4 text-center">成長の課題を伝える</div>
+              <div class="p-3 sm:p-4 text-center bg-baseball-cream/40">挑戦する気持ちを支える</div>
+            </div>
+            <div class="grid grid-cols-2 divide-x divide-baseball-border">
+              <div class="p-3 sm:p-4 text-center">自分で考える力を育てる</div>
+              <div class="p-3 sm:p-4 text-center bg-baseball-cream/40">子どもの考えを尊重する</div>
+            </div>
+            <div class="grid grid-cols-2 divide-x divide-baseball-border">
+              <div class="p-3 sm:p-4 text-center">公平に選手と向き合う</div>
+              <div class="p-3 sm:p-4 text-center bg-baseball-cream/40">他の選手と比較しない</div>
+            </div>
+            <div class="grid grid-cols-2 divide-x divide-baseball-border">
+              <div class="p-3 sm:p-4 text-center">失敗から学ばせる</div>
+              <div class="p-3 sm:p-4 text-center bg-baseball-cream/40">失敗しても味方でいる</div>
+            </div>
+          </div>
+          <div class="bg-baseball-greenSoft text-baseball-green text-center py-2.5 px-4 text-xs sm:text-sm font-bold">
+            共通するのは、選手の人格を尊重し、成長を信じること。
+          </div>
+        </div>
+      </div>
+
+      <!-- クイックアクション -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-baseball-border space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-1.5 h-5 bg-baseball-amber rounded-full"></div>
+            <h3 class="text-base sm:text-lg font-bold text-baseball-navy">シーン別声掛けクイズに挑戦</h3>
+          </div>
+          <button onclick="switchTab('game')" class="text-xs font-bold text-baseball-green hover:underline">声掛けリストを見る →</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <button onclick="startQuizFromHome('rephrase')" class="text-left bg-baseball-cream hover:bg-baseball-greenSoft border border-baseball-border rounded-xl p-3 transition">
+            <p class="text-[11px] font-bold text-baseball-navy">① 指導者向け</p>
+            <p class="font-bold text-sm text-baseball-green mt-0.5">言い換えクイズ</p>
+            <p class="text-[11px] text-gray-500 mt-1">全9問</p>
+          </button>
+          <button onclick="startQuizFromHome('ingame')" class="text-left bg-baseball-cream hover:bg-baseball-greenSoft border border-baseball-border rounded-xl p-3 transition">
+            <p class="text-[11px] font-bold text-baseball-green">② 保護者・共通</p>
+            <p class="font-bold text-sm text-baseball-navy mt-0.5">試合中の声掛け</p>
+            <p class="text-[11px] text-gray-500 mt-1">全10問</p>
+          </button>
+          <button onclick="startQuizFromHome('postgame')" class="text-left bg-baseball-cream hover:bg-baseball-greenSoft border border-baseball-border rounded-xl p-3 transition">
+            <p class="text-[11px] font-bold text-baseball-amber">③ 共通理解</p>
+            <p class="font-bold text-sm text-baseball-navy mt-0.5">試合後の声掛け</p>
+            <p class="text-[11px] text-gray-500 mt-1">全6問</p>
+          </button>
+          <button onclick="startQuizFromHome('random')" class="text-left bg-baseball-amber hover:opacity-90 text-white rounded-xl p-3 shadow-sm transition">
+            <p class="text-[11px] font-bold text-white/90">④ 総合チャレンジ</p>
+            <p class="font-bold text-sm mt-0.5">すべてランダム出題</p>
+            <p class="text-[11px] text-white/90 mt-1">全25問</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         タブ2: 試合中の声掛け
+         ========================================== -->
+    <section id="tab-game" class="tab-content hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-baseball-border space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-5 bg-baseball-green rounded-full"></span>
+          <h2 class="text-lg sm:text-xl font-bold text-baseball-navy">保護者向け：場面別の声掛け</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-gray-600">タブを切り替えて「おすすめの声掛け」と「避けたい声掛け」を確認できます。</p>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="parent-scene-tabs">
+          <button data-scene="batter" onclick="renderParentScene('batter')" class="scene-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap border transition">バッター</button>
+          <button data-scene="defense" onclick="renderParentScene('defense')" class="scene-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap border transition">守備</button>
+          <button data-scene="pitcher" onclick="renderParentScene('pitcher')" class="scene-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap border transition">投手</button>
+          <button data-scene="miss" onclick="renderParentScene('miss')" class="scene-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap border transition">ミス直後</button>
+        </div>
+        <div id="parent-scene-content" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- JSで動的生成 -->
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-baseball-border space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-5 bg-baseball-amber rounded-full"></span>
+          <h2 class="text-lg sm:text-xl font-bold text-baseball-navy">指導者向け：言葉の変換例</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-gray-600">「指摘者」になってしまう言葉から、選手の成長につながる言葉への言い換えです。</p>
+        <div id="coach-conversions-list" class="space-y-2.5">
+          <!-- JSで動的生成 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         タブ3: シーン別声掛けクイズ
+         ========================================== -->
+    <section id="tab-quiz" class="tab-content hidden fade-in space-y-5">
+      <!-- コース選択画面 -->
+      <div id="quiz-menu-area" class="space-y-4">
+        <!-- ヒーローメッセージ（クイズ主役・元資料リスペクト） -->
+        <div class="bg-gradient-to-br from-baseball-green to-baseball-navy text-white rounded-2xl p-5 sm:p-6 shadow-md relative overflow-hidden">
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <span class="inline-block bg-baseball-amber text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-2">共有資料の定着・復習用</span>
+              <h2 class="text-xl sm:text-2xl font-black leading-snug mb-1.5">シーン別 声掛けクイズ</h2>
+              <p class="text-xs sm:text-sm text-gray-100 leading-relaxed">
+                「学童野球 声掛けガイド」の大切なポイントを、ご家庭で楽しく確認できるクイズにしました。
+              </p>
+            </div>
+            <button onclick="startQuizCourse('random')" class="flex-shrink-0 bg-baseball-amber hover:opacity-90 text-white font-bold py-3 px-5 rounded-xl text-sm shadow-sm transition whitespace-nowrap">
+              全25問ランダムに挑戦 →
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-baseball-border">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-baseball-amber rounded-full"></span>
+              <h3 class="text-base sm:text-lg font-bold text-baseball-navy">コースを選んでスタート</h3>
+            </div>
+            <button onclick="openQuizResetModal()" class="text-xs font-bold text-red-600 hover:underline whitespace-nowrap">スコアをリセット</button>
+          </div>
+          <p class="text-xs sm:text-sm text-gray-600 mb-4">気になるシーンから挑戦できます。最高スコアと正答率は自動保存されます。</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="quiz-course-cards">
+            <!-- JSで動的生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- クイズ実行画面 -->
+      <div id="quiz-play-area" class="hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-baseball-border">
+        <!-- クイズヘッダー -->
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <button onclick="backToQuizMenu()" class="text-xs font-bold text-gray-500 hover:text-baseball-navy flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-baseball-cream transition">
+            ← コース選択へ
+          </button>
+          <span id="quiz-progress-badge" class="text-xs font-bold bg-baseball-greenSoft text-baseball-green px-3 py-1 rounded-full">
+            第 1 / 7 問
+          </span>
+        </div>
+
+        <p id="quiz-current-course-name" class="text-xs font-bold text-baseball-amber mb-2"></p>
+
+        <!-- 進行バー -->
+        <div class="w-full h-2 bg-baseball-cream rounded-full overflow-hidden mb-5">
+          <div id="quiz-progress-bar" class="h-full bg-baseball-amber transition-all duration-300" style="width: 10%;"></div>
+        </div>
+
+        <!-- 問題エリア -->
+        <div id="quiz-question-area">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span id="quiz-role-tag" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-baseball-navy text-white">指導者向け</span>
+            <span id="quiz-scene-tag" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-baseball-amberSoft text-baseball-amber">エラー直後</span>
+          </div>
+
+          <!-- 状況シチュエーション説明 -->
+          <div id="quiz-situation-box" class="bg-baseball-cream/80 border border-baseball-border rounded-xl p-3.5 mb-4">
+            <p class="text-[11px] font-bold text-gray-500 mb-0.5">シチュエーション</p>
+            <p id="quiz-situation-text" class="text-xs sm:text-sm text-baseball-navy leading-relaxed"></p>
+          </div>
+
+          <h3 id="quiz-question-text" class="text-base sm:text-lg font-bold text-baseball-navy leading-relaxed mb-5">
+            <!-- JSで挿入 -->
+          </h3>
+
+          <div id="quiz-options" class="space-y-2.5">
+            <!-- JSで挿入 -->
+          </div>
+
+          <!-- 解説エリア（回答後表示） -->
+          <div id="quiz-feedback" class="hidden mt-5 rounded-xl p-4 border fade-in">
+            <p id="quiz-feedback-title" class="font-bold text-base mb-1.5"></p>
+            <p id="quiz-feedback-desc" class="text-sm text-gray-800 leading-relaxed"></p>
+            <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="mt-4 w-full bg-baseball-green hover:bg-baseball-greenLight text-white font-bold py-3 rounded-xl transition">
+              次の問題へ
+            </button>
+          </div>
+        </div>
+
+        <!-- 結果エリア（全問終了後表示） -->
+        <div id="quiz-result-area" class="hidden text-center py-6 space-y-4 fade-in">
+          <div class="w-20 h-20 mx-auto rounded-full bg-baseball-amberSoft text-baseball-amber flex items-center justify-center">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+            </svg>
+          </div>
+          <div>
+            <p id="quiz-result-course-label" class="text-xs font-bold text-baseball-amber mb-1"></p>
+            <h3 class="text-xl font-bold text-baseball-navy">クイズ終了！おつかれさまでした</h3>
+          </div>
+          <div class="text-4xl font-black text-baseball-green">
+            <span id="quiz-final-score">0</span> <span class="text-lg font-bold text-gray-500">/ <span id="quiz-total-count">7</span> 問正解</span>
+          </div>
+          <p id="quiz-result-message" class="text-sm text-gray-700 bg-baseball-cream p-4 rounded-xl leading-relaxed max-w-md mx-auto"></p>
+          <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
+            <button id="quiz-retry-wrong-btn" onclick="retryWrongQuestions()" class="hidden bg-baseball-green hover:bg-baseball-greenLight text-white font-bold py-3 px-6 rounded-xl shadow-sm transition">
+              間違った問題だけ再テスト
+            </button>
+            <button onclick="retryCurrentCourse()" class="bg-baseball-amber hover:opacity-90 text-white font-bold py-3 px-6 rounded-xl shadow-sm transition">
+              同じコースにもう一度挑戦
+            </button>
+            <button onclick="backToQuizMenu()" class="bg-white border border-baseball-border hover:bg-baseball-cream text-baseball-navy font-bold py-3 px-6 rounded-xl transition">
+              他のコースを選ぶ
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         タブ4: 試合後のチェック
+         ========================================== -->
+    <section id="tab-checklist" class="tab-content hidden fade-in space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-baseball-border space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-5 bg-baseball-green rounded-full"></span>
+            <h2 class="text-lg sm:text-xl font-bold text-baseball-navy">試合後・ふりかえりチェック</h2>
+          </div>
+          <span id="checklist-percent" class="text-sm font-black text-baseball-green">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-baseball-cream rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full bg-baseball-green transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-gray-500">
+          <span id="checklist-count">0 / 8 項目完了</span>
+          <button onclick="openResetModal()" class="text-red-600 font-bold hover:underline">リセット</button>
+        </div>
+
+        <div class="space-y-4 pt-2">
+          <div>
+            <h3 class="text-xs font-bold text-baseball-amber mb-2">試合後の3ステップ</h3>
+            <div class="space-y-2">
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-baseball-cream/70 border border-baseball-border cursor-pointer">
+                <input type="checkbox" data-check-id="step1" class="mt-0.5 w-4 h-4 accent-baseball-green">
+                <span class="text-xs sm:text-sm text-baseball-navy"><strong>STEP 1 認める：</strong>結果に関係なく「今日も最後までよく頑張ったね！」と伝えた</span>
+              </label>
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-baseball-cream/70 border border-baseball-border cursor-pointer">
+                <input type="checkbox" data-check-id="step2" class="mt-0.5 w-4 h-4 accent-baseball-green">
+                <span class="text-xs sm:text-sm text-baseball-navy"><strong>STEP 2 気持ちを聞く：</strong>「今日、自分で良かったと思うプレーは何？」と本人に考えさせた</span>
+              </label>
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-baseball-cream/70 border border-baseball-border cursor-pointer">
+                <input type="checkbox" data-check-id="step3" class="mt-0.5 w-4 h-4 accent-baseball-green">
+                <span class="text-xs sm:text-sm text-baseball-navy"><strong>STEP 3 応援する：</strong>「次も自分らしく頑張ろう！」と前向きに締めくくった</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold text-baseball-navy mb-2">試合中の5つの心得</h3>
+            <div class="space-y-2">
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-baseball-border cursor-pointer">
+                <input type="checkbox" data-check-id="rule1" class="mt-0.5 w-4 h-4 accent-baseball-green">
+                <span class="text-xs sm:text-sm text-baseball-navy">ベンチの指導者と違う指示を出さなかった</span>
+              </label>
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-baseball-border cursor-pointer">
+                <input type="checkbox" data-check-id="rule2" class="mt-0.5 w-4 h-4 accent-baseball-green">
+                <span class="text-xs sm:text-sm text-baseball-navy">試合中に技術的なアドバイスをしなかった</span>
+              </label>
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-baseball-border cursor-pointer">
+                <input type="checkbox" data-check-id="rule3" class="mt-0.5 w-4 h-4 accent-baseball-green">
+                <span class="text-xs sm:text-sm text-baseball-navy">他の選手と比較しなかった</span>
+              </label>
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-baseball-border cursor-pointer">
+                <input type="checkbox" data-check-id="rule4" class="mt-0.5 w-4 h-4 accent-baseball-green">
+                <span class="text-xs sm:text-sm text-baseball-navy">ミスをしたときこそ、笑顔で迎えた</span>
+              </label>
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-baseball-border cursor-pointer">
+                <input type="checkbox" data-check-id="rule5" class="mt-0.5 w-4 h-4 accent-baseball-green">
+                <span class="text-xs sm:text-sm text-baseball-navy">審判や相手チームへの不満を選手の前で言わなかった</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- スマホ用ボトムナビゲーション -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-baseball-border shadow-lg z-40">
+    <div class="grid grid-cols-4 h-16">
+      <button data-tab="quiz" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-baseball-green">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        <span class="text-[10px] font-bold">クイズ</span>
+      </button>
+      <button data-tab="home" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] font-bold">5か条</span>
+      </button>
+      <button data-tab="game" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        <span class="text-[10px] font-bold">声掛け表</span>
+      </button>
+      <button data-tab="checklist" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span class="text-[10px] font-bold">チェック</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- リセット確認モーダル（alert/confirm不使用） -->
+  <div id="reset-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl fade-in">
+      <h3 class="text-lg font-bold text-baseball-navy mb-2">チェックをリセットしますか？</h3>
+      <p class="text-sm text-gray-600 mb-5">今日のチェック項目がすべて未完了の状態に戻ります。</p>
+      <div class="flex gap-3">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl border border-baseball-border font-bold text-sm text-baseball-navy hover:bg-baseball-cream">キャンセル</button>
+        <button onclick="confirmResetChecklist()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 font-bold text-sm text-white">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- クイズスコア リセット確認モーダル -->
+  <div id="quiz-reset-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl fade-in">
+      <h3 class="text-lg font-bold text-baseball-navy mb-2">クイズ結果をリセットしますか？</h3>
+      <p class="text-sm text-gray-600 mb-5">保存されている各コースの最高スコアと正答率がすべて消去され、「未挑戦」の状態に戻ります。</p>
+      <div class="flex gap-3">
+        <button onclick="closeQuizResetModal()" class="flex-1 py-2.5 rounded-xl border border-baseball-border font-bold text-sm text-baseball-navy hover:bg-baseball-cream">キャンセル</button>
+        <button onclick="confirmResetQuizScores()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 font-bold text-sm text-white">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- アプリロジック -->
+  <script>
+    // ==========================================
+    // タブ切り替え・試合中の声掛けデータ
+    // ==========================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(sec => {
+        sec.classList.add('hidden');
+      });
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('#desktop-nav .nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'nav-btn px-3 py-2 rounded-lg text-sm font-bold bg-white/20 text-white transition'
+          : 'nav-btn px-3 py-2 rounded-lg text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition';
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-baseball-green'
+          : 'mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500';
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    const parentSceneData = {
+      batter: {
+        good: ['思い切っていこう！', '自分のスイングで！', 'ナイススイング！', '自分のリズムで！'],
+        bad: ['絶対打てよ！', '三振するなよ！', 'なんで振らないんだ！', 'さっきの球を打てよ！']
+      },
+      defense: {
+        good: ['準備できてるよ！', 'いい声出てるよ！', '次の1球に集中！', '切り替えて次いこう！'],
+        bad: ['エラーするなよ！', '絶対捕れよ！', 'もっと集中しろ！', 'またミスしたのか！']
+      },
+      pitcher: {
+        good: ['自分のリズムで！', '思い切っていこう！', '腕を振っていこう！', '仲間が守ってるよ！', '一球ずついこう！'],
+        bad: ['ストライク入れろ！', '四球出すなよ！', '何やってるんだ！', 'しっかり投げろ！']
+      },
+      miss: {
+        good: ['大丈夫！次があるよ！', 'チャレンジしたことが大事！', '今の経験を次に生かそう！', '仲間がいるから大丈夫！', '顔を上げて、次のプレーにいこう！'],
+        bad: ['またミスしたのか！', 'なんで今の捕れないの！', '集中しろ！']
+      }
+    };
+
+    function renderParentScene(sceneKey) {
+      const data = parentSceneData[sceneKey];
+      if (!data) return;
+
+      document.querySelectorAll('.scene-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.scene === sceneKey;
+        btn.className = isActive
+          ? 'scene-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap border border-baseball-green bg-baseball-green text-white transition'
+          : 'scene-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap border border-baseball-border bg-baseball-cream text-baseball-navy hover:bg-baseball-greenSoft transition';
+      });
+
+      const container = document.getElementById('parent-scene-content');
+      if (!container) return;
+      container.innerHTML = `
+        <div class="bg-baseball-greenSoft border border-baseball-green/20 rounded-xl p-4">
+          <p class="text-xs font-bold text-baseball-green mb-2">◎ おすすめの声掛け</p>
+          <ul class="space-y-1.5 text-sm font-medium text-baseball-navy">
+            ${data.good.map(text => `<li>・${text}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="bg-baseball-redSoft border border-red-200 rounded-xl p-4">
+          <p class="text-xs font-bold text-baseball-redText mb-2">△ 避けたい声掛け</p>
+          <ul class="space-y-1.5 text-sm text-gray-700">
+            ${data.bad.map(text => `<li>・${text}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    const coachConversions = [
+      { scene: 'エラー', bad: '何やってるんだ！', good: '次のプレーで取り返そう！' },
+      { scene: '三振', bad: '何で振らないんだ！', good: '次は思い切って振ってみよう！' },
+      { scene: '送球ミス', bad: 'ちゃんと投げろ！', good: '相手の胸を目がけて投げよう！' },
+      { scene: '走塁ミス', bad: '何を見てるんだ！', good: '次はどこを見れば判断できるかな？' },
+      { scene: '集中力不足', bad: '集中しろ！', good: '今、自分ができることは何かな？' },
+      { scene: '消極的なプレー', bad: 'もっと積極的にやれ！', good: '思い切ってチャレンジしてみよう！' },
+      { scene: '練習で失敗', bad: '何回言えば分かるんだ！', good: 'さっきより良くなったところはどこかな？' }
+    ];
+
+    function renderCoachConversions() {
+      const container = document.getElementById('coach-conversions-list');
+      if (!container) return;
+      container.innerHTML = coachConversions.map(item => `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-baseball-cream/60 border border-baseball-border rounded-xl p-3 text-xs sm:text-sm">
+          <div class="sm:col-span-2 font-bold text-baseball-navy">${item.scene}</div>
+          <div class="sm:col-span-4 text-baseball-redText bg-baseball-redSoft rounded-lg px-2.5 py-1.5">△ ${item.bad}</div>
+          <div class="hidden sm:flex sm:col-span-1 justify-center text-gray-400 font-bold">→</div>
+          <div class="sm:col-span-5 text-baseball-green bg-baseball-greenSoft rounded-lg px-2.5 py-1.5 font-bold">◎ ${item.good}</div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // シーン別声掛けクイズ データ定義（PDF完全準拠）
+    // ==========================================
+    const QUIZ_SCORE_KEY = 'baseball_voice_guide_quiz_scores_v2';
+
+    const quizCourses = {
+      rephrase: {
+        id: 'rephrase',
+        title: '① 言い換えクイズ',
+        subtitle: '指導者向け・全9問',
+        description: '「指摘者になってしまう言葉」を「成長につながる言葉」に変換します。',
+        badgeColor: 'bg-baseball-navy text-white',
+        questions: [
+          {
+            role: '指導者向け',
+            scene: 'エラー直後',
+            situation: '練習試合で選手が正面のゴロをトンネルしてしまいました。落ち込みながらベンチを見ています。',
+            question: '「何やってるんだ！」の言い換えとして適切なのはどれ？',
+            options: [
+              'なんでそんな簡単なゴロを捕れないんだ！',
+              '次のプレーで取り返そう！',
+              'エラーするなら代わるぞ！'
+            ],
+            answer: 1,
+            explanation: '【良い理由】失敗した直後こそ、次の挑戦に向かう言葉をかけることで前を向けます。【避けたい言葉の影響】失敗を責められると、選手は失敗を恐れて消極的なプレーにつながってしまいます。'
+          },
+          {
+            role: '指導者向け',
+            scene: '三振',
+            situation: 'バッターボックスで好球を見逃して三振し、下を向いてベンチに戻ってきました。',
+            question: '「何で振らないんだ！」の言い換えとして適切なのはどれ？',
+            options: [
+              '次は思い切って振ってみよう！',
+              'やる気があるのか！',
+              'もうサインを出しても無駄だな。'
+            ],
+            answer: 0,
+            explanation: '【良い理由】結果だけでなく「挑戦する姿勢」を応援する言葉が、次打席への意欲を守ります。【避けたい言葉の影響】否定や皮肉は自信を奪い、バットを振ること自体への恐怖心を生んでしまいます。'
+          },
+          {
+            role: '指導者向け',
+            scene: '送球ミス',
+            situation: '守備で一塁への送球が大きく逸れてしまい、ランナーを次の塁へ進めてしまいました。',
+            question: '「ちゃんと投げろ！」の言い換えとして適切なのはどれ？',
+            options: [
+              'ちゃんと練習してるのか！',
+              'お前のせいで点が入ったぞ！',
+              '相手の胸を目がけて投げよう！'
+            ],
+            answer: 2,
+            explanation: '【良い理由】「ダメだ」「ちゃんと投げろ」という曖昧な否定ではなく、具体的な改善点を伝えることで修正しやすくなります。【避けたい言葉の影響】人格や努力を否定すると、委縮してさらにコントロールが乱れやすくなります。'
+          },
+          {
+            role: '指導者向け',
+            scene: '走塁ミス',
+            situation: '打球の判断を誤って飛び出し、ランナーがタッチアウトになってしまいました。',
+            question: '「何を見てるんだ！」の言い換えとして適切なのはどれ？',
+            options: [
+              '次はどこを見れば判断できるかな？',
+              '言われた通りに走ればいいんだ！',
+              '頭を使って走れ！'
+            ],
+            answer: 0,
+            explanation: '【良い理由】答えをすぐに与えず「どこを見ればいいか」を問いかけることで、選手自身が考える力を育てます。【避けたい言葉の影響】指示や指摘ばかりでは、子どもは自分で考えることをやめてしまいます。'
+          },
+          {
+            role: '指導者向け',
+            scene: '集中力不足',
+            situation: 'イニングが長くなり、守備中に少しぼーっとして集中が切れているように見えます。',
+            question: '「集中しろ！」の言い換えとして適切なのはどれ？',
+            options: [
+              '今、自分ができることは何かな？',
+              '気合が足りないぞ！',
+              'だらだらするな！'
+            ],
+            answer: 0,
+            explanation: '【良い理由】今この瞬間に自分がやるべきこと（声出しや準備など）を意識させることで、主体的に集中を取り戻せます。【避けたい言葉の影響】曖昧な叱責は緊張だけを高め、何をすればいいか分からない状態にしてしまいます。'
+          },
+          {
+            role: '指導者向け',
+            scene: '消極的なプレー',
+            situation: '飛んできたフライに対して一歩目が遅れ、お見合いになってしまいました。',
+            question: '「もっと積極的にやれ！」の言い換えとして適切なのはどれ？',
+            options: [
+              'なんで追わないんだ！',
+              '思い切ってチャレンジしてみよう！',
+              '失敗するのが怖いのか！'
+            ],
+            answer: 1,
+            explanation: '【良い理由】「失敗してもいいから挑戦しよう」というメッセージが、選手の思い切った一歩目を引き出します。【避けたい言葉の影響】結果や姿勢を責めると「またミスしたら怒られる」と考え、さらに消極的になります。'
+          },
+          {
+            role: '指導者向け',
+            scene: '練習で失敗',
+            situation: 'ノックで同じようなバウンドのゴロを続けて弾いてしまい、焦っている選手です。',
+            question: '「何回言えば分かるんだ！」の言い換えとして適切なのはどれ？',
+            options: [
+              'さっきより良くなったところはどこかな？',
+              '才能がないのかな。',
+              'もうやらなくていい！'
+            ],
+            answer: 0,
+            explanation: '【良い理由】できなかったことだけでなく、できたこと・良くなった点を見つけることで、自己効力感（努力すればできると思える気持ち）が育ちます。【避けたい言葉の影響】繰り返し叱責されると、練習そのものが苦痛になり挑戦意欲を失います。'
+          },
+          {
+            role: '指導者向け',
+            scene: '人格を否定しない',
+            situation: 'サインミスが起きてしまい、選手が申し訳なさそうな表情でベンチに戻ってきました。',
+            question: '指導者が意識したい5つの原則に基づく声掛けはどれ？',
+            options: [
+              'お前は本当にダメだな。',
+              '今のプレーはここを確認すれば次はできるよ。',
+              'いつも同じことばかりするな。'
+            ],
+            answer: 1,
+            explanation: '【良い理由】人格を否定せず、「プレーの改善点」に目を向けることで、選手は安心して次に向かえます。【避けたい言葉の影響】「お前はダメだ」といった人格否定は、子どもの自己肯定感を大きく傷つけます。'
+          },
+          {
+            role: '指導者向け',
+            scene: '結果より過程',
+            situation: '強烈なライナーを打ちましたが、相手野手の正面でアウトになってしまいました。',
+            question: '「結果よりも過程を認める」声掛けとして適切なのはどれ？',
+            options: [
+              'アウトになったら意味がないぞ。',
+              'ナイススイング！しっかりボールを見れていたよ！',
+              '次はもっとコースを狙って打て。'
+            ],
+            answer: 1,
+            explanation: '【良い理由】ヒットにならなくても、フルスイングしたことや最後までボールを見たことを認めることで、良い挑戦が継続します。【避けたい言葉の影響】結果だけで評価すると、打撃が小さくなり思い切ったスイングができなくなります。'
+          }
+        ]
+      },
+      ingame: {
+        id: 'ingame',
+        title: '② 試合中の声掛けクイズ',
+        subtitle: '保護者・共通・全10問',
+        description: 'バッター・守備・投手・ミス直後・試合中の5つの心得から適切な対応を選びます。',
+        badgeColor: 'bg-baseball-green text-white',
+        questions: [
+          {
+            role: '保護者向け',
+            scene: 'バッター',
+            situation: 'チャンスの場面で我が子がバッターボックスに入りました。応援席から声をかけたい場面です。',
+            question: 'おすすめの声掛けはどれ？',
+            options: [
+              '絶対打てよ！',
+              '思い切って振ってこい！',
+              '三振するなよ！'
+            ],
+            answer: 1,
+            explanation: '【良い理由】結果を求めるより、挑戦する姿勢を応援することで選手はのびのびとスイングできます。【避けたい言葉の影響】「絶対打て」「三振するな」は親の不安やプレッシャーを選手に背負わせてしまいます。'
+          },
+          {
+            role: '保護者向け',
+            scene: '守備',
+            situation: '大事な終盤の回、守備につく我が子へ応援の声を送ろうとしています。',
+            question: 'おすすめの声掛けはどれ？',
+            options: [
+              'エラーするなよ！',
+              '絶対捕れよ！',
+              '準備できてるよ！いい声出てるよ！'
+            ],
+            answer: 2,
+            explanation: '【良い理由】「準備」や「声出し」など過程を認める言葉は、守備につく選手の安心感と集中力を高めます。【避けたい言葉の影響】「エラーするな」と言われると、かえって失敗のイメージが強くなってしまいます。'
+          },
+          {
+            role: '保護者向け',
+            scene: '投手',
+            situation: 'ピッチャーとしてマウンドに立つ我が子が、少し緊張した表情を見せています。',
+            question: 'おすすめの声掛けはどれ？',
+            options: [
+              '自分のリズムで！仲間が守ってるよ！',
+              'ストライク入れろ！',
+              '四球出すなよ！'
+            ],
+            answer: 0,
+            explanation: '【良い理由】「自分のリズム」「仲間がいる」という言葉が、一人で抱え込みがちな投手に安心感を届けます。【避けたい言葉の影響】制球に関する結果の指示は、緊張を高めて腕が縮こまる原因になります。'
+          },
+          {
+            role: '保護者向け',
+            scene: 'ミス直後',
+            situation: '守備でエラーをしてしまい、我が子がとても悔しそうで下を向いています。',
+            question: 'ここが最も重要！適切な声掛けはどれ？',
+            options: [
+              'またミスしたのか！',
+              '大丈夫！次があるよ！顔を上げていこう！',
+              'なんで今の捕れないの！'
+            ],
+            answer: 1,
+            explanation: '【良い理由】ミスをした直後に笑顔で迎えることで、次のプレーに前向きな気持ちで向かえます。【避けたい言葉の影響】ミスを責める言葉は選手の心を折ってしまい、その後のプレーにも大きく影響します。'
+          },
+          {
+            role: '保護者向け',
+            scene: '試合中の5つの心得①',
+            situation: 'チャンスの打席。ベンチの監督は「待て」のサインを出していますが、甘い球が来そうです。',
+            question: '保護者が取るべき正しい行動はどれ？',
+            options: [
+              '甘い球だから「振れ！」と声をかける',
+              'ベンチの指導者と違う指示を出さず、応援に徹する',
+              '「もっと踏み込め」とジェスチャーで伝える'
+            ],
+            answer: 1,
+            explanation: '【良い理由】指導者と保護者が違う指示を出すと、選手はどちらに従えばいいか混乱します。【避けたい行動の影響】特に試合中の別指示は、選手の判断力を奪い、チームの信頼関係にも影響します。'
+          },
+          {
+            role: '保護者向け',
+            scene: '試合中の5つの心得②',
+            situation: '我が子が打席でバットを振り遅れているように見えました。',
+            question: '試合中に保護者が心がけるべきことはどれ？',
+            options: [
+              '「もっと早く振り始めろ」と技術アドバイスする',
+              '技術指導は指導者に任せ、安心感と勇気を届ける',
+              '打席の直後に応援席へ呼んでフォームを直す'
+            ],
+            answer: 1,
+            explanation: '【良い理由】試合中に技術的なアドバイスをしないことも非常に重要です。【避けたい行動の影響】アドバイスが増えるほど選手は頭がいっぱいになり、目の前の1球に集中できなくなります。'
+          },
+          {
+            role: '共通',
+            scene: '試合中の5つの心得③',
+            situation: '同じポジションの別の選手がナイスプレーをして活躍しています。',
+            question: '我が子への声掛け・接し方として適切なのはどれ？',
+            options: [
+              '他の選手と比較せず、我が子の成長と挑戦を認める',
+              '「○○くんを見習ってもっと頑張れ」と言う',
+              '「どうして○○くんみたいにできないの？」と聞く'
+            ],
+            answer: 0,
+            explanation: '【良い理由】成長のスピードは選手それぞれ違います。一人ひとりの成長を認めることが自己肯定感につながります。【避けたい言葉の影響】他人との比較は「自分には価値がない」という気持ちを生みやすくなります。'
+          },
+          {
+            role: '保護者向け',
+            scene: '試合中の5つの心得⑤',
+            situation: 'きわどい判定がアウトになり、応援席から不満の声が上がりそうです。',
+            question: '選手の前で取るべき大人の姿勢はどれ？',
+            options: [
+              '審判や相手チームへの不満を選手の前で言わない',
+              '「今のは絶対にセーフだ」と大きな声で言う',
+              '試合後に子どもと一緒に審判の文句を言う'
+            ],
+            answer: 0,
+            explanation: '【良い理由】大人が感情をコントロールし、子どもたちが安心して野球に取り組める環境をつくることが大切です。【避けたい行動の影響】不満を口にすると、子どもも失敗や結果のせいを周囲に求めるようになってしまいます。'
+          },
+          {
+            role: '保護者向け',
+            scene: '親の不安',
+            situation: '大切な公式戦の前。保護者の緊張や不安が子どもにも伝わりそうな場面です。',
+            question: '「親の不安を選手に背負わせない」声掛けはどれ？',
+            options: [
+              '絶対勝ってね！失敗しないでよ！',
+              '最後まで楽しんでおいで！',
+              '今日は負けるわけにいかないからね。'
+            ],
+            answer: 1,
+            explanation: '【良い理由】大人が安心感を与えることで、子どもはプレッシャーに押しつぶされず自分らしい力を発揮できます。【避けたい言葉の影響】「絶対勝って」は親の期待や不安を背負わせてしまい、プレーが硬くなります。'
+          },
+          {
+            role: '保護者向け',
+            scene: '投手のピンチ',
+            situation: 'フォアボールが続いてしまい、マウンドの我が子が焦って早投げになりかけています。',
+            question: '応援席からかけるおすすめの声掛けはどれ？',
+            options: [
+              'しっかりストライク入れろ！',
+              '一球ずついこう！腕を振っていこう！',
+              'またボールか、落ち着けよ！'
+            ],
+            answer: 1,
+            explanation: '【良い理由】「一球ずつ」「腕を振っていこう」と今の行動に意識を向けさせることで、自分のリズムを取り戻しやすくなります。【避けたい言葉の影響】結果（ストライク・ボール）を指摘すると、さらに焦りが強まります。'
+          }
+        ]
+      },
+      postgame: {
+        id: 'postgame',
+        title: '③ 試合後の声掛けクイズ',
+        subtitle: '共通理解・全6問',
+        description: '試合後の3ステップと、落ち込んでいる選手への適切な寄り添い方を学びます。',
+        badgeColor: 'bg-baseball-amber text-white',
+        questions: [
+          {
+            role: '共通',
+            scene: '試合後 STEP1',
+            situation: '試合が終わり、子どもがグラウンドから戻ってきました。結果は敗戦でした。',
+            question: 'まず最初にかけるべき言葉（STEP 1）はどれ？',
+            options: [
+              '今日も最後までよく頑張ったね！',
+              'さっきのエラー、なんで起きたか分かる？',
+              '今日は全然打てなかったね。'
+            ],
+            answer: 0,
+            explanation: '【良い理由】試合後のSTEP 1は「まずは認める」。結果に関係なく、最後まで取り組んだ努力や姿勢を認めます。【避けたい言葉の影響】いきなり反省や否定から入ると、子どもの心が閉じてしまいます。'
+          },
+          {
+            role: '共通',
+            scene: '試合後 STEP2',
+            situation: '努力を認めた後、今日の試合を振り返るタイミングです。',
+            question: '選手の気持ちを聞く（STEP 2）として適切なのはどれ？',
+            options: [
+              '今日のダメだったところを3つ言いなさい',
+              '今日、自分で良かったと思うプレーは何？',
+              'お父さんが思った反省点をメモに書いたよ'
+            ],
+            answer: 1,
+            explanation: '【良い理由】親が先に答えを出さず、選手自身に考えさせることで「自分で考える力」と振り返る習慣が育ちます。【避けたい言葉の影響】大人から正解や反省を押し付けると、受け身の姿勢になってしまいます。'
+          },
+          {
+            role: '共通',
+            scene: '試合後 STEP3',
+            situation: '試合の話を終え、今日の締めくくりとなる言葉をかけます。',
+            question: '次の挑戦を応援する（STEP 3）として適切なのはどれ？',
+            options: [
+              '次も自分らしく頑張ろう！',
+              '次は絶対に負けないようにしないとね。',
+              'エラーしないように毎日100回練習しよう。'
+            ],
+            answer: 0,
+            explanation: '【良い理由】失敗を引きずらず、次の目標や自分らしさに目を向けさせることで、前向きに次戦へ向かえます。【避けたい言葉の影響】過度に勝利やミス防止を強調すると、野球を楽しむ気持ちが薄れてしまいます。'
+          },
+          {
+            role: '保護者向け',
+            scene: '落ち込んでいるとき',
+            situation: '自分のミスもあり試合に負けてしまい、子どもがひどく落ち込んで口数も少ない状態です。',
+            question: 'このときのサポートとして最も適切なのはどれ？',
+            options: [
+              '元気が出るまで今日の反省ポイントを詳しく話す',
+              '他のチームメイトと比べて励ます',
+              '「悔しかったね。今日はゆっくり休もう」と寄り添う'
+            ],
+            answer: 2,
+            explanation: '【良い理由】落ち込んでいるときは無理に反省や質問をさせなくて大丈夫。「悔しかったね。今日はゆっくり休もう」だけでも十分なサポートです。【避けたい言葉の影響】傷ついている直後の説教は、失敗を乗り越える自信を奪ってしまいます。'
+          },
+          {
+            role: '共通',
+            scene: '大人の感情',
+            situation: '試合中に大人がつい感情的になり、強い口調で声をかけてしまったことに気づきました。',
+            question: 'その後の大人の姿勢として適切なのはどれ？',
+            options: [
+              '大人は威厳を保つため謝らずに忘れる',
+              '「さっきは感情的になってごめんね」と素直に謝る',
+              '「あなたが悪かったから怒った」と正当化する'
+            ],
+            answer: 1,
+            explanation: '【良い理由】大人が感情的になったときは素直に謝りましょう。振り返る姿勢も、子どもへの大切な教育です。【避けたい行動の影響】正当化や放置は、信頼関係を損ね「失敗や過ちを認めてはいけない」という誤ったメッセージになります。'
+          },
+          {
+            role: '保護者向け',
+            scene: '自己効力感',
+            situation: '試合後、子どもが「次はもっと上手くなりたいな」と前向きな言葉を口にしました。',
+            question: '「失敗しても乗り越えられる自信（自己効力感）」を育てる返答はどれ？',
+            options: [
+              '努力すればきっとできるよ！応援しているよ！',
+              'そんな簡単に上手くはならないよ。',
+              'まずは今のミスをなくしてから言いなさい。'
+            ],
+            answer: 0,
+            explanation: '【良い理由】「努力すれば自分ならできる」と思える自己効力感が、次の挑戦への原動力になります。【避けたい言葉の影響】前向きな意欲に水を差すと、自分で目標を持つ力が育ちにくくなります。'
+          }
+        ]
+      }
+    };
+
+    // 全問ランダムコースの生成用ヘルパー
+    function getAllQuizQuestionsShuffled() {
+      const all = [
+        ...quizCourses.rephrase.questions,
+        ...quizCourses.ingame.questions,
+        ...quizCourses.postgame.questions
+      ];
+      for (let i = all.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [all[i], all[j]] = [all[j], all[i]];
+      }
+      return all;
+    }
+
+    // スコア保存・読込
+    function loadQuizScores() {
+      try {
+        return JSON.parse(localStorage.getItem(QUIZ_SCORE_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveQuizScore(courseId, score, total) {
+      try {
+        const scores = loadQuizScores();
+        const prev = scores[courseId];
+        const percent = Math.round((score / total) * 100);
+        if (!prev || score >= prev.bestScore) {
+          scores[courseId] = { bestScore: score, total, percent };
+        }
+        localStorage.setItem(QUIZ_SCORE_KEY, JSON.stringify(scores));
+      } catch (e) {
+        console.error('クイズスコアの保存に失敗しました', e);
+      }
+    }
+
+    function openQuizResetModal() {
+      document.getElementById('quiz-reset-modal').classList.remove('hidden');
+    }
+
+    function closeQuizResetModal() {
+      document.getElementById('quiz-reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetQuizScores() {
+      try {
+        localStorage.removeItem(QUIZ_SCORE_KEY);
+      } catch (e) {
+        console.error('クイズスコアのリセットに失敗しました', e);
+      }
+      renderQuizCourseCards();
+      closeQuizResetModal();
+    }
+
+    // コース選択カード描画
+    function renderQuizCourseCards() {
+      const container = document.getElementById('quiz-course-cards');
+      if (!container) return;
+
+      const scores = loadQuizScores();
+      const courseList = [
+        quizCourses.rephrase,
+        quizCourses.ingame,
+        quizCourses.postgame,
+        {
+          id: 'random',
+          title: '④ すべてランダム出題',
+          subtitle: '総合チャレンジ・全25問',
+          description: 'すべてのシーンからランダムに出題します。総復習におすすめです。',
+          badgeColor: 'bg-baseball-greenLight text-white',
+          questionsCount: 25
+        }
+      ];
+
+      container.innerHTML = courseList.map(c => {
+        const total = c.questions ? c.questions.length : c.questionsCount;
+        const record = scores[c.id];
+        const percent = record ? record.percent : 0;
+        const badgeText = record ? `最高 ${record.bestScore}/${total} (${percent}%)` : '未挑戦';
+        const badgeStyle = record
+          ? (percent === 100 ? 'bg-baseball-green text-white' : 'bg-baseball-amberSoft text-baseball-amber')
+          : 'bg-gray-100 text-gray-500';
+
+        return `
+          <div class="bg-baseball-cream/60 border border-baseball-border rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${c.badgeColor}">${c.subtitle}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeStyle}">${badgeText}</span>
+              </div>
+              <h3 class="font-bold text-baseball-navy text-base">${c.title}</h3>
+              <p class="text-xs text-gray-600 mt-1 leading-relaxed">${c.description}</p>
+            </div>
+            <div>
+              <div class="w-full h-1.5 bg-white rounded-full overflow-hidden mb-3">
+                <div class="h-full bg-baseball-green transition-all duration-300" style="width: ${percent}%;"></div>
+              </div>
+              <button onclick="startQuizCourse('${c.id}')" class="w-full bg-white hover:bg-baseball-green hover:text-white text-baseball-green border border-baseball-green font-bold py-2.5 rounded-xl text-sm transition">
+                ${record ? 'もう一度挑戦する' : 'このコースを始める'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // クイズ状態変数
+    let activeCourseId = 'rephrase';
+    let activeCourseTitle = '';
+    let activeQuestions = [];
+    let wrongQuestions = [];
+    let isRetryWrongMode = false;
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function startQuizFromHome(courseId) {
+      switchTab('quiz');
+      startQuizCourse(courseId);
+    }
+
+    function startQuizCourse(courseId) {
+      activeCourseId = courseId;
+      isRetryWrongMode = false;
+      wrongQuestions = [];
+
+      if (courseId === 'random') {
+        activeCourseTitle = '④ すべてランダム出題（全25問）';
+        activeQuestions = getAllQuizQuestionsShuffled();
+      } else {
+        const course = quizCourses[courseId];
+        activeCourseTitle = `${course.title}（${course.subtitle}）`;
+        activeQuestions = [...course.questions];
+      }
+
+      currentQuizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+
+      document.getElementById('quiz-menu-area').classList.add('hidden');
+      document.getElementById('quiz-play-area').classList.remove('hidden');
+      document.getElementById('quiz-result-area').classList.add('hidden');
+      document.getElementById('quiz-question-area').classList.remove('hidden');
+      document.getElementById('quiz-current-course-name').textContent = activeCourseTitle;
+
+      loadQuizQuestion();
+    }
+
+    function retryWrongQuestions() {
+      if (wrongQuestions.length === 0) return;
+      isRetryWrongMode = true;
+      activeQuestions = [...wrongQuestions];
+      wrongQuestions = [];
+      activeCourseTitle = `間違った問題の再テスト（全${activeQuestions.length}問）`;
+
+      currentQuizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+
+      document.getElementById('quiz-result-area').classList.add('hidden');
+      document.getElementById('quiz-question-area').classList.remove('hidden');
+      document.getElementById('quiz-current-course-name').textContent = activeCourseTitle;
+
+      loadQuizQuestion();
+    }
+
+    function retryCurrentCourse() {
+      startQuizCourse(activeCourseId);
+    }
+
+    function backToQuizMenu() {
+      renderQuizCourseCards();
+      document.getElementById('quiz-play-area').classList.add('hidden');
+      document.getElementById('quiz-menu-area').classList.remove('hidden');
+    }
+
+    function loadQuizQuestion() {
+      const q = activeQuestions[currentQuizIndex];
+      quizAnswered = false;
+
+      document.getElementById('quiz-progress-badge').textContent = `第 ${currentQuizIndex + 1} / ${activeQuestions.length} 問`;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentQuizIndex + 1) / activeQuestions.length) * 100}%`;
+
+      const roleTag = document.getElementById('quiz-role-tag');
+      roleTag.textContent = q.role;
+      if (q.role === '保護者向け') {
+        roleTag.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-baseball-green text-white';
+      } else if (q.role === '共通') {
+        roleTag.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-baseball-amber text-white';
+      } else {
+        roleTag.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-baseball-navy text-white';
+      }
+
+      document.getElementById('quiz-scene-tag').textContent = q.scene;
+      document.getElementById('quiz-situation-text').textContent = q.situation;
+      document.getElementById('quiz-question-text').textContent = q.question;
+
+      const optionsEl = document.getElementById('quiz-options');
+      optionsEl.innerHTML = q.options.map((opt, idx) => `
+        <button onclick="selectQuizAnswer(${idx})" class="quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-baseball-border bg-white hover:bg-baseball-cream hover:border-baseball-amber text-sm sm:text-base font-medium text-baseball-navy transition">
+          ${opt}
+        </button>
+      `).join('');
+
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = currentQuizIndex === activeQuestions.length - 1 ? '結果を見る' : '次の問題へ';
+    }
+
+    function selectQuizAnswer(selectedIndex) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const q = activeQuestions[currentQuizIndex];
+      const isCorrect = selectedIndex === q.answer;
+      if (isCorrect) {
+        quizScore++;
+      } else {
+        wrongQuestions.push(q);
+      }
+
+      const buttons = document.querySelectorAll('.quiz-opt-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.answer) {
+          btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-baseball-green bg-baseball-greenSoft text-sm sm:text-base font-bold text-baseball-green';
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-red-400 bg-baseball-redSoft text-sm sm:text-base font-medium text-baseball-redText';
+        } else {
+          btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-sm sm:text-base text-gray-400';
+        }
+      });
+
+      const feedback = document.getElementById('quiz-feedback');
+      const feedbackTitle = document.getElementById('quiz-feedback-title');
+      const feedbackDesc = document.getElementById('quiz-feedback-desc');
+
+      feedback.classList.remove('hidden');
+      if (isCorrect) {
+        feedback.className = 'mt-5 rounded-xl p-4 border border-baseball-green/30 bg-baseball-greenSoft fade-in';
+        feedbackTitle.textContent = '◎ 正解です！';
+        feedbackTitle.className = 'font-bold text-base mb-1.5 text-baseball-green';
+      } else {
+        feedback.className = 'mt-5 rounded-xl p-4 border border-red-200 bg-baseball-redSoft fade-in';
+        feedbackTitle.textContent = '△ おしい！';
+        feedbackTitle.className = 'font-bold text-base mb-1.5 text-baseball-redText';
+      }
+      feedbackDesc.textContent = q.explanation;
+    }
+
+    function nextQuizQuestion() {
+      if (currentQuizIndex < activeQuestions.length - 1) {
+        currentQuizIndex++;
+        loadQuizQuestion();
+      } else {
+        showQuizResult();
+      }
+    }
+
+    function showQuizResult() {
+      if (!isRetryWrongMode) {
+        saveQuizScore(activeCourseId, quizScore, activeQuestions.length);
+      }
+
+      document.getElementById('quiz-question-area').classList.add('hidden');
+      document.getElementById('quiz-result-area').classList.remove('hidden');
+      document.getElementById('quiz-result-course-label').textContent = activeCourseTitle;
+      document.getElementById('quiz-final-score').textContent = quizScore;
+      document.getElementById('quiz-total-count').textContent = activeQuestions.length;
+
+      const retryWrongBtn = document.getElementById('quiz-retry-wrong-btn');
+      if (wrongQuestions.length > 0) {
+        retryWrongBtn.classList.remove('hidden');
+        retryWrongBtn.textContent = `間違った問題だけ再テスト（${wrongQuestions.length}問）`;
+      } else {
+        retryWrongBtn.classList.add('hidden');
+      }
+
+      const percent = Math.round((quizScore / activeQuestions.length) * 100);
+      const msgEl = document.getElementById('quiz-result-message');
+      if (percent === 100) {
+        msgEl.textContent = '全問正解！素晴らしい理解度です。指導者と保護者が同じ方向を向いて、子どもたちの「自分で考え、挑戦する力」を育てていきましょう！';
+      } else if (percent >= 70) {
+        msgEl.textContent = 'ナイスチャレンジ！声掛けの大切なポイントがよく身についています。間違った問題だけ再テストして完璧を目指しましょう！';
+      } else {
+        msgEl.textContent = '取り組んでいただきありがとうございます！言葉が変われば、意識と行動が変わります。「間違った問題だけ再テスト」で復習してみましょう。';
+      }
+    }
+
+    function resetQuiz() {
+      currentQuizIndex = 0;
+      quizScore = 0;
+      document.getElementById('quiz-result-area').classList.add('hidden');
+      document.getElementById('quiz-question-area').classList.remove('hidden');
+      loadQuizQuestion();
+    }
+
+    // ==========================================
+    // 試合後のチェックリスト（localStorage保存）
+    // ==========================================
+    const STORAGE_KEY = 'baseball_voice_guide_checklist_v1';
+
+    function loadChecklistState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        document.querySelectorAll('input[data-check-id]').forEach(cb => {
+          cb.checked = !!saved[cb.dataset.checkId];
+        });
+      } catch (e) {
+        console.error('localStorageの読み込みに失敗しました', e);
+      }
+      updateChecklistProgress();
+    }
+
+    function saveChecklistState() {
+      const state = {};
+      document.querySelectorAll('input[data-check-id]').forEach(cb => {
+        state[cb.dataset.checkId] = cb.checked;
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('localStorageの保存に失敗しました', e);
+      }
+      updateChecklistProgress();
+    }
+
+    function updateChecklistProgress() {
+      const checkboxes = document.querySelectorAll('input[data-check-id]');
+      const total = checkboxes.length;
+      const checked = Array.from(checkboxes).filter(cb => cb.checked).length;
+      const percent = total > 0 ? Math.round((checked / total) * 100) : 0;
+
+      document.getElementById('checklist-percent').textContent = `${percent}%`;
+      document.getElementById('checklist-progress-bar').style.width = `${percent}%`;
+      document.getElementById('checklist-count').textContent = `${checked} / ${total} 項目完了`;
+    }
+
+    document.querySelectorAll('input[data-check-id]').forEach(cb => {
+      cb.addEventListener('change', saveChecklistState);
+    });
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetChecklist() {
+      document.querySelectorAll('input[data-check-id]').forEach(cb => {
+        cb.checked = false;
+      });
+      saveChecklistState();
+      closeResetModal();
+    }
+
+    // 初期化実行
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('quiz');
+      renderParentScene('batter');
+      renderCoachConversions();
+      renderQuizCourseCards();
+      loadChecklistState();
+    });
+  </script>
+</body>
+</html>
